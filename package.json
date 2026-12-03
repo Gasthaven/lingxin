@@ -1,0 +1,17 @@
+{
+  "name": "lingxin-web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python scripts/optimize_assets.py && vite",
+    "build": "python scripts/optimize_assets.py && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
