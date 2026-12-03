@@ -2,7 +2,7 @@ name: Build and Deploy Lingxin V2
 
 on:
   push:
-    branches: [refactor/v2-deploy]
+    branches: [main, refactor/v2-deploy]
     paths:
       - 'lingxin-v2-refactor.zip'
       - '.github/workflows/validate-v2.yml'
@@ -27,7 +27,7 @@ jobs:
       - name: Check V2 archive
         run: |
           test -f lingxin-v2-refactor.zip || {
-            echo "::error::Upload lingxin-v2-refactor.zip to the repository root on refactor/v2-deploy."
+            echo "::error::Upload lingxin-v2-refactor.zip to the repository root."
             exit 1
           }
 
@@ -61,6 +61,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
