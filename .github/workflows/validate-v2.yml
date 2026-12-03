@@ -1,0 +1,58 @@
+name: Validate Lingxin V2
+
+on:
+  push:
+    branches: [refactor/v2-deploy]
+    paths:
+      - 'lingxin-v2-refactor.zip'
+      - '.github/workflows/validate-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check V2 archive
+        run: |
+          test -f lingxin-v2-refactor.zip || {
+            echo "::error::Upload lingxin-v2-refactor.zip to the repository root on refactor/v2-deploy."
+            exit 1
+          }
+
+      - name: Extract V2 project
+        run: |
+          mkdir -p /tmp/lingxin-v2
+          unzip -q lingxin-v2-refactor.zip -d /tmp/lingxin-v2
+          test -f /tmp/lingxin-v2/lingxin-v2/package.json
+          rsync -a --exclude='.git/' /tmp/lingxin-v2/lingxin-v2/ ./
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          echo "V2 production build completed successfully."
+
+      - name: Upload build artifact for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: lingxin-v2-dist
+          path: dist/
+          if-no-files-found: error
