@@ -1,0 +1,197 @@
+{
+  "data_uri_occurrences_replaced": 63,
+  "unique_images": 21,
+  "original_data_uri_bytes": 1859280,
+  "optimized_webp_bytes": 435566,
+  "images": [
+    {
+      "file": "7602a8025b34.webp",
+      "original_bytes": 122488,
+      "webp_bytes": 27748,
+      "dimensions": [
+        420,
+        406
+      ]
+    },
+    {
+      "file": "49a5f9176d51.webp",
+      "original_bytes": 146899,
+      "webp_bytes": 30194,
+      "dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "file": "6cfc912acd98.webp",
+      "original_bytes": 121427,
+      "webp_bytes": 24140,
+      "dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "file": "1425e4aea572.webp",
+      "original_bytes": 138720,
+      "webp_bytes": 26456,
+      "dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "file": "9566edf5e6e3.webp",
+      "original_bytes": 134852,
+      "webp_bytes": 27222,
+      "dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "file": "0345d62ebfca.webp",
+      "original_bytes": 66904,
+      "webp_bytes": 17542,
+      "dimensions": [
+        198,
+        181
+      ]
+    },
+    {
+      "file": "94649d4b3f64.webp",
+      "original_bytes": 78437,
+      "webp_bytes": 19464,
+      "dimensions": [
+        236,
+        188
+      ]
+    },
+    {
+      "file": "31ed7caf5aa5.webp",
+      "original_bytes": 75996,
+      "webp_bytes": 16184,
+      "dimensions": [
+        223,
+        177
+      ]
+    },
+    {
+      "file": "2c5b6c5f853c.webp",
+      "original_bytes": 62693,
+      "webp_bytes": 15720,
+      "dimensions": [
+        189,
+        179
+      ]
+    },
+    {
+      "file": "d922dfa82e9b.webp",
+      "original_bytes": 69300,
+      "webp_bytes": 18148,
+      "dimensions": [
+        204,
+        192
+      ]
+    },
+    {
+      "file": "0825b396645f.webp",
+      "original_bytes": 68788,
+      "webp_bytes": 17534,
+      "dimensions": [
+        179,
+        191
+      ]
+    },
+    {
+      "file": "67b0d4ab8cec.webp",
+      "original_bytes": 86993,
+      "webp_bytes": 23846,
+      "dimensions": [
+        199,
+        204
+      ]
+    },
+    {
+      "file": "02c16d2589e8.webp",
+      "original_bytes": 76452,
+      "webp_bytes": 17864,
+      "dimensions": [
+        240,
+        168
+      ]
+    },
+    {
+      "file": "18ff4adfcba2.webp",
+      "original_bytes": 83805,
+      "webp_bytes": 20914,
+      "dimensions": [
+        218,
+        189
+      ]
+    },
+    {
+      "file": "05abf03c69dd.webp",
+      "original_bytes": 76781,
+      "webp_bytes": 20202,
+      "dimensions": [
+        187,
+        204
+      ]
+    },
+    {
+      "file": "5db48c2d48b6.webp",
+      "original_bytes": 75016,
+      "webp_bytes": 20284,
+      "dimensions": [
+        190,
+        195
+      ]
+    },
+    {
+      "file": "c8d50d44b74e.webp",
+      "original_bytes": 64814,
+      "webp_bytes": 15460,
+      "dimensions": [
+        238,
+        144
+      ]
+    },
+    {
+      "file": "128042af05e0.webp",
+      "original_bytes": 60776,
+      "webp_bytes": 17072,
+      "dimensions": [
+        158,
+        195
+      ]
+    },
+    {
+      "file": "9b32a1ba9253.webp",
+      "original_bytes": 89763,
+      "webp_bytes": 19860,
+      "dimensions": [
+        212,
+        195
+      ]
+    },
+    {
+      "file": "dc20cfca3753.webp",
+      "original_bytes": 94662,
+      "webp_bytes": 21572,
+      "dimensions": [
+        226,
+        203
+      ]
+    },
+    {
+      "file": "f905a2077ab9.webp",
+      "original_bytes": 63714,
+      "webp_bytes": 18140,
+      "dimensions": [
+        191,
+        192
+      ]
+    }
+  ]
+}
