@@ -42,84 +42,82 @@ const G_TEAL   = 'linear-gradient(135deg,#5BAEB0,#3E8E90,#2A6E72)';
 
 /* ── 聆心自定义水彩插画图标系统：由用户提供的插画集裁剪而成 ── */
 const LX_ICON_DATA = {
-  "🎭": [0, 0],
-  "🌈": [1, 0],
-  "💬": [2, 0],
-  "💕": [3, 0],
-  "💌": [4, 0],
-  "📚": [5, 0],
-  "📖": [6, 0],
-  "🎓": [7, 0],
-  "📋": [0, 1],
-  "🌸": [1, 1],
-  "🌻": [2, 1],
-  "💚": [3, 1],
-  "💛": [4, 1],
-  "🌿": [5, 1],
-  "🫁": [6, 1],
-  "🌊": [7, 1],
-  "🌙": [0, 2],
-  "🌌": [1, 2],
-  "☀️": [2, 2],
-  "🌅": [3, 2],
-  "🎨": [4, 2],
-  "🧩": [5, 2],
-  "🪞": [6, 2],
-  "🧠": [7, 2],
-  "🔬": [0, 3],
-  "🤝": [1, 3],
-  "👥": [2, 3],
-  "🫂": [3, 3],
-  "💪": [4, 3],
-  "🏆": [5, 3],
-  "⭐": [6, 3],
-  "🧭": [7, 3],
-  "🧬": [0, 4],
-  "🌱": [1, 4],
-  "🌳": [2, 4],
-  "🪴": [3, 4],
-  "🌰": [4, 4],
-  "😴": [5, 4],
-  "😰": [6, 4],
-  "😤": [7, 4],
-  "🌧️": [0, 5],
-  "🌬️": [1, 5],
-  "🏠": [2, 5],
-  "🔒": [3, 5],
-  "🆘": [4, 5],
-  "📟": [5, 5],
-  "📧": [6, 5],
-  "📞": [7, 5],
-  "✨": [0, 6],
-  "🦉": [1, 6],
-  "🧘": [2, 6],
-  "🕯️": [3, 6],
-  "🔥": [4, 6],
-  "💡": [5, 6],
-  "⏸️": [6, 6]
+  "🎭": "./assets/embedded/49a5f9176d51.webp",
+  "🌈": "./assets/embedded/49a5f9176d51.webp",
+  "💬": "./assets/embedded/6cfc912acd98.webp",
+  "💕": "./assets/embedded/6cfc912acd98.webp",
+  "💌": "./assets/embedded/6cfc912acd98.webp",
+  "📚": "./assets/embedded/1425e4aea572.webp",
+  "📖": "./assets/embedded/1425e4aea572.webp",
+  "🎓": "./assets/embedded/1425e4aea572.webp",
+  "📋": "./assets/embedded/1425e4aea572.webp",
+  "🌸": "./assets/embedded/9566edf5e6e3.webp",
+  "🌻": "./assets/embedded/9566edf5e6e3.webp",
+  "💚": "./assets/embedded/9566edf5e6e3.webp",
+  "💛": "./assets/embedded/9566edf5e6e3.webp",
+  "🌿": "./assets/embedded/0345d62ebfca.webp",
+  "🫁": "./assets/embedded/94649d4b3f64.webp",
+  "🌊": "./assets/embedded/94649d4b3f64.webp",
+  "🌙": "./assets/embedded/31ed7caf5aa5.webp",
+  "🌌": "./assets/embedded/31ed7caf5aa5.webp",
+  "☀️": "./assets/embedded/2c5b6c5f853c.webp",
+  "🌅": "./assets/embedded/2c5b6c5f853c.webp",
+  "🎨": "./assets/embedded/d922dfa82e9b.webp",
+  "🧩": "./assets/embedded/d922dfa82e9b.webp",
+  "🪞": "./assets/embedded/0825b396645f.webp",
+  "🧠": "./assets/embedded/67b0d4ab8cec.webp",
+  "🔬": "./assets/embedded/0825b396645f.webp",
+  "🤝": "./assets/embedded/02c16d2589e8.webp",
+  "👥": "./assets/embedded/02c16d2589e8.webp",
+  "🫂": "./assets/embedded/02c16d2589e8.webp",
+  "💪": "./assets/embedded/2c5b6c5f853c.webp",
+  "🏆": "./assets/embedded/18ff4adfcba2.webp",
+  "⭐": "./assets/embedded/18ff4adfcba2.webp",
+  "🧭": "./assets/embedded/18ff4adfcba2.webp",
+  "🧬": "./assets/embedded/0345d62ebfca.webp",
+  "🌱": "./assets/embedded/05abf03c69dd.webp",
+  "🌳": "./assets/embedded/5db48c2d48b6.webp",
+  "🪴": "./assets/embedded/05abf03c69dd.webp",
+  "🌰": "./assets/embedded/05abf03c69dd.webp",
+  "😴": "./assets/embedded/31ed7caf5aa5.webp",
+  "😰": "./assets/embedded/c8d50d44b74e.webp",
+  "😤": "./assets/embedded/c8d50d44b74e.webp",
+  "🌧️": "./assets/embedded/128042af05e0.webp",
+  "🌬️": "./assets/embedded/94649d4b3f64.webp",
+  "🏠": "./assets/embedded/9b32a1ba9253.webp",
+  "🔒": "./assets/embedded/9b32a1ba9253.webp",
+  "🆘": "./assets/embedded/9b32a1ba9253.webp",
+  "📟": "./assets/embedded/18ff4adfcba2.webp",
+  "📧": "./assets/embedded/dc20cfca3753.webp",
+  "📞": "./assets/embedded/dc20cfca3753.webp",
+  "✨": "./assets/embedded/5db48c2d48b6.webp",
+  "🦉": "./assets/embedded/67b0d4ab8cec.webp",
+  "🧘": "./assets/embedded/f905a2077ab9.webp",
+  "🕯️": "./assets/embedded/f905a2077ab9.webp",
+  "🔥": "./assets/embedded/2c5b6c5f853c.webp",
+  "💡": "./assets/embedded/18ff4adfcba2.webp",
+  "⏸️": "./assets/embedded/f905a2077ab9.webp"
 };
 function iconEl(icon, size=24, extraStyle={}) {
-  const position = LX_ICON_DATA[icon];
-  if (!position) {
+  const src = LX_ICON_DATA[icon];
+  if (!src) {
     const fallback = document.createElement('span');
     fallback.textContent = icon || '';
     fallback.style.cssText = `font-size:${size}px;line-height:1;display:inline-flex;align-items:center;justify-content:center;`;
     return fallback;
   }
-  const el = document.createElement('span');
-  el.className = 'custom-lx-icon';
-  el.setAttribute('role', 'img');
-  el.setAttribute('aria-label', icon);
-  el.style.width = size + 'px';
-  el.style.height = size + 'px';
-  el.style.display = 'inline-block';
-  el.style.flexShrink = '0';
-  el.style.backgroundImage = 'url("./assets/embedded/lx-icon-sprite.webp")';
-  el.style.backgroundSize = '800% 700%';
-  el.style.backgroundPosition = ((position[0] / 7) * 100) + '% ' + ((position[1] / 6) * 100) + '%';
-  el.style.backgroundRepeat = 'no-repeat';
-  Object.assign(el.style, extraStyle);
-  return el;
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.setAttribute('aria-hidden','true');
+  img.className = 'custom-lx-icon';
+  img.style.width = size + 'px';
+  img.style.height = size + 'px';
+  img.style.objectFit = 'contain';
+  img.style.display = 'block';
+  img.style.flexShrink = '0';
+  Object.assign(img.style, extraStyle);
+  return img;
 }
 
 
