@@ -48,7 +48,7 @@ jobs:
           test -d "$project/public/assets/embedded"
           test -f "$project/.github/workflows/deploy.yml"
 
-          if find "$project" -type f \\( -name '.env' -o \\( -name '.env.*' ! -name '.env.example' \\) \\) | grep -q .; then
+          if find "$project" -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) \) | grep -q .; then
             echo "::error::A real .env file was found in the archive. Refusing to publish secrets."
             exit 1
           fi
