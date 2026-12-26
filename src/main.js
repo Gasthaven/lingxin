@@ -3803,7 +3803,6 @@ function renderMood() {
     relaxGrid.appendChild(rc);
   });
   moodJournalColumn.appendChild(relaxGrid);
-  dashboard.appendChild(moodGrowthColumn);
   dashboard.appendChild(moodJournalColumn);
   inner.appendChild(dashboard);
 
