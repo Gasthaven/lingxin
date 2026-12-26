@@ -441,7 +441,7 @@ if(!localStorage.getItem('lx_onboarded')) {
 
 // ─── QUIZ DATA ────────────────────────────────────────────────────────────────
 const QUIZZES = [
-  {id:"mbti",ic:"🌈",title:"MBTI 性格",count:"60题",time:"约25分钟",color:"#E8A030",free:true,
+  {id:"mbti",ic:"🌈",title:"MBTI 风格偏好探索",count:"60题",time:"约20分钟",color:"#E8A030",free:true,
    get questions(){ return MBTI_FULL_QUESTIONS; },
    results:[]},
   {id:"stress",ic:"🌊",title:"压力自测",count:"12题",time:"约5分钟",color:"#4A8A70",free:true,
@@ -460,12 +460,12 @@ const QUIZZES = [
     {q:"如果用一句话描述你现在的状态，哪句最贴近？",opts:["挺好的，生活有节奏","有点累，但还能撑","已经很疲惫了，需要休息","感觉被压垮了"]},
    ],
    results:[
-    {range:[0,8],title:"内心平和 🌸",tag:"压力指数：低",desc:"你目前状态不错，压力在可控范围内，身心整体平衡。继续保持这种节奏，适当运动和与朋友交流会让你更好。"},
-    {range:[9,18],title:"轻度充能中 🌤️",tag:"压力指数：中",desc:"你感受到了一些压力，但仍在可控范围内。不妨给自己安排一个真正的「放空时刻」，离开屏幕，好好喘口气。"},
-    {range:[19,27],title:"需要多关爱自己 🌙",tag:"压力指数：偏高",desc:"最近你承载了不少，身心都在发出需要休息的信号。记得给自己减减负，和信任的人聊聊，或者去做一件让自己开心的小事。"},
-    {range:[28,36],title:"请好好照顾自己 💙",tag:"压力指数：高",desc:"你目前的压力水平较高，身体和情绪都在超负荷运转。请认真对待这个信号，考虑和学校心理老师谈谈，或者拨打 12356 获取支持。"},
+    {range:[0,8],title:"近期压力相关困扰较少",tag:"自查参考得分：0—8（非标准分）",desc:"这份自编问卷中，你报告的压力相关体验较少。它不能代表完整心理状态，也不能排除其他困扰。"},
+    {range:[9,17],title:"出现一些压力信号",tag:"自查参考得分：9—17（非标准分）",desc:"你可能正在承受一定负担。试着找出最消耗精力的一两件事，拆小任务，并为休息留出明确时间。"},
+    {range:[18,26],title:"压力影响值得关注",tag:"自查参考得分：18—26（非标准分）",desc:"你的回答显示多方面压力体验较频繁，可能已经影响日常状态。建议与信任的人或学校心理中心交流。"},
+    {range:[27,36],title:"近期报告的压力相关困扰较多",tag:"自查参考得分：27—36（非标准分）",desc:"你的回答提示近期压力体验较多。建议优先减少非必要负担、寻求现实支持；若持续或明显影响生活，可联系学校心理中心或专业服务。"},
    ]},
-  {id:"eq",ic:"💛",title:"情商测试",count:"12题",time:"约6分钟",color:"#E88820",free:true,
+  {id:"eq",ic:"💛",title:"情绪能力自我观察",count:"12题",time:"约6分钟",color:"#E88820",free:true,
    questions:[
     {q:"朋友向你倾诉烦恼时，你通常的第一反应是…",opts:["立刻给出建议或解决方案","先认真倾听，问问他/她现在感受如何","分享自己的相似经历","帮他/她分析问题的对错"]},
     {q:"当你感到愤怒时，你一般会…",opts:["直接说出来，不憋着","先冷静一下，再考虑怎么处理","压下去，装作没事","把情绪写下来或用其他方式发泄"]},
@@ -488,25 +488,26 @@ const QUIZZES = [
    ]},
   {id:"phq",ic:"🌧️",title:"PHQ-9 情绪自评",count:"9题",time:"约5分钟",color:"#4A8870",free:true,
    questions:[
-    {q:"过去两周，做事没什么兴趣或乐趣？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，感到心情低落、沮丧或绝望？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，入睡困难、睡不安稳或睡眠过多？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，感到疲倦或精力不足？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，食欲不振或暴饮暴食？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，感觉自己很糟糕，是个失败者，或让家人、朋友失望？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，注意力难以集中，比如阅读或看电视时？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，行动或说话速度缓慢，或者坐立不安、比平时动作明显增多？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，有不如死掉或用某种方式伤害自己的念头？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
+    {q:"过去两周，做事没什么兴趣或乐趣？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，感到心情低落、沮丧或绝望？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，入睡困难、睡不安稳或睡眠过多？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，感到疲倦或精力不足？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，食欲不振或暴饮暴食？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，感觉自己很糟糕，是个失败者，或让家人、朋友失望？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，注意力难以集中，比如阅读或看电视时？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，行动或说话速度缓慢，或者坐立不安、比平时动作明显增多？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，有不如死掉或用某种方式伤害自己的念头？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
    ],
    results:[
-    {range:[0,4],title:"状态良好 🌸",tag:"PHQ-9：0-4分（最低风险）",desc:"你目前的情绪状态良好，继续保持对自己的关注和照顾，维持健康的生活节奏。"},
+    {range:[0,4],title:"报告的症状较少 🌸",tag:"PHQ-9：0—4分（症状较少）",desc:"本次回答显示你报告的抑郁相关症状较少，但低分不能排除其他困扰；如仍感到痛苦或生活受影响，也可以主动寻求支持。"},
     {range:[5,9],title:"轻度波动 🌤️",tag:"PHQ-9：5-9分（轻度）",desc:"有一些情绪困扰，注意给自己留更多休息和自我关爱的时间。若持续两周以上，建议与老师或心理咨询师聊聊。"},
     {range:[10,14],title:"情绪需要关注 🌙",tag:"PHQ-9：10-14分（中度）",desc:"你的情绪困扰达到中度水平，建议主动联系学校心理中心预约咨询，这是勇气的表现，不是软弱。"},
-    {range:[15,27],title:"请寻求专业支持 💙",tag:"PHQ-9：15分以上（中重度）",desc:"你目前的状态需要认真对待。请尽快联系学校心理咨询中心，或拨打 12356 心理援助热线。你值得被支持。"},
+    {range:[15,19],title:"症状程度：中重度",tag:"PHQ-9：15—19分",desc:"你的回答提示近期抑郁相关症状较明显。建议尽快与学校心理中心或医疗专业人员沟通，结合持续时间和日常功能作进一步评估。此结果不是诊断。"},
+     {range:[20,27],title:"症状程度：重度",tag:"PHQ-9：20—27分",desc:"你的回答提示近期抑郁相关症状较多，建议尽快联系医疗专业人员或学校心理中心进行评估与支持。此结果不是诊断。"},
    ]},
 ];
 const ALL_QUIZZES = [
-  {ic:"💕",title:"恋爱依恋类型测试",desc:"了解你在亲密关系中的模式",cnt:"9.6万人测过",
+  {ic:"💕",title:"亲密关系模式探索",desc:"观察依恋焦虑与回避两个维度",cnt:"自我探索",
    questions:[
     {q:"当伴侣没有及时回复消息时，你会…",opts:["稍微担心但不影响心情","忍不住反复看手机","觉得无所谓，他/她有自己的事","开始想是不是自己做错了什么"]},
     {q:"在亲密关系中，你最害怕的是…",opts:["被遗弃或抛弃","失去自我和个人空间","依赖对方后受到伤害","关系变得无聊平淡"]},
@@ -522,23 +523,23 @@ const ALL_QUIZZES = [
     {range:[8,15],title:"焦虑型依恋 🌊",tag:"渴望亲密，容易担忧",desc:"你渴望亲密和情感确认，容易因担心被遗弃而产生焦虑。增强自我价值感、培养独立的兴趣爱好，是改善这一模式的关键。"},
     {range:[16,24],title:"回避型依恋 🌙",tag:"独立保护型",desc:"你倾向于独立和保持情感距离，这往往源于早期的自我保护机制。慢慢练习表达需求、允许自己依赖他人，关系会更滋养你。"},
    ]},
-  {ic:"😰",title:"焦虑自评 GAD-7",desc:"专业焦虑程度评估工具",cnt:"28.9万人测过",
+  {ic:"😰",title:"GAD-7 焦虑症状自评",desc:"过去两周焦虑症状筛查 · 不用于诊断",cnt:"自我探索",
    questions:[
-    {q:"过去两周，感到紧张、焦虑或烦躁？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，无法停止或控制担忧？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，对各种各样的事情担忧过多？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，难以放松下来？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，坐立不安，很难静下来？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，容易烦恼或急躁？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
-    {q:"过去两周，感到好像有什么可怕的事情要发生？",opts:["完全没有（0分）","有几天（1分）","超过一周（2分）","几乎每天（3分）"]},
+    {q:"过去两周，感到紧张、焦虑或烦躁？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，无法停止或控制担忧？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，对各种各样的事情担忧过多？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，难以放松下来？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，坐立不安，很难静下来？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，容易烦恼或急躁？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
+    {q:"过去两周，感到好像有什么可怕的事情要发生？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
    ],
    results:[
-    {range:[0,4],title:"焦虑程度：轻微 🌸",tag:"GAD-7：0-4分",desc:"你的焦虑程度在正常范围内。继续保持良好的作息、规律运动和社交，这些是预防焦虑的最好方式。"},
-    {range:[5,9],title:"轻度焦虑 🌤️",tag:"GAD-7：5-9分",desc:"存在轻度焦虑，注意休息，可以尝试正念冥想、4-7-8呼吸法来缓解。若持续超过两周，建议寻求专业支持。"},
-    {range:[10,14],title:"中度焦虑，建议关注 💙",tag:"GAD-7：10-14分",desc:"焦虑程度达到中度，已对日常生活产生影响。建议认真考虑与心理咨询师交流，学习更系统的情绪调节方法。"},
-    {range:[15,21],title:"重度焦虑，请寻求帮助 🌿",tag:"GAD-7：15分以上",desc:"你的焦虑程度较重，请认真对待。建议尽快联系学校心理咨询中心，或拨打 12356 心理援助热线，你值得获得支持。"},
+    {range:[0,4],title:"报告的焦虑症状较少 🌸",tag:"GAD-7：0—4分（症状较少）",desc:"本次回答显示你报告的焦虑症状较少，但低分不代表完全没有困扰。如果症状让你担心或影响生活，仍可以寻求支持。"},
+    {range:[5,9],title:"报告的焦虑症状处于轻度范围 🌤️",tag:"GAD-7：5—9分（轻度）",desc:"近期可能存在一定焦虑症状。可以观察诱因、规律作息并尝试放松练习；若持续或影响生活，建议寻求专业支持。"},
+    {range:[10,14],title:"报告的焦虑症状处于中度范围 💙",tag:"GAD-7：10—14分（中度）",desc:"你的回答提示焦虑症状值得关注。建议联系学校心理中心或专业人员，进一步了解症状、持续时间及其对生活的影响。"},
+    {range:[15,21],title:"报告的焦虑症状处于重度范围 🌿",tag:"GAD-7：15—21分（重度）",desc:"你的回答提示焦虑症状较多，建议尽快联系学校心理中心或专业人员进行评估与支持。此结果不是诊断。"},
    ]},
-  {ic:"😴",title:"睡眠质量自测",desc:"Pittsburgh睡眠质量指数",cnt:"6.8万人测过",
+  {ic:"😴",title:"睡眠习惯与困扰自查",desc:"近一个月睡眠情况自我观察 · 非PSQI量表",cnt:"自我探索",
    questions:[
     {q:"过去一个月，你通常几点才能真正入睡？",opts:["23点前","23点-0点","0点-1点","1点以后"]},
     {q:"从躺下到真正入睡，通常需要多久？",opts:["不到15分钟","15-30分钟","30-60分钟","超过1小时"]},
@@ -556,7 +557,7 @@ const ALL_QUIZZES = [
     {range:[7,13],title:"睡眠有待改善 🌤️",tag:"PSQI：7-13分，一般",desc:"睡眠质量存在一些问题，建议减少睡前刺激，固定起床时间，尝试睡前冥想或呼吸放松练习。"},
     {range:[14,21],title:"睡眠问题需认真关注 💙",tag:"PSQI：14分以上，较差",desc:"你的睡眠问题较明显，长期睡眠不足会影响情绪、记忆和学习。建议咨询医生或心理咨询师，寻求专业的睡眠改善方案。"},
    ]},
-  {ic:"🌱",title:"心理韧性测试",desc:"看看你的内心有多强大",cnt:"4.2万人测过",
+  {ic:"🌱",title:"心理适应与恢复力探索",desc:"观察面对压力、调整和求助时的常见方式",cnt:"自我探索",
    questions:[
     {q:"面对挫折和失败，你通常的反应是…",opts:["很快调整，把它当成学习机会","需要一段时间消化，但能恢复","很难走出来，影响很久","几乎无法面对，会长期回避"]},
     {q:"当事情超出你的控制时，你会…",opts:["接受现实，专注可控的部分","感到焦虑，但会努力应对","感到无助，不知所措","陷入悲观，觉得没有希望"]},
@@ -574,7 +575,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 罗森伯格自尊量表 (Rosenberg Self-Esteem Scale) ──
-  {ic:"⭐",title:"罗森伯格自尊量表",desc:"Rosenberg Self-Esteem Scale · 专业自尊评估",cnt:"3.1万人测过",
+  {ic:"⭐",title:"自尊感受自评",desc:"参考罗森伯格量表结构的改写题目 · 非正式标准版",cnt:"自我探索",
    questions:[
     {q:"我觉得自己是有价值的人，至少与别人不相上下。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
     {q:"我觉得自己有很多好的品质。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
@@ -595,7 +596,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 大五人格测试 (Big Five / BFI-44) ──
-  {ic:"🧬",title:"大五人格测试（OCEAN）",desc:"Big Five Inventory · 44题完整版",cnt:"58.2万人测过",id:'bigfive',
+  {ic:"🧬",title:"大五人格倾向探索",desc:"基于大五人格框架的自编题目 · 非BFI-44标准量表",cnt:"自我探索",id:'bigfive',
    questions:[
     {q:"我是一个健谈的人。",opts:["非常不同意","不太同意","中立","比较同意","非常同意"],dim:'E'},
     {q:"我倾向于找别人的缺点。",opts:["非常不同意","不太同意","中立","比较同意","非常同意"],dim:'A',rev:true},
@@ -645,7 +646,7 @@ const ALL_QUIZZES = [
    results:[{type:'bigfive'}]},
 
   // ── 霍兰德职业兴趣测试 (Holland RIASEC) ──
-  {ic:"🧭",title:"霍兰德职业兴趣测试",desc:"Holland RIASEC · 48题完整版",cnt:"43.7万人测过",id:'holland',
+  {ic:"🧭",title:"霍兰德职业兴趣测试",desc:"Holland RIASEC · 48题完整版",cnt:"自我探索",id:'holland',
    questions:[
     {q:"修理或组装电器、家具一类的东西。",opts:["很喜欢","比较喜欢","不太喜欢","不喜欢"],dim:'R'},
     {q:"阅读科学文章或观看科技纪录片。",opts:["很喜欢","比较喜欢","不太喜欢","不喜欢"],dim:'I'},
@@ -699,7 +700,7 @@ const ALL_QUIZZES = [
    results:[{type:'holland'}]},
 
   // ── 卡特尔16PF人格测试（简版48题，3题/因素）──
-  {ic:"🔬",title:"卡特尔16PF人格测试",desc:"Cattell 16PF · 48题简版",cnt:"18.5万人测过",id:'16pf',
+  {ic:"🔬",title:"16维人格特质探索",desc:"参考16种特质维度的自编探索工具 · 非卡特尔16PF",cnt:"自我探索",id:'16pf',
    questions:[
     // A: 乐群性 (Warmth)
     {q:"我更愿意…",opts:["和很多人在一起","和一两个好友相处"],dim:'A'},
@@ -768,6 +769,161 @@ const ALL_QUIZZES = [
    ],
    results:[{type:'16pf'}]},
 ];
+
+
+
+// ─── 趣测馆质量修订：自编探索工具明确边界，统一题目计分方向 ────────────────
+// 以下自编工具仅用于自我观察，不是经常模验证的心理量表，不输出临床诊断。
+const QUALITY_QUIZ_OVERRIDES = (() => {
+  const freq = ["0天","1—2天","3—4天","5—7天"];
+  const agree = ["非常不符合","比较不符合","比较符合","非常符合"];
+  const make = (q, dim) => ({q, opts: agree, dim});
+  const scored = (q, opts, scoreByOption) => ({q, opts, scoreByOption});
+  const stress = QUIZZES.find(x=>x.id==="stress");
+  stress.title = "近期压力与身心状态自查";
+  stress.count = "12题";
+  stress.time = "约5分钟";
+  stress.questions = [
+    scored("过去7天，你有多少天在想到学习、工作或生活任务时感到明显紧绷？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天觉得手头的事情超出自己当前能处理的范围？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天因为担心任务而难以开始或持续行动？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天在休息时仍难以放松、脑中反复想着待办事项？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天因压力而比平时更容易烦躁或发脾气？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天感到精力明显不足，影响日常安排？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天因担忧或紧张而难以入睡？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天发现自己难以集中注意力完成手头的事？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天因压力而回避原本需要处理的事情？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天觉得自己缺少可以求助或倾诉的人？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天觉得压力已经影响到学习、人际或日常生活？",freq,[0,1,2,3]),
+    scored("过去7天，你有多少天觉得自己难以通过平常的方法恢复精力？",freq,[0,1,2,3])
+  ];
+  stress.results = [
+    {range:[0,8],title:"近期压力相关困扰较少",tag:"自查参考得分：0—8（非标准分）",desc:"这份自编问卷中，你报告的压力相关体验较少。它不能代表完整心理状态，也不能排除其他困扰。"},
+    {range:[9,17],title:"出现一些压力信号",tag:"自查参考得分：9—17（非标准分）",desc:"你可能正在承受一定负担。试着找出最消耗精力的一两件事，拆小任务，并为休息留出明确时间。"},
+    {range:[18,26],title:"压力影响值得关注",tag:"自查参考得分：18—26（非标准分）",desc:"你的回答显示多方面压力体验较频繁，可能已经影响日常状态。建议与信任的人或学校心理中心交流，必要时寻求专业评估。"},
+    {range:[27,36],title:"近期报告的压力相关困扰较多",tag:"自查参考得分：27—36（非标准分）",desc:"你的回答提示近期压力体验较多。建议优先减少非必要负担、寻求现实支持；若持续或明显影响生活，可联系学校心理中心或专业服务。"}
+  ];
+
+  const eq = QUIZZES.find(x=>x.id==="eq");
+  eq.title = "情绪能力自我观察";
+  eq.questions = [
+    make("我能分辨自己此刻是生气、失望、紧张，还是其他具体感受。","awareness"),
+    make("情绪出现时，我通常能说清它可能由什么事情引起。","awareness"),
+    make("我能注意到情绪变化对身体和行为带来的影响。","awareness"),
+    make("情绪强烈时，我会先停下来，避免立刻做出冲动反应。","regulation"),
+    make("遇到挫折后，我能找到一种适合自己的方式逐渐平复。","regulation"),
+    make("即使心情不好，我仍能尝试完成眼前重要且可行的事情。","regulation"),
+    make("我能认真听完别人的表达，而不是急着打断或评判。","empathy"),
+    make("我会尝试理解别人的处境，即使我不认同对方的做法。","empathy"),
+    make("我能留意到他人情绪变化，并在不确定时主动询问。","empathy"),
+    make("发生分歧时，我能清楚表达自己的需要，同时尊重对方。","relationship"),
+    make("发生冲突后，我愿意在合适的时机沟通并讨论如何修复关系。","relationship"),
+    make("当别人向我倾诉时，我会先确认对方需要倾听还是建议。","relationship")
+  ];
+  eq.results = [{type:"exploration",title:"你的情绪能力观察画像",tag:"非标准化自我观察",desc:"以下维度反映你对自身日常情绪能力的主观感受，不构成情商分数或人格定论。"}];
+
+  const love = ALL_QUIZZES.find(x=>x.title.includes("依恋"));
+  love.title = "亲密关系模式探索";
+  love.desc = "从依恋焦虑与回避两个维度观察关系体验";
+  love.questions = [
+    make("当重要的人一段时间没有回应我时，我会担心关系是不是出了问题。","anxiety"),
+    make("我需要对方经常明确表达在乎，才能比较安心。","anxiety"),
+    make("关系出现一点距离时，我容易反复猜测对方是否不再喜欢我。","anxiety"),
+    make("发生分歧后，我会很难停止担心对方会离开我。","anxiety"),
+    make("我有时会通过反复确认、试探来获得关系安全感。","anxiety"),
+    make("我常把对方的情绪变化理解为自己做错了什么。","anxiety"),
+    make("即使信任对方，我也不太愿意向对方透露自己的脆弱。","avoidance"),
+    make("当关系变得非常亲密时，我会本能地想拉开一些距离。","avoidance"),
+    make("遇到困难时，我通常不愿意向伴侣求助。","avoidance"),
+    make("谈论自己的情绪和需要，会让我感到不自在。","avoidance"),
+    make("伴侣希望更多陪伴时，我容易觉得个人空间受到限制。","avoidance"),
+    make("发生冲突时，我更倾向于退出交流，而不是一起处理问题。","avoidance")
+  ];
+
+  const sleep = ALL_QUIZZES.find(x=>x.title.includes("睡眠质量"));
+  sleep.title = "睡眠习惯与困扰自查";
+  sleep.desc = "回顾近一个月的睡眠规律与白天状态（非PSQI量表）";
+  sleep.questions = [
+    scored("过去一个月，你通常需要多长时间才能入睡？",["15分钟以内","16—30分钟","31—60分钟","超过60分钟"],[0,1,2,3]),
+    scored("过去一个月，你平均每晚实际睡眠多久？",["7—9小时","6—不足7小时","5—不足6小时","不足5小时"],[0,1,2,3]),
+    scored("过去一个月，你每周有几晚会在夜间醒来并难以再次入睡？",["少于1晚","约1晚","约2—3晚","4晚及以上"],[0,1,2,3]),
+    scored("过去一个月，你每周有几晚因过早醒来而无法继续睡？",["少于1晚","约1晚","约2—3晚","4晚及以上"],[0,1,2,3]),
+    scored("过去一个月，你每周有几晚因环境、温度或噪声而睡不好？",["少于1晚","约1晚","约2—3晚","4晚及以上"],[0,1,2,3]),
+    scored("过去一个月，你对自己整体睡眠质量的评价是？",["很好","较好","较差","很差"],[0,1,2,3]),
+    scored("过去一个月，你每周有几天白天明显困倦、影响学习或活动？",["少于1天","约1天","约2—3天","4天及以上"],[0,1,2,3]),
+    scored("过去一个月，你有多频繁因睡眠问题影响注意力或效率？",["从不","很少","有时","经常"],[0,1,2,3]),
+    scored("过去一个月，你的入睡和起床时间有多不规律？",["基本规律","偶尔变化","经常变化","几乎每天变化"],[0,1,2,3]),
+    scored("过去一个月，你有多频繁因担心睡不着而对上床产生压力？",["从不","很少","有时","经常"],[0,1,2,3])
+  ];
+  sleep.results = [
+    {range:[0,5],title:"报告的睡眠困扰较少",tag:"睡眠自查参考得分：0—5（非标准分）",desc:"这份自编问卷中，你报告的睡眠困扰较少。若仍有明显疲惫或睡眠担忧，请结合实际体验寻求建议。"},
+    {range:[6,12],title:"存在一些睡眠困扰",tag:"睡眠自查参考得分：6—12（非标准分）",desc:"可以先观察入睡时间、夜间觉醒和白天困倦的变化，尝试固定起床时间并减少睡前刺激。"},
+    {range:[13,20],title:"睡眠困扰较明显",tag:"睡眠自查参考得分：13—20（非标准分）",desc:"你的回答显示多项睡眠问题较频繁。若持续数周、影响白天功能，建议咨询医疗或睡眠专业人员。"},
+    {range:[21,30],title:"睡眠困扰较多",tag:"睡眠自查参考得分：21—30（非标准分）",desc:"你的回答提示睡眠与白天状态可能受到较明显影响。建议寻求专业评估，不要仅依靠自助技巧处理持续性睡眠问题。"}
+  ];
+
+  const resilience = ALL_QUIZZES.find(x=>x.title.includes("心理韧性"));
+  resilience.title = "心理适应与恢复力探索";
+  resilience.desc = "观察面对压力、调整和求助时的常见方式";
+  resilience.questions = [
+    make("遇到挫折后，我通常能逐步恢复日常节奏。","recovery"),
+    make("事情不顺利时，我能把注意力转向下一步可做的行动。","recovery"),
+    make("经历失败后，我能从中总结经验，而不只是否定自己。","recovery"),
+    make("计划被打乱时，我能尝试调整方案，而不是完全停摆。","flexibility"),
+    make("面对不确定性时，我能接受暂时没有答案。","flexibility"),
+    make("当原来的方法无效时，我愿意尝试其他解决方式。","flexibility"),
+    make("遇到超出自己能力范围的困难时，我愿意向可信任的人求助。","support"),
+    make("我身边有至少一位可以坦诚交流、在需要时提供支持的人。","support"),
+    make("我能在照顾他人和照顾自己之间设定合理界限。","support"),
+    make("压力较大时，我能识别自己需要休息还是需要采取行动。","recovery"),
+    make("即使暂时无法改变处境，我也能找到一些可控的小事。","flexibility"),
+    make("我愿意把求助看作解决问题的一种方式，而不是失败。","support")
+  ];
+  resilience.results = [{type:"exploration",title:"你的心理适应画像",tag:"非标准化自我观察",desc:"心理适应与恢复力会随环境、支持和经历变化。各维度仅帮助你观察自己的应对方式，不代表固定人格或临床评估。"}];
+
+
+  // 16维探索题目：每个维度3道行为/体验陈述，避免把自评题误称为能力测验。
+  const sixteen = ALL_QUIZZES.find(x=>x.id==='16pf');
+  const factorItems = [
+    ['A','我通常愿意主动与新认识的人交谈。','在群体中，我会留意并回应他人的感受。','朋友需要帮助时，我愿意花时间陪伴。'],
+    ['B','遇到复杂信息时，我喜欢拆解其中的逻辑关系。','我对需要抽象思考的问题有兴趣。','面对新问题，我会尝试比较不同解释。'],
+    ['C','突发状况出现时，我通常能先稳定下来再行动。','受到批评后，我一般能逐渐恢复平静。','情绪波动时，我能找到方法让自己缓和。'],
+    ['E','团队讨论时，我愿意提出自己的主张。','需要做决定时，我通常愿意承担决策责任。','意见不同时，我能清楚表达自己的立场。'],
+    ['F','日常生活中，我常表现得轻松活跃。','在熟悉的群体里，我喜欢参与互动。','有趣的活动通常能让我感到兴奋。'],
+    ['G','我会认真履行自己作出的承诺。','即使没人监督，我也会按约定完成任务。','做事时，我会考虑规则和他人的合理期待。'],
+    ['H','在陌生场合，我通常敢于表达自己的看法。','即使有些紧张，我也愿意尝试公开发言。','面对有影响力的人，我仍能适度表达不同意见。'],
+    ['I','艺术、音乐或文学作品容易触动我。','我会留意自己和他人的细腻情绪。','做决定时，我会认真考虑人的感受。'],
+    ['L','与人合作时，我会先观察对方是否言行一致。','面对不熟悉的承诺，我倾向于先核实信息。','涉及重要利益时，我会谨慎判断他人的动机。'],
+    ['M','我经常会设想事情还可能有哪些发展方式。','我喜欢思考现实问题背后的概念或原理。','空闲时，我会沉浸在想象或思考中。'],
+    ['N','在表达不同意见时，我会注意措辞和场合。','与不熟悉的人相处时，我会先观察互动方式。','我能根据情境调整表达，而不刻意伪装自己。'],
+    ['O','重要事情结束后，我有时仍会担心遗漏问题。','面对不确定的结果，我容易反复思考。','别人对我的负面评价会让我惦记一段时间。'],
+    ['Q1','发现旧方法不合适时，我愿意尝试新做法。','我对不同观点和生活方式保持开放。','即使没有现成范例，我也愿意探索可能性。'],
+    ['Q2','开始处理难题时，我通常先独立思考一会儿。','我能在没有他人陪伴时持续完成任务。','做决定时，我会形成自己的判断，再听取建议。'],
+    ['Q3','我会为重要任务设定步骤并检查进度。','完成任务前，我通常会检查细节。','我能抵抗短期诱惑，优先处理重要事项。'],
+    ['Q4','等待重要消息时，我容易感到坐立不安。','事情同时堆积时，我会感到明显紧绷。','忙碌之后，我有时仍难以让自己放松。']
+  ];
+  if (sixteen) {
+    sixteen.questions = factorItems.flatMap(([dim,...items])=>items.map(q=>({q,opts:agree,dim,scoreByOption:[0,1,2,3]})));
+    sixteen.desc = '16个特质维度的自编自我观察 · 非卡特尔16PF，不测智力或临床人格';
+  }
+  const rse = ALL_QUIZZES.find(x=>x.title.includes("自尊感受自评"));
+  if (rse) {
+    rse.questions = [
+      {q:"总的来说，我对自己是满意的。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]},
+      {q:"有时我觉得自己一点也不好。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
+      {q:"我觉得自己有不少优点。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]},
+      {q:"我能够像大多数人一样把事情做好。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]},
+      {q:"我觉得自己没有什么值得骄傲的地方。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
+      {q:"有时我确实感到自己毫无用处。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
+      {q:"我觉得自己是一个有价值的人，至少与别人不相上下。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]},
+      {q:"我希望自己能更加尊重自己。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
+      {q:"总的来说，我倾向于认为自己是一个失败者。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
+      {q:"我对自己持肯定态度。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]}
+    ];
+    rse.results = [{range:[0,30],title:'你的自尊自评得分',tag:'本次自评得分（0—30）',desc:'分数越高表示本次回答中的总体自我价值感越积极。本题为改写版自我观察工具，不是正式中文版RSES，不能套用RSES常模或诊断界值，因此聆心不将单一分数划分为低、中、高等级。请结合自身体验理解结果。'}];
+  }
+  return true;
+})();
 
 
 // ─── MBTI 完整版题库（60题）────────────────────────────────────────────────────
@@ -843,6 +999,37 @@ const MBTI_FULL_QUESTIONS = [
   {q:"你对「拖延」的感受是…",opts:["几乎不拖，拖着很难受","偶尔拖，但会提醒自己","有时拖，但不太影响结果","经常拖，deadline才是动力"]},
 
 ];
+
+
+
+// Startup integrity checks for the complete quiz catalogue.
+// These checks catch structural/scoring regressions; they do not establish psychometric validity.
+function validateQuizCatalogue() {
+  const all = [...QUIZZES, ...ALL_QUIZZES];
+  const errors = [];
+  all.forEach(test => {
+    if (!Array.isArray(test.questions) || !test.questions.length) errors.push(test.title+': missing questions');
+    (test.questions||[]).forEach((q,i)=>{
+      if (!q.q || !Array.isArray(q.opts) || !q.opts.length) errors.push(test.title+': invalid question '+(i+1));
+      if (Array.isArray(q.scoreByOption) && q.scoreByOption.length !== q.opts.length) errors.push(test.title+': score map length mismatch at '+(i+1));
+    });
+    if (Array.isArray(test.results) && test.results.length) {
+      const ranges = test.results.filter(x=>Array.isArray(x.range)).map(x=>x.range).sort((a,b)=>a[0]-b[0]);
+      for(let i=1;i<ranges.length;i++) if(ranges[i][0] !== ranges[i-1][1]+1) errors.push(test.title+': result ranges have a gap or overlap');
+    }
+  });
+  if (MBTI_FULL_QUESTIONS.length !== 60 || MBTI_DIM_MAP.length !== 60) errors.push('MBTI: question count and dimension map must both equal 60');
+  const holland = ALL_QUIZZES.find(x=>x.id==='holland');
+  if (holland && (holland.questions.length !== 48 || ['R','I','A','S','E','C'].some(k=>holland.questions.filter(q=>q.dim===k).length!==8))) errors.push('Holland: expected 48 items, 8 per RIASEC dimension');
+  const bigfive = ALL_QUIZZES.find(x=>x.id==='bigfive');
+  if (bigfive && bigfive.questions.length !== 44) errors.push('Big Five: expected 44 exploratory items');
+  const sixteen = ALL_QUIZZES.find(x=>x.id==='16pf');
+  if (sixteen && (sixteen.questions.length !== 48 || new Set(sixteen.questions.map(q=>q.dim)).size!==16)) errors.push('16-dimension exploration: expected 48 items across 16 dimensions');
+  if (errors.length) console.error('[聆心测评数据完整性检查]', errors);
+  else console.info('[聆心测评数据完整性检查] 通过：题目结构、选项计分映射、结果区间和维度数量');
+  return errors;
+}
+validateQuizCatalogue();
 
 
 // ─── 今日治愈数据 ─────────────────────────────────────────────────────────────
@@ -1643,6 +1830,7 @@ function renderMbtiResult() {
     const lpct = Math.round(lv / total * 100);
     const rpct = 100 - lpct;
     const winner = lpct >= rpct ? 0 : 1;
+    const isBalanced = Math.abs(lpct-rpct) <= 10;
     const barEl = h('div',{style:{marginBottom:'14px'}});
     barEl.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'12px',fontWeight:'700',marginBottom:'4px',color:C.txt}},
       d.label));
@@ -1656,14 +1844,14 @@ function renderMbtiResult() {
     barRow.appendChild(barBg);
     barRow.appendChild(h('span',{style:{width:'50px',textAlign:'center',fontSize:'13px',fontWeight:winner===1?'800':'500',color:winner===1?C.brown:C.sub}},rv+'% '+d.right));
     barEl.appendChild(barRow);
-    barEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px',textAlign:'center'}},d.leftDesc+' · '+d.rightDesc));
+    barEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px',textAlign:'center'}},(isBalanced ? '两侧偏好接近 · ' : '')+d.leftDesc+' · '+d.rightDesc));
     wrap.appendChild(barEl);
   });
 
   // ── 维度组合说明 ──
   const note = card({padding:'14px',marginBottom:'16px',textAlign:'center'});
   note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub,lineHeight:'1.7'}},
-    '🌿 MBTI 是了解自己的一种方式，不是标签或限制。每个人都是独特的，类型只反映自然的倾向偏好。'));
+    '🌿 本测试是基于MBTI四组偏好概念编写的自我探索题，不是官方MBTI测评，也未经过标准化常模验证。类型仅供讨论，不是固定标签或能力判断。'));
   wrap.appendChild(note);
 
   // ── 生成结果卡片 ──
@@ -1744,26 +1932,27 @@ function renderBigFiveResult() {
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🧬'));
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'大五人格剖析'));
-  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'OCEAN 五维度人格评估'));
+  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'基于大五人格框架的自编探索 · 非BFI-44标准量表'));
   wrap.appendChild(res);
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：本测试为聆心自编探索题，未经过标准化常模验证。分数反映本次自我报告倾向，不代表固定人格或临床结论。'));
 
   const dimDefs = [
     {key:'O',name:'开放性',desc:'好奇开放，喜欢新体验和创意',low:'务实传统，偏好熟悉',high:'好奇开放，喜爱新体验',color:'#E8A030'},
     {key:'C',name:'尽责性',desc:'自律有条理，重视责任和秩序',low:'灵活随性，不喜严格计划',high:'自律有序，重视责任',color:'#4A7A68'},
     {key:'E',name:'外向性',desc:'外向活跃，喜欢社交和人群',low:'内向安静，享受独处',high:'外向活跃，热衷社交',color:'#C8894A'},
     {key:'A',name:'宜人性',desc:'合作友善，重视和谐与信任',low:'独立直接，优先自身利益',high:'合作友善，重视和谐',color:'#8870A8'},
-    {key:'N',name:'情绪稳定性',desc:'情绪稳定，抗压能力强',low:'情绪敏感，容易焦虑',high:'情绪稳定，抗压良好',color:'#6888B0'},
+    {key:'N',name:'情绪不稳定性',desc:'负性情绪体验倾向',low:'负性情绪体验较少',high:'更容易体验焦虑或情绪波动',color:'#6888B0'},
   ];
 
   dimDefs.forEach(d=>{
-    const score = dims[d.key] || 3;
+    const score = dims[d.key] ?? 3;
     const cardEl = card({padding:'14px',marginBottom:'8px'});
     const header = h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}});
     header.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},d.name+' ('+d.desc+')'));
-    header.appendChild(h('div',{style:{fontWeight:'800',fontSize:'16px',color:d.color}},score+'/5'));
+    header.appendChild(h('div',{style:{fontWeight:'800',fontSize:'16px',color:d.color}},score.toFixed(1)+'/4'));
     cardEl.appendChild(header);
     const barBg = h('div',{style:{height:'8px',background:C.bg,borderRadius:'4px',overflow:'hidden'}});
-    const barFill = h('div',{style:{height:'100%',width:(score/5*100)+'%',background:d.color,borderRadius:'4px',transition:'width 0.4s'}});
+    const barFill = h('div',{style:{height:'100%',width:(score/4*100)+'%',background:d.color,borderRadius:'4px',transition:'width 0.4s'}});
     barBg.appendChild(barFill);
     cardEl.appendChild(barBg);
     const interp = h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'4px'}},score>=3.5 ? '⬆ '+d.high : '⬇ '+d.low);
@@ -1783,8 +1972,9 @@ function renderHollandResult() {
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🧭'));
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'霍兰德职业兴趣'));
-  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'RIASEC 六型职业倾向评估'));
+  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'职业兴趣自我探索 · 非标准化职业测验'));
   wrap.appendChild(res);
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：此结果反映你对活动内容的兴趣偏好，不等于能力、专业适配度或职业胜任力；职业选择还应结合技能、价值观、机会和现实条件。'));
 
   const typeDefs = [
     {key:'R',name:'现实型 (R)',desc:'动手操作、工具机械',jobs:'工程师、技术员、建筑师、飞行员',color:'#C07040'},
@@ -1830,13 +2020,14 @@ function render16PFResult() {
   const wrap = h('div',{class:'page'});
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🔬'));
-  res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16PF 人格剖面'));
-  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'Cattell 十六种人格因素评估'));
+  res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16维人格特质画像'));
+  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'自编16维特质探索 · 非标准化量表'));
   wrap.appendChild(res);
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：这是聆心自编的16维自我观察工具，不是卡特尔16PF，也没有常模或效度验证；维度描述仅供反思，不代表能力高低。'));
 
   const factorDefs = [
     {key:'A',name:'乐群性',low:'孤独缄默',high:'热情乐群'},
-    {key:'B',name:'聪慧性',low:'思维较慢',high:'聪慧敏捷'},
+    {key:'B',name:'分析思考偏好',low:'偏好具体直观',high:'偏好抽象分析'},
     {key:'C',name:'情绪稳定性',low:'情绪易扰',high:'成熟稳定'},
     {key:'E',name:'支配性',low:'谦逊顺从',high:'独立支配'},
     {key:'F',name:'活泼性',low:'严肃谨慎',high:'轻松活泼'},
@@ -1854,13 +2045,13 @@ function render16PFResult() {
   ];
 
   factorDefs.forEach(d=>{
-    const score = dims[d.key] || 1;
+    const score = dims[d.key] ?? 0;
     const isHigh = score >= 1.5;
     const barEl = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px',fontSize:'12px'}});
     barEl.appendChild(h('div',{style:{width:'75px',textAlign:'right',fontWeight:'600',color:C.txt,flexShrink:'0'}},d.name));
     barEl.appendChild(h('div',{style:{width:'40px',textAlign:'right',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.high : d.low));
     const barBg = h('div',{style:{flex:'1',height:'6px',background:C.bg,borderRadius:'3px',overflow:'hidden'}});
-    const barFill = h('div',{style:{height:'100%',width:(score/2*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
+    const barFill = h('div',{style:{height:'100%',width:(Math.max(0,Math.min(3,score))/3*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
     barBg.appendChild(barFill);
     barEl.appendChild(barBg);
     barEl.appendChild(h('div',{style:{width:'40px',textAlign:'left',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.low : d.high));
@@ -1877,11 +2068,46 @@ function renderQuizResultFooter() {
   const backBtn = btn('← 返回测试列表',{width:'100%',padding:'12px',borderRadius:'12px',border:'1px solid '+C.border,background:C.card,color:C.txt,fontSize:'14px',fontWeight:'600'},()=>setState({quizActive:null,quizStep:0,quizAns:{},quizResult:null}));
   foot.appendChild(backBtn);
   const fbBtn = btn('💬 告诉 AI 我的结果',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',marginTop:'10px'},()=>{
-    const summary = state.quizActive ? (state.quizActive.title+'。详细结果已在对话中展开') : '心理测评结果';
+    const result = state.quizResult || {};
+    const dimensions = result.dimScores ? '；维度得分：'+Object.entries(result.dimScores).map(([k,v])=>k+' '+v).join('、') : '';
+    const summary = (state.quizActive ? state.quizActive.title : '心理测评')+'结果：'+(result.title||'已完成')+'；'+(result.tag||'')+'；'+(result.desc||'')+dimensions+'。请将其作为用户自我报告的信息参考，不要据此作诊断。';
     agentSkillCompleted(state.quizActive ? state.quizActive.title : '心理测评', summary);
   });
   foot.appendChild(fbBtn);
   return foot;
+}
+
+
+function renderExplorationResult() {
+  const result = state.quizResult || {};
+  const dims = result.dimScores || {};
+  const isAttachment = result.type === 'attachment';
+  const labels = {
+    awareness:'情绪觉察',regulation:'情绪调节',empathy:'共情理解',relationship:'关系沟通',
+    anxiety:'依恋焦虑倾向',avoidance:'依恋回避倾向',
+    recovery:'恢复与行动',flexibility:'灵活适应',support:'支持与边界'
+  };
+  const wrap = h('div',{class:'page'});
+  const head = card({padding:'22px',marginBottom:'14px',textAlign:'center'});
+  head.appendChild(h('div',{style:{fontSize:'34px',marginBottom:'8px'}},isAttachment?'💞':'🌿'));
+  head.appendChild(h('h2',{style:{fontSize:'20px',fontWeight:'800',color:C.txt,margin:'0 0 8px'}},result.title||'自我观察画像'));
+  head.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.sub,margin:0}},result.desc||'本结果用于自我观察，不构成诊断。'));
+  wrap.appendChild(head);
+  Object.entries(dims).forEach(([key,value])=>{
+    const label = labels[key] || key;
+    const pct = Math.max(0,Math.min(100,Number(value)/3*100));
+    const c = card({padding:'14px',marginBottom:'9px'});
+    c.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'13px',fontWeight:'700',marginBottom:'7px',color:C.txt}},label,h('span',{style:{color:C.sub,fontWeight:'600'}},Number(value).toFixed(1)+'/3')));
+    const track = h('div',{style:{height:'7px',borderRadius:'5px',background:C.bg,overflow:'hidden'}});
+    track.appendChild(h('div',{style:{height:'100%',width:pct+'%',background:C.green,borderRadius:'5px'}}));
+    c.appendChild(track);
+    wrap.appendChild(c);
+  });
+  const note = card({padding:'13px',marginTop:'6px',marginBottom:'14px'});
+  note.appendChild(h('p',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,margin:0}},'说明：这是聆心自编的自我观察工具，未建立常模或临床界值。分数仅表示你对相关陈述的自我认同程度，不代表客观能力、固定人格或诊断。'));
+  wrap.appendChild(note);
+  wrap.appendChild(renderQuizResultFooter());
+  return wrap;
 }
 
 function renderQuiz() {
@@ -1903,6 +2129,9 @@ function renderQuiz() {
     if (quizResult.type === '16pf') {
       return render16PFResult();
     }
+    if (quizResult.type === 'exploration' || quizResult.type === 'attachment') {
+      return renderExplorationResult();
+    }
 
     // ── 结果展示卡 ──
     const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'28px',textAlign:'center',marginBottom:'16px'}});
@@ -1912,8 +2141,16 @@ function renderQuiz() {
     res.appendChild(h('p',{style:{color:'rgba(255,255,255,.9)',lineHeight:'1.8',fontSize:'14px',margin:'0'}},quizResult.desc));
     wrap.appendChild(res);
 
+    if (quizActive?.title?.includes('PHQ-9') && Number(quizAns?.[8]||0) > 0) {
+      const safety = card({padding:'16px',marginBottom:'14px',border:'1px solid #D99A75',background:'#FFF7F1'});
+      safety.appendChild(h('div',{style:{fontWeight:'800',fontSize:'14px',color:'#8A442B',marginBottom:'7px'}},'关于第9题：请把你的安全放在第一位'));
+      safety.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.txt,margin:'0 0 8px'}},'你表示过去两周出现过死亡或伤害自己的想法。无论总分是多少，这一回答都值得被认真对待。请尽快告诉一位可信任的人，并联系学校心理中心或专业医疗人员，进行面对面的进一步评估。'));
+      safety.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.7',color:C.sub,margin:0}},'如果你此刻有立即伤害自己的打算、已经采取行动，或无法确保自身安全，请不要独处，立即前往最近的急诊或联系当地紧急救援服务。'));
+      wrap.appendChild(safety);
+    }
+
     const note = card({padding:'14px',textAlign:'center',marginBottom:'16px'});
-    note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub}},'🌿 以上结果仅供趣味参考，不代表专业评估结论'));
+    note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub}},'🌿 结果用于自我观察与筛查参考，不构成诊断；如有持续困扰，请结合专业人员评估。'));
     wrap.appendChild(note);
 
     // ── 生成结果卡片 ──
@@ -2063,85 +2300,74 @@ function renderQuiz() {
         if(quizStep<quizActive.questions.length-1){ setState({quizStep:quizStep+1}); }
         else {
           clearQuizDraft();
-          // MBTI dimension-based scoring
+          // Centralized, explicit scoring. Keep the result in this outer scope for history persistence.
+          let r = null;
           if (quizActive.id === 'mbti') {
             const scores = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
             quizActive.questions.forEach((q, idx) => {
-              const ans = quizAns[idx];
-              if (ans === undefined) return;
-              const dim = MBTI_DIM_MAP[idx];
-              if (!dim) return;
-              const pole1 = dim[0], pole2 = dim[1];
-              // 选项0,1偏向第一极(权重2,1)；选项2,3偏向第二极(权重1,2)
+              const ans = quizAns[idx], dim = MBTI_DIM_MAP[idx];
+              if (ans === undefined || !dim) return;
+              const [pole1,pole2] = dim;
               if (ans < 2) scores[pole1] += (ans === 0 ? 2 : 1);
               else scores[pole2] += (ans === 3 ? 2 : 1);
             });
-            const type = (scores.E>=scores.I?'E':'I') +
-                         (scores.S>=scores.N?'S':'N') +
-                         (scores.T>=scores.F?'T':'F') +
-                         (scores.J>=scores.P?'J':'P');
-            const ti = MBTI_TYPES[type] || MBTI_TYPES['INFP'];
-            const r = {
-              type:'mbti', mbtiType:type,
-              title: type+' '+ti.name+' '+ti.emoji,
-              tag: type+' · '+ti.name,
-              desc: ti.desc,
-              dimScores: scores
-            };
-            trackAction('quiz'); setState({quizResult:r});
-          } else if (quizActive.id === 'bigfive' || quizActive.id === 'holland' || quizActive.id === '16pf') {
+            const type = (scores.E>=scores.I?'E':'I')+(scores.S>=scores.N?'S':'N')+(scores.T>=scores.F?'T':'F')+(scores.J>=scores.P?'J':'P');
+            const ti = MBTI_TYPES[type] || MBTI_TYPES.INFP;
+            r = {type:'mbti',mbtiType:type,title:type+' '+ti.name+' '+ti.emoji,tag:type+' · 探索结果',desc:ti.desc,dimScores:scores};
+          } else if (quizActive.questions.some(q=>q.dim)) {
+            const dimTotals = {}, dimCounts = {};
+            quizActive.questions.forEach((q,idx)=>{
+              if (!q.dim || quizAns[idx] === undefined) return;
+              const answer = quizAns[idx];
+              const value = Array.isArray(q.scoreByOption) ? q.scoreByOption[answer] : (q.rev ? q.opts.length-1-answer : answer);
+              if (!Number.isFinite(value)) return;
+              dimTotals[q.dim] = (dimTotals[q.dim]||0)+value;
+              dimCounts[q.dim] = (dimCounts[q.dim]||0)+1;
+            });
             const dimScores = {};
-            const dimCounts = {};
-            quizActive.questions.forEach((q, idx) => {
-              const dim = q.dim;
-              if (!dim) return;
-              const rawScore = quizAns[idx] !== undefined ? quizAns[idx] : (q.opts ? Math.floor(q.opts.length/2) : 0);
-              // For 5-point Likert: score 1-5; for 2-option: 0-1; for 4-option: 0-3
-              const maxScore = q.opts ? q.opts.length - 1 : 1;
-              const normalizedScore = q.rev ? (maxScore - rawScore) : rawScore;
-              dimScores[dim] = (dimScores[dim] || 0) + normalizedScore;
-              dimCounts[dim] = (dimCounts[dim] || 0) + 1;
-            });
-            // Normalize to 1-5 or 0-max scale
-            Object.keys(dimScores).forEach(k => {
-              const maxPossible = dimCounts[k] * ((quizActive.questions.find(q=>q.dim===k)?.opts?.length || 2) - 1);
-              dimScores[k] = dimCounts[k] > 0 ? parseFloat((dimScores[k] / dimCounts[k]).toFixed(1)) : 0;
-            });
-            const r = { ...quizActive.results[0], dimScores, type: quizActive.id };
-            trackAction('quiz'); setState({quizResult:r});
+            Object.keys(dimTotals).forEach(k=>{dimScores[k]=Number((dimTotals[k]/dimCounts[k]).toFixed(2));});
+            if (quizActive.title.includes('亲密关系')) {
+              const anxiety = dimScores.anxiety ?? 0, avoidance = dimScores.avoidance ?? 0;
+              const highA = anxiety >= 1.5, highV = avoidance >= 1.5;
+              const profile = highA ? (highV ? ['焦虑与回避倾向均较明显','在渴望亲近与担心受伤之间可能摇摆。'] : ['焦虑倾向相对明显','你可能较在意关系回应与确定感。']) : (highV ? ['回避倾向相对明显','你可能更重视自主空间，对表达脆弱或依赖他人较谨慎。'] : ['安全感体验相对较多','你可能较能兼顾亲近与个人空间。']);
+              r = {type:'attachment',title:profile[0],tag:'亲密关系模式探索',desc:profile[1]+' 这不是依恋类型诊断；关系体验会因对象、情境和阶段而变化。',dimScores};
+            } else {
+              r = {...(quizActive.results?.[0]||{}),type:'exploration',title:quizActive.results?.[0]?.title||quizActive.title,tag:quizActive.results?.[0]?.tag||'自我观察画像',desc:quizActive.results?.[0]?.desc||'以下结果用于自我观察，不构成专业诊断。',dimScores};
+            }
           } else {
-            const tot=Object.values(quizAns).reduce((a,b)=>a+b,0);
-            const r=quizActive.results.find(r=>tot>=r.range[0]&&tot<=r.range[1])||quizActive.results[quizActive.results.length-1];
-            trackAction('quiz'); setState({quizResult:r});
+            const total = quizActive.questions.reduce((sum,q,idx)=>{
+              if (quizAns[idx] === undefined) return sum;
+              const value = Array.isArray(q.scoreByOption) ? q.scoreByOption[quizAns[idx]] : quizAns[idx];
+              return sum + (Number.isFinite(value) ? value : 0);
+            },0);
+            r = quizActive.results.find(item=>total>=item.range[0]&&total<=item.range[1]) || quizActive.results[quizActive.results.length-1];
+            r = {...r,totalScore:total};
+            if (quizActive.title.includes('自尊感受自评')) r.tag = '本次自评得分：'+total+'/30';
           }
-          // Auto-save test result to profile
+          if (r) {
+            trackAction('quiz');
+            setState({quizResult:r});
+          }
+          // Auto-save result and answer-level score summary to profile.
           if (r && quizActive) {
             const prof = state.userProfile || {};
-            if (!prof.testHistory) prof.testHistory = [];
-            const isMultidim = r.type === 'bigfive' || r.type === 'holland' || r.type === '16pf' || r.type === 'mbti';
-            let resultSummary = '';
-            if (isMultidim && r.dimScores) {
-              if (r.type === 'mbti') {
-                resultSummary = r.mbtiType + ' · ' + (MBTI_TYPES[r.mbtiType]?.name || '');
-              } else if (r.type === 'bigfive') {
-                const labels = {O:'开放性',C:'尽责性',E:'外向性',A:'宜人性',N:'情绪稳定性'};
-                resultSummary = Object.entries(r.dimScores).map(([k,v])=>labels[k]+':'+v).join(', ');
-              } else if (r.type === 'holland') {
-                const sorted = Object.entries(r.dimScores).sort((a,b)=>b[1]-a[1]);
-                resultSummary = '霍兰德码:' + sorted.slice(0,3).map(([k])=>k).join('');
-              } else if (r.type === '16pf') {
-                resultSummary = '16PF剖面已生成';
-              }
-            }
+            if (!Array.isArray(prof.testHistory)) prof.testHistory = [];
+            const multidim = !!r.dimScores;
+            let resultSummary = r.title || '';
+            if (r.type === 'mbti') resultSummary = r.mbtiType+' · '+(MBTI_TYPES[r.mbtiType]?.name||'');
+            else if (r.type === 'holland') resultSummary = '兴趣代码：'+Object.entries(r.dimScores).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k).join('');
+            else if (r.type === 'bigfive') resultSummary = Object.entries(r.dimScores).map(([k,v])=>k+':'+v).join('，');
+            else if (r.type === 'attachment') resultSummary = r.title;
             prof.testHistory.push({
-              date: new Date().toLocaleDateString('zh-CN'),
-              testName: quizActive.title,
-              resultTitle: isMultidim ? resultSummary : (r.title || ''),
-              resultTag: isMultidim ? '' : (r.tag || ''),
-              resultDesc: isMultidim ? '' : (r.desc || ''),
-              scores: isMultidim ? 0 : Object.values(quizAns).reduce((a,b)=>a+b,0)
+              date:new Date().toLocaleDateString('zh-CN'),
+              testName:quizActive.title,
+              resultTitle:resultSummary,
+              resultTag:r.tag||'',
+              resultDesc:r.desc||'',
+              scores:r.totalScore ?? null,
+              dimScores:r.dimScores||null
             });
-            if (prof.testHistory.length > 20) prof.testHistory = prof.testHistory.slice(-20);
+            if (prof.testHistory.length>20) prof.testHistory=prof.testHistory.slice(-20);
             saveProfile(prof);
           }
         }
@@ -2158,7 +2384,7 @@ function renderQuiz() {
   }
 
   const wrap = h('div',{class:'lx-page lx-page--quiz',style:{padding:'4px 0 20px'}});
-  wrap.appendChild(banner('g-brown','TRENDING · 趣测馆','探索真实的你',['MBTI · 情商 · 压力自测','每一次测试都是一次自我发现'],'🎭'));
+  wrap.appendChild(banner('g-brown','TRENDING · 趣测馆','探索真实的你',['人格探索 · 情绪观察 · 状态自查','每一次测试都是一次自我发现'],'🎭'));
 
   // ── 继续上次测试（有未完成的草稿时显示）──
   if (state.quizDraft) {
@@ -2438,31 +2664,31 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'mood',activeRelax:null, returnTo:'chat'}) },
 
     // ── 趣测馆：热门测试（QUIZZES）──
-    quiz_mbti: { icon:'🌈', label:'MBTI 性格测试', desc:'了解你的性格类型',    module:'趣测馆',
+    quiz_mbti: { icon:'🌈', label:'MBTI 风格偏好探索', desc:'观察四组偏好倾向（非官方测评）',    module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='mbti'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_stress:{ icon:'🌊', label:'压力自测',    desc:'评估你的压力指数',     module:'趣测馆',
+    quiz_stress:{ icon:'🌊', label:'近期压力与身心状态自查', desc:'自编问卷，仅作状态观察',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='stress'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_eq:   { icon:'💛', label:'情商测试',     desc:'了解你的情绪智力',     module:'趣测馆',
+    quiz_eq:   { icon:'💛', label:'情绪能力自我观察', desc:'观察觉察、调节与沟通维度',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='eq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_phq:  { icon:'🌧️', label:'PHQ-9 情绪自评', desc:'抑郁程度参考评估', module:'趣测馆',
+    quiz_phq:  { icon:'🌧️', label:'PHQ-9 症状自评', desc:'抑郁症状筛查参考，不作诊断', module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='phq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
 
     // ── 趣测馆：全部测试（ALL_QUIZZES）──
-    quiz_love: { icon:'💕', label:'恋爱依恋类型', desc:'了解你的亲密关系模式',  module:'趣测馆',
-                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('依恋')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'专业焦虑程度评估',   module:'趣测馆',
+    quiz_love: { icon:'💕', label:'亲密关系模式探索', desc:'观察焦虑与回避两个维度',  module:'趣测馆',
+                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('亲密关系')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
+    quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'焦虑症状自评 · 非诊断',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('GAD')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'Pittsburgh睡眠指数',   module:'趣测馆',
+    quiz_sleep:{ icon:'😴', label:'睡眠习惯与困扰自查', desc:'近一个月睡眠状态观察（非PSQI）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('睡眠')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_resilience:{ icon:'🌱', label:'心理韧性测试', desc:'内心有多强大',   module:'趣测馆',
-                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('韧性')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_ses:    { icon:'⭐', label:'自尊量表SES',    desc:'罗森伯格自尊评估',   module:'趣测馆',
+    quiz_resilience:{ icon:'🌱', label:'心理适应与恢复力', desc:'观察调整与求助方式',   module:'趣测馆',
+                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('恢复力')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
+    quiz_ses:    { icon:'⭐', label:'自尊感受自评', desc:'自我价值感受观察（改写版）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('自尊')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_bigfive:{ icon:'🧬', label:'大五人格OCEAN',   desc:'五维度人格评估',    module:'趣测馆',
+    quiz_bigfive:{ icon:'🧬', label:'大五人格倾向探索', desc:'基于五因素框架的自编题目',    module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='bigfive'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_holland:{ icon:'🧭', label:'霍兰德职业兴趣', desc:'RIASEC六型职业倾向', module:'趣测馆',
+    quiz_holland:{ icon:'🧭', label:'霍兰德职业兴趣', desc:'RIASEC六类兴趣探索 · 非标准化', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='holland'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_16pf:   { icon:'🔬', label:'卡特尔16PF',     desc:'十六种人格因素评估', module:'趣测馆',
+    quiz_16pf:   { icon:'🔬', label:'16维人格探索',     desc:'自编人格特质探索', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='16pf'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
 
     // ── 知愈馆：今日小贴士（TIPS）──
@@ -2533,8 +2759,8 @@ ${buildMemorySummary() ? buildMemorySummary() + '\n基于以上历史，请升�
 
 技能库（按场景选1-2个最匹配的，chat必须包含）：
 【心情馆放松】breath(呼吸) meditate(冥想) gratitude(感恩日记) doodle(涂鸦) diary(心情日记)
-【趣测馆-热门】quiz_mbti(性格) quiz_stress(压力) quiz_eq(情商) quiz_phq(PHQ-9抑郁)
-【趣测馆-全部】quiz_love(恋爱依恋) quiz_gad7(GAD-7焦虑) quiz_sleep(睡眠) quiz_resilience(心理韧性) quiz_ses(罗森伯格自尊量表) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16PF人格因素)
+【趣测馆-热门】quiz_mbti(性格) quiz_stress(压力) quiz_eq(情绪能力自我观察) quiz_phq(PHQ-9抑郁)
+【趣测馆-全部】quiz_love(亲密关系模式探索) quiz_gad7(GAD-7焦虑症状) quiz_sleep(睡眠习惯自查) quiz_resilience(心理适应与恢复力) quiz_ses(自尊感受自评) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16维人格特质探索)
 【知愈馆-贴士】tip_breath478(呼吸法) tip_grounding(落地法) tip_sleep(睡前冥想) tip_morning(晨间正念)
 【知愈馆-科普】art_sleep(失眠机制) art_roommate(室友沟通) art_emotion(情绪系统) art_resilience(失败后站起来) art_adapt(大一适应) art_procrastinate(学习动力) art_breakup(失恋) art_social(社恐) art_burnout(倦怠) art_anger(愤怒) art_family(家庭冲突) art_lonely(孤独)
 
