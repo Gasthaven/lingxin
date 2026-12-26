@@ -1001,6 +1001,37 @@ const MBTI_FULL_QUESTIONS = [
 ];
 
 
+
+// Startup integrity checks for the complete quiz catalogue.
+// These checks catch structural/scoring regressions; they do not establish psychometric validity.
+function validateQuizCatalogue() {
+  const all = [...QUIZZES, ...ALL_QUIZZES];
+  const errors = [];
+  all.forEach(test => {
+    if (!Array.isArray(test.questions) || !test.questions.length) errors.push(test.title+': missing questions');
+    (test.questions||[]).forEach((q,i)=>{
+      if (!q.q || !Array.isArray(q.opts) || !q.opts.length) errors.push(test.title+': invalid question '+(i+1));
+      if (Array.isArray(q.scoreByOption) && q.scoreByOption.length !== q.opts.length) errors.push(test.title+': score map length mismatch at '+(i+1));
+    });
+    if (Array.isArray(test.results) && test.results.length) {
+      const ranges = test.results.filter(x=>Array.isArray(x.range)).map(x=>x.range).sort((a,b)=>a[0]-b[0]);
+      for(let i=1;i<ranges.length;i++) if(ranges[i][0] !== ranges[i-1][1]+1) errors.push(test.title+': result ranges have a gap or overlap');
+    }
+  });
+  if (MBTI_FULL_QUESTIONS.length !== 60 || MBTI_DIM_MAP.length !== 60) errors.push('MBTI: question count and dimension map must both equal 60');
+  const holland = ALL_QUIZZES.find(x=>x.id==='holland');
+  if (holland && (holland.questions.length !== 48 || ['R','I','A','S','E','C'].some(k=>holland.questions.filter(q=>q.dim===k).length!==8))) errors.push('Holland: expected 48 items, 8 per RIASEC dimension');
+  const bigfive = ALL_QUIZZES.find(x=>x.id==='bigfive');
+  if (bigfive && bigfive.questions.length !== 44) errors.push('Big Five: expected 44 exploratory items');
+  const sixteen = ALL_QUIZZES.find(x=>x.id==='16pf');
+  if (sixteen && (sixteen.questions.length !== 48 || new Set(sixteen.questions.map(q=>q.dim)).size!==16)) errors.push('16-dimension exploration: expected 48 items across 16 dimensions');
+  if (errors.length) console.error('[聆心测评数据完整性检查]', errors);
+  else console.info('[聆心测评数据完整性检查] 通过：题目结构、选项计分映射、结果区间和维度数量');
+  return errors;
+}
+validateQuizCatalogue();
+
+
 // ─── 今日治愈数据 ─────────────────────────────────────────────────────────────
 const DAILY_QUOTES = [
   "你不需要变得完美，才值得被爱。","慢慢来，比较快。","每一个今天，都是余生最年轻的一天。",
@@ -1916,10 +1947,10 @@ function renderBigFiveResult() {
     const cardEl = card({padding:'14px',marginBottom:'8px'});
     const header = h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}});
     header.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},d.name+' ('+d.desc+')'));
-    header.appendChild(h('div',{style:{fontWeight:'800',fontSize:'16px',color:d.color}},score+'/5'));
+    header.appendChild(h('div',{style:{fontWeight:'800',fontSize:'16px',color:d.color}},score.toFixed(1)+'/4'));
     cardEl.appendChild(header);
     const barBg = h('div',{style:{height:'8px',background:C.bg,borderRadius:'4px',overflow:'hidden'}});
-    const barFill = h('div',{style:{height:'100%',width:(score/5*100)+'%',background:d.color,borderRadius:'4px',transition:'width 0.4s'}});
+    const barFill = h('div',{style:{height:'100%',width:(score/4*100)+'%',background:d.color,borderRadius:'4px',transition:'width 0.4s'}});
     barBg.appendChild(barFill);
     cardEl.appendChild(barBg);
     const interp = h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'4px'}},score>=3.5 ? '⬆ '+d.high : '⬇ '+d.low);
