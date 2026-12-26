@@ -2091,7 +2091,7 @@ function renderExplorationResult() {
   const head = card({padding:'22px',marginBottom:'14px',textAlign:'center'});
   head.appendChild(h('div',{style:{fontSize:'34px',marginBottom:'8px'}},isAttachment?'💞':'🌿'));
   head.appendChild(h('h2',{style:{fontSize:'20px',fontWeight:'800',color:C.txt,margin:'0 0 8px'}},result.title||'自我观察画像'));
-  head.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.sub,margin:0}},result.desc||'本结果用于自我观察，不构成诊断。'));
+  head.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.sub,margin:0}},result.desc||'这份结果可以帮助你更了解自己的情绪与相处模式，也为接下来的自我调整提供一些线索。'));
   wrap.appendChild(head);
   Object.entries(dims).forEach(([key,value])=>{
     const label = labels[key] || key;
@@ -2104,7 +2104,7 @@ function renderExplorationResult() {
     wrap.appendChild(c);
   });
   const note = card({padding:'13px',marginTop:'6px',marginBottom:'14px'});
-  note.appendChild(h('p',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,margin:0}},'说明：这是聆心自编的自我观察工具，未建立常模或临床界值。分数仅表示你对相关陈述的自我认同程度，不代表客观能力、固定人格或诊断。'));
+  note.appendChild(h('p',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,margin:0}},'这些分数呈现的是你此刻对自己的感受与看法，可以帮助你发现个人特点、优势和需要留意的地方。它不是给你贴标签，而是一次认识自己的机会。'));
   wrap.appendChild(note);
   wrap.appendChild(renderQuizResultFooter());
   return wrap;
@@ -2150,7 +2150,7 @@ function renderQuiz() {
     }
 
     const note = card({padding:'14px',textAlign:'center',marginBottom:'16px'});
-    note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub}},'🌿 结果用于自我观察与筛查参考，不构成诊断；如有持续困扰，请结合专业人员评估。'));
+    note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub}},'🌿 把这份结果当作了解近期状态的一面镜子，看看哪些地方值得继续保持，哪些地方可以慢慢调整。'));
     wrap.appendChild(note);
 
     // ── 生成结果卡片 ──
