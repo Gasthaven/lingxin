@@ -820,7 +820,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
     make("发生冲突后，我愿意在合适的时机沟通并讨论如何修复关系。","relationship"),
     make("当别人向我倾诉时，我会先确认对方需要倾听还是建议。","relationship")
   ];
-  eq.results = [{type:"exploration",title:"你的情绪能力观察画像",tag:"非标准化自我观察",desc:"以下维度反映你对自身日常情绪能力的主观感受，不构成情商分数或人格定论。"}];
+  eq.results = [{type:"exploration",title:"你的情绪能力观察画像",tag:"情绪能力四维画像",desc:"情绪能力由许多日常细节组成：看见自己的感受、照顾情绪、理解他人，也包括把需要说清楚。下面四个维度可以帮你看见已经拥有的能力，以及下一步可以练习的地方。"}];
 
   const love = ALL_QUIZZES.find(x=>x.questions?.[0]?.q?.startsWith("当伴侣没有及时回复消息时"));
   love.title = "亲密关系模式探索";
@@ -879,7 +879,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
     make("即使暂时无法改变处境，我也能找到一些可控的小事。","flexibility"),
     make("我愿意把求助看作解决问题的一种方式，而不是失败。","support")
   ];
-  resilience.results = [{type:"exploration",title:"你的心理适应画像",tag:"非标准化自我观察",desc:"心理适应与恢复力会随环境、支持和经历变化。各维度仅帮助你观察自己的应对方式，不代表固定人格或临床评估。"}];
+  resilience.results = [{type:"exploration",title:"你的心理适应画像",tag:"恢复力与适应方式",desc:"面对变化和压力，每个人都有自己的恢复节奏。你的结果从恢复行动、灵活适应和支持资源三个方面呈现当前的应对方式，也能帮助你找到更适合自己的调整路径。"}];
 
 
   // 16维探索题目：每个维度3道行为/体验陈述，避免把自评题误称为能力测验。
@@ -920,7 +920,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
       {q:"总的来说，我倾向于认为自己是一个失败者。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
       {q:"我对自己持肯定态度。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]}
     ];
-    rse.results = [{range:[0,30],title:'你的自尊自评得分',tag:'本次自评得分（0—30）',desc:'分数越高表示本次回答中的总体自我价值感越积极。本题为改写版自我观察工具，不是正式中文版RSES，不能套用RSES常模或诊断界值，因此聆心不将单一分数划分为低、中、高等级。请结合自身体验理解结果。'}];
+    rse.results = [{range:[0,30],title:'你的自尊感受画像',tag:'本次自评得分（0—30）',desc:'分数越高，说明你在这次回答中越能认可自己的价值、接纳自己的优点与不足。可以结合每道题的感受回想：哪些时候你对自己比较肯定，哪些时候又容易苛责自己？这些发现比单独追求一个高分更有意义。'}];
   }
   return true;
 })();
@@ -1851,7 +1851,7 @@ function renderMbtiResult() {
   // ── 维度组合说明 ──
   const note = card({padding:'14px',marginBottom:'16px',textAlign:'center'});
   note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub,lineHeight:'1.7'}},
-    '🌿 本测试是基于MBTI四组偏好概念编写的自我探索题，不是官方MBTI测评，也未经过标准化常模验证。类型仅供讨论，不是固定标签或能力判断。'));
+    '🌿 四组偏好帮助你描述自己常见的选择方式。类型是认识自己的一个入口，也可以随着经历与环境不断丰富。'));
   wrap.appendChild(note);
 
   // ── 生成结果卡片 ──
@@ -1934,7 +1934,7 @@ function renderBigFiveResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'大五人格剖析'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'基于大五人格框架的自编探索 · 非BFI-44标准量表'));
   wrap.appendChild(res);
-  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：本测试为聆心自编探索题，未经过标准化常模验证。分数反映本次自我报告倾向，不代表固定人格或临床结论。'));
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'这份探索从五个维度呈现你本次的自我评价。每种倾向都有它的优势，具体表现也会随环境和经历变化。'));
 
   const dimDefs = [
     {key:'O',name:'开放性',desc:'好奇开放，喜欢新体验和创意',low:'务实传统，偏好熟悉',high:'好奇开放，喜爱新体验',color:'#E8A030'},
@@ -1975,7 +1975,7 @@ function renderHollandResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'霍兰德职业兴趣'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'职业兴趣自我探索 · 非标准化职业测验'));
   wrap.appendChild(res);
-  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：此结果反映你对活动内容的兴趣偏好，不等于能力、专业适配度或职业胜任力；职业选择还应结合技能、价值观、机会和现实条件。'));
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'兴趣代码呈现你更愿意投入的活动类型。它可以为专业探索和职业了解提供线索，之后再结合能力、价值观与现实机会作判断。'));
 
   const typeDefs = [
     {key:'R',name:'现实型 (R)',desc:'动手操作、工具机械',jobs:'工程师、技术员、建筑师、飞行员',color:'#C07040'},
@@ -2024,7 +2024,7 @@ function render16PFResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16维人格特质画像'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'自编16维特质探索 · 非标准化量表'));
   wrap.appendChild(res);
-  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：这是聆心自编的16维自我观察工具，不是卡特尔16PF，也没有常模或效度验证；维度描述仅供反思，不代表能力高低。'));
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'这份画像从16个特质角度整理你的自我感受。分数越高，越接近每个维度右侧的描述；不同情境下，你也可能展现出不同的一面。'));
 
   const factorDefs = [
     {key:'A',name:'乐群性',low:'孤独缄默',high:'热情乐群'},
@@ -2088,24 +2088,45 @@ function renderExplorationResult() {
     anxiety:'依恋焦虑倾向',avoidance:'依恋回避倾向',
     recovery:'恢复与行动',flexibility:'灵活适应',support:'支持与边界'
   };
+  const hints = (key,value) => {
+    if (isAttachment) {
+      if (key==='anxiety') return value>=2 ? '关系回应不确定时，你可能更容易担心或反复确认。清楚表达需要、建立稳定沟通，会让你更安心。' : value<=1 ? '你通常能给关系留出空间，不容易因短暂未回应而陷入担忧。' : '你的关系安全感会随对象和情境变化，可以留意哪些时刻最容易触发担心。';
+      if (key==='avoidance') return value>=2 ? '亲近或表达脆弱时，你可能更倾向于保留空间。可以从分享一个小感受、表达一个小需要开始。' : value<=1 ? '你通常较愿意在关系中表达需要，也能接受适度依靠。' : '你对亲密和独立的需要可能因关系阶段而变化，留意自己何时想靠近、何时想退开。';
+    }
+    const high = value>=2.1, low = value<=1.2;
+    const map = {
+      awareness:['你较能辨认情绪的名称、来源和身体信号。继续保持觉察，会帮助你更早理解自己的需要。','可以每天用一两个词记录心情，再问问自己“这份感受可能在提醒我什么？”'],
+      regulation:['你已经有一些让自己平复、恢复行动的办法。压力来临时，记得优先使用真正适合自己的方法。','情绪强烈时，先给自己一点缓冲：慢慢呼吸、暂时离开刺激源，再决定下一步。'],
+      empathy:['你较愿意理解他人的处境，也能留意对方没有直接说出的感受。记得共情他人时也照顾自己。','倾听时可以先复述对方的感受，再问一句“你现在更希望我听你说，还是一起想办法？”'],
+      relationship:['你较能表达需要、处理分歧并修复关系。继续保持坦诚与尊重，也允许沟通有磨合的过程。','可以从清楚表达一个具体需要开始，例如“我希望……，因为……”，减少猜测和积累。'],
+      recovery:['遇到挫折后，你通常能逐步恢复节奏并采取行动。记住，恢复不必很快，能一点点往前走就很重要。','把眼前难题拆成一个今天能完成的小步骤；完成之后，再决定下一步。'],
+      flexibility:['面对变化时，你较能调整方法、接纳不确定性。保持开放，也给自己留出试错空间。','当原计划行不通时，试着列出两个替代方案，先选一个成本最低的小尝试。'],
+      support:['你较能识别支持资源，也愿意在需要时求助、设定边界。继续维护这些可靠的连接。','想一想身边哪位可信任的人可以提供支持；求助可以从说出“我最近有点难”开始。']
+    };
+    const pair = map[key];
+    if (!pair) return '这项得分呈现了你本次的自我感受，可以结合近期具体经历继续观察。';
+    return high ? pair[0] : low ? pair[1] : '你在这方面有一定基础，也会受到情境影响。可以留意哪些做法对你有效，并在需要时继续练习。';
+  };
   const wrap = h('div',{class:'page'});
   const head = card({padding:'22px',marginBottom:'14px',textAlign:'center'});
   head.appendChild(h('div',{style:{fontSize:'34px',marginBottom:'8px'}},isAttachment?'💞':'🌿'));
   head.appendChild(h('h2',{style:{fontSize:'20px',fontWeight:'800',color:C.txt,margin:'0 0 8px'}},result.title||'自我观察画像'));
-  head.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.sub,margin:0}},result.desc||'这份结果可以帮助你更了解自己的情绪与相处模式，也为接下来的自我调整提供一些线索。'));
+  head.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.sub,margin:0}},result.desc||'这份结果可以帮助你更了解自己的特点，也为接下来的调整提供一些线索。'));
   wrap.appendChild(head);
   Object.entries(dims).forEach(([key,value])=>{
     const label = labels[key] || key;
-    const pct = Math.max(0,Math.min(100,Number(value)/3*100));
+    const numeric = Math.max(0,Math.min(3,Number(value)));
+    const pct = numeric/3*100;
     const c = card({padding:'14px',marginBottom:'9px'});
-    c.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'13px',fontWeight:'700',marginBottom:'7px',color:C.txt}},label,h('span',{style:{color:C.sub,fontWeight:'600'}},Number(value).toFixed(1)+'/3')));
+    c.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'13px',fontWeight:'700',marginBottom:'7px',color:C.txt}},label,h('span',{style:{color:C.sub,fontWeight:'600'}},numeric.toFixed(1)+'/3')));
     const track = h('div',{style:{height:'7px',borderRadius:'5px',background:C.bg,overflow:'hidden'}});
     track.appendChild(h('div',{style:{height:'100%',width:pct+'%',background:C.green,borderRadius:'5px'}}));
     c.appendChild(track);
+    c.appendChild(h('p',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,margin:'8px 0 0'}},hints(key,numeric)));
     wrap.appendChild(c);
   });
   const note = card({padding:'13px',marginTop:'6px',marginBottom:'14px'});
-  note.appendChild(h('p',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,margin:0}},'这些分数呈现的是你此刻对自己的感受与看法，可以帮助你发现个人特点、优势和需要留意的地方。它不是给你贴标签，而是一次认识自己的机会。'));
+  note.appendChild(h('p',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,margin:0}},isAttachment?'关系模式会因对象、阶段和相处经历而变化。把这份画像当作理解自己需要的一把钥匙，而不是给自己下定义。':'分数呈现的是你此刻对自己的感受。已经做得好的地方值得肯定，想继续提升的部分也可以从小练习开始。'));
   wrap.appendChild(note);
   wrap.appendChild(renderQuizResultFooter());
   return wrap;
