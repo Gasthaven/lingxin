@@ -1826,3 +1826,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .profile-badges-header{padding:14px 16px!important}
   .profile-badges-card > div:nth-child(2){padding:0 14px 16px!important}
 }
+
+/* ── Mobile bottom navigation clearance: keep scroll-end gap aligned with nav ── */
+@media (max-width:900px){
+  /* The fixed nav already owns the system safe area; reserve only its visible height. */
+  #content{
+    padding-bottom:calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    scroll-padding-bottom:calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+}
