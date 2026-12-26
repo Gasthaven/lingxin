@@ -534,7 +534,7 @@ const ALL_QUIZZES = [
     {q:"过去两周，感到好像有什么可怕的事情要发生？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
    ],
    results:[
-    {range:[0,4],title:"报告的焦虑症状较少 🌸",tag:"GAD-7：0—4分（症状较少）",desc:"你的焦虑程度在正常范围内。继续保持良好的作息、规律运动和社交，这些是预防焦虑的最好方式。"},
+    {range:[0,4],title:"报告的焦虑症状较少 🌸",tag:"GAD-7：0—4分（症状较少）",desc:"本次回答显示你报告的焦虑症状较少，但低分不代表完全没有困扰。如果症状让你担心或影响生活，仍可以寻求支持。"},
     {range:[5,9],title:"报告的焦虑症状处于轻度范围 🌤️",tag:"GAD-7：5—9分（轻度）",desc:"近期可能存在一定焦虑症状。可以观察诱因、规律作息并尝试放松练习；若持续或影响生活，建议寻求专业支持。"},
     {range:[10,14],title:"报告的焦虑症状处于中度范围 💙",tag:"GAD-7：10—14分（中度）",desc:"你的回答提示焦虑症状值得关注。建议联系学校心理中心或专业人员，进一步了解症状、持续时间及其对生活的影响。"},
     {range:[15,21],title:"报告的焦虑症状处于重度范围 🌿",tag:"GAD-7：15—21分（重度）",desc:"你的回答提示焦虑症状较多，建议尽快联系学校心理中心或专业人员进行评估与支持。此结果不是诊断。"},
@@ -575,7 +575,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 罗森伯格自尊量表 (Rosenberg Self-Esteem Scale) ──
-  {ic:"⭐",title:"罗森伯格自尊量表（RSES）",desc:"自尊自评 · 结果仅作自我了解",cnt:"自我探索",
+  {ic:"⭐",title:"自尊感受自评",desc:"参考罗森伯格量表结构的改写题目 · 非正式标准版",cnt:"自我探索",
    questions:[
     {q:"我觉得自己是有价值的人，至少与别人不相上下。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
     {q:"我觉得自己有很多好的品质。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
@@ -1900,7 +1900,7 @@ function renderBigFiveResult() {
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🧬'));
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'大五人格剖析'));
-  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'OCEAN 五维度人格评估'));
+  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'基于大五人格框架的自编探索 · 非BFI-44标准量表'));
   wrap.appendChild(res);
 
   const dimDefs = [
@@ -1939,7 +1939,7 @@ function renderHollandResult() {
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🧭'));
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'霍兰德职业兴趣'));
-  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'RIASEC 六型职业倾向评估'));
+  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'职业兴趣自我探索 · 非标准化职业测验'));
   wrap.appendChild(res);
 
   const typeDefs = [
@@ -1986,7 +1986,7 @@ function render16PFResult() {
   const wrap = h('div',{class:'page'});
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🔬'));
-  res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16PF 人格剖面'));
+  res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16维人格特质画像'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'自编16维特质探索 · 非标准化量表'));
   wrap.appendChild(res);
 
