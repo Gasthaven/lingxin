@@ -881,6 +881,31 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
   ];
   resilience.results = [{type:"exploration",title:"你的心理适应画像",tag:"非标准化自我观察",desc:"心理适应与恢复力会随环境、支持和经历变化。各维度仅帮助你观察自己的应对方式，不代表固定人格或临床评估。"}];
 
+
+  // 16维探索题目：每个维度3道行为/体验陈述，避免把自评题误称为能力测验。
+  const sixteen = ALL_QUIZZES.find(x=>x.id==='16pf');
+  const factorItems = [
+    ['A','我通常愿意主动与新认识的人交谈。','在群体中，我会留意并回应他人的感受。','朋友需要帮助时，我愿意花时间陪伴。'],
+    ['B','遇到复杂信息时，我喜欢拆解其中的逻辑关系。','我对需要抽象思考的问题有兴趣。','面对新问题，我会尝试比较不同解释。'],
+    ['C','突发状况出现时，我通常能先稳定下来再行动。','受到批评后，我一般能逐渐恢复平静。','情绪波动时，我能找到方法让自己缓和。'],
+    ['E','团队讨论时，我愿意提出自己的主张。','需要做决定时，我通常愿意承担决策责任。','意见不同时，我能清楚表达自己的立场。'],
+    ['F','日常生活中，我常表现得轻松活跃。','在熟悉的群体里，我喜欢参与互动。','有趣的活动通常能让我感到兴奋。'],
+    ['G','我会认真履行自己作出的承诺。','即使没人监督，我也会按约定完成任务。','做事时，我会考虑规则和他人的合理期待。'],
+    ['H','在陌生场合，我通常敢于表达自己的看法。','即使有些紧张，我也愿意尝试公开发言。','面对有影响力的人，我仍能适度表达不同意见。'],
+    ['I','艺术、音乐或文学作品容易触动我。','我会留意自己和他人的细腻情绪。','做决定时，我会认真考虑人的感受。'],
+    ['L','与人合作时，我会先观察对方是否言行一致。','面对不熟悉的承诺，我倾向于先核实信息。','涉及重要利益时，我会谨慎判断他人的动机。'],
+    ['M','我经常会设想事情还可能有哪些发展方式。','我喜欢思考现实问题背后的概念或原理。','空闲时，我会沉浸在想象或思考中。'],
+    ['N','在表达不同意见时，我会注意措辞和场合。','与不熟悉的人相处时，我会先观察互动方式。','我能根据情境调整表达，而不刻意伪装自己。'],
+    ['O','重要事情结束后，我有时仍会担心遗漏问题。','面对不确定的结果，我容易反复思考。','别人对我的负面评价会让我惦记一段时间。'],
+    ['Q1','发现旧方法不合适时，我愿意尝试新做法。','我对不同观点和生活方式保持开放。','即使没有现成范例，我也愿意探索可能性。'],
+    ['Q2','开始处理难题时，我通常先独立思考一会儿。','我能在没有他人陪伴时持续完成任务。','做决定时，我会形成自己的判断，再听取建议。'],
+    ['Q3','我会为重要任务设定步骤并检查进度。','完成任务前，我通常会检查细节。','我能抵抗短期诱惑，优先处理重要事项。'],
+    ['Q4','等待重要消息时，我容易感到坐立不安。','事情同时堆积时，我会感到明显紧绷。','忙碌之后，我有时仍难以让自己放松。']
+  ];
+  if (sixteen) {
+    sixteen.questions = factorItems.flatMap(([dim,...items])=>items.map(q=>({q,opts:agree,dim,scoreByOption:[0,1,2,3]})));
+    sixteen.desc = '16个特质维度的自编自我观察 · 非卡特尔16PF，不测智力或临床人格';
+  }
   const rse = ALL_QUIZZES.find(x=>x.title.includes("罗森伯格"));
   if (rse) {
     rse.questions = [
@@ -1794,7 +1819,7 @@ function renderMbtiResult() {
   // ── 维度组合说明 ──
   const note = card({padding:'14px',marginBottom:'16px',textAlign:'center'});
   note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub,lineHeight:'1.7'}},
-    '🌿 MBTI 是了解自己的一种方式，不是标签或限制。每个人都是独特的，类型只反映自然的倾向偏好。'));
+    '🌿 本测试是基于MBTI四组偏好概念编写的自我探索题，不是官方MBTI测评，也未经过标准化常模验证。类型仅供讨论，不是固定标签或能力判断。'));
   wrap.appendChild(note);
 
   // ── 生成结果卡片 ──
@@ -1962,7 +1987,7 @@ function render16PFResult() {
   const res = h('div',{class:'g-brown',style:{borderRadius:'20px',padding:'24px',textAlign:'center',marginBottom:'16px'}});
   res.appendChild(h('div',{style:{fontSize:'40px',marginBottom:'8px'}},'🔬'));
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16PF 人格剖面'));
-  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'Cattell 十六种人格因素评估'));
+  res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'自编16维特质探索 · 非标准化量表'));
   wrap.appendChild(res);
 
   const factorDefs = [
@@ -1986,12 +2011,12 @@ function render16PFResult() {
 
   factorDefs.forEach(d=>{
     const score = dims[d.key] ?? 0;
-    const isHigh = score >= 0.5;
+    const isHigh = score >= 1.5;
     const barEl = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px',fontSize:'12px'}});
     barEl.appendChild(h('div',{style:{width:'75px',textAlign:'right',fontWeight:'600',color:C.txt,flexShrink:'0'}},d.name));
     barEl.appendChild(h('div',{style:{width:'40px',textAlign:'right',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.high : d.low));
     const barBg = h('div',{style:{flex:'1',height:'6px',background:C.bg,borderRadius:'3px',overflow:'hidden'}});
-    const barFill = h('div',{style:{height:'100%',width:(Math.max(0,Math.min(1,score))*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
+    const barFill = h('div',{style:{height:'100%',width:(Math.max(0,Math.min(3,score))/3*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
     barBg.appendChild(barFill);
     barEl.appendChild(barBg);
     barEl.appendChild(h('div',{style:{width:'40px',textAlign:'left',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.low : d.high));
@@ -2605,7 +2630,7 @@ const SKILL_REGISTRY = (() => {
     // ── 趣测馆：全部测试（ALL_QUIZZES）──
     quiz_love: { icon:'💕', label:'恋爱依恋类型', desc:'了解你的亲密关系模式',  module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('依恋')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'专业焦虑程度评估',   module:'趣测馆',
+    quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'焦虑症状自评 · 非诊断',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('GAD')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'睡眠自我观察（非PSQI）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('睡眠')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
