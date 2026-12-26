@@ -2674,11 +2674,11 @@ const SKILL_REGISTRY = (() => {
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='phq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
 
     // ── 趣测馆：全部测试（ALL_QUIZZES）──
-    quiz_love: { icon:'💕', label:'恋爱依恋类型', desc:'了解你的亲密关系模式',  module:'趣测馆',
+    quiz_love: { icon:'💕', label:'亲密关系模式探索', desc:'观察焦虑与回避两个维度',  module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('亲密关系')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'焦虑症状自评 · 非诊断',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('GAD')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'睡眠自我观察（非PSQI）',   module:'趣测馆',
+    quiz_sleep:{ icon:'😴', label:'睡眠习惯与困扰自查', desc:'近一个月睡眠状态观察（非PSQI）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('睡眠')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_resilience:{ icon:'🌱', label:'心理适应与恢复力', desc:'观察调整与求助方式',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('恢复力')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
@@ -2760,7 +2760,7 @@ ${buildMemorySummary() ? buildMemorySummary() + '\n基于以上历史，请升�
 技能库（按场景选1-2个最匹配的，chat必须包含）：
 【心情馆放松】breath(呼吸) meditate(冥想) gratitude(感恩日记) doodle(涂鸦) diary(心情日记)
 【趣测馆-热门】quiz_mbti(性格) quiz_stress(压力) quiz_eq(情绪能力自我观察) quiz_phq(PHQ-9抑郁)
-【趣测馆-全部】quiz_love(亲密关系模式探索) quiz_gad7(GAD-7焦虑) quiz_sleep(睡眠) quiz_resilience(心理适应与恢复力) quiz_ses(自尊感受自评) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16维人格特质探索)
+【趣测馆-全部】quiz_love(亲密关系模式探索) quiz_gad7(GAD-7焦虑症状) quiz_sleep(睡眠习惯自查) quiz_resilience(心理适应与恢复力) quiz_ses(自尊感受自评) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16维人格特质探索)
 【知愈馆-贴士】tip_breath478(呼吸法) tip_grounding(落地法) tip_sleep(睡前冥想) tip_morning(晨间正念)
 【知愈馆-科普】art_sleep(失眠机制) art_roommate(室友沟通) art_emotion(情绪系统) art_resilience(失败后站起来) art_adapt(大一适应) art_procrastinate(学习动力) art_breakup(失恋) art_social(社恐) art_burnout(倦怠) art_anger(愤怒) art_family(家庭冲突) art_lonely(孤独)
 
