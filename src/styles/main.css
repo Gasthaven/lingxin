@@ -1722,3 +1722,107 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .profile-badges-grid{grid-template-columns:minmax(0,1fr)!important}
   .profile-section-title{font-size:21px}
 }
+
+
+/* PROFILE LAYOUT · single-column reading flow with a compact growth tree */
+.lx-page--profile{
+  width:min(100%,1080px)!important;
+  max-width:1080px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.profile-growth-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:14px;
+  align-items:stretch;
+}
+.profile-growth-grid > .card{
+  width:100%;
+  min-width:0;
+}
+.profile-growth-tree-card{
+  display:grid;
+  grid-template-columns:124px minmax(0,1fr);
+  grid-template-rows:auto auto auto auto auto;
+  column-gap:24px;
+  align-items:center;
+  min-height:0!important;
+  padding:22px 28px!important;
+  text-align:left!important;
+  border-radius:22px;
+  background:linear-gradient(105deg,var(--lx-sage-soft),var(--lx-cream))!important;
+}
+.profile-growth-tree-card > div:first-child{
+  grid-column:1/-1;
+  grid-row:1;
+  margin-bottom:10px!important;
+  font-size:18px!important;
+}
+.profile-growth-tree-card > .custom-lx-icon{
+  grid-column:1;
+  grid-row:2/6;
+  width:108px!important;
+  height:108px!important;
+  margin:0 auto!important;
+  align-self:center;
+}
+.profile-growth-tree-card > div:nth-child(3){
+  grid-column:2;
+  grid-row:2;
+  margin:0 0 3px!important;
+  font-size:18px!important;
+}
+.profile-growth-tree-card > div:nth-child(4){
+  grid-column:2;
+  grid-row:3;
+  margin:0 0 10px!important;
+  line-height:1.7;
+}
+.profile-growth-tree-card > div:nth-child(5){
+  grid-column:2;
+  grid-row:4;
+  width:100%;
+  max-width:none!important;
+  margin:0 0 6px!important;
+}
+.profile-growth-tree-card > div:nth-child(6){
+  grid-column:2;
+  grid-row:5;
+  font-size:11px!important;
+}
+.profile-badges-card{
+  width:100%;
+  border-radius:22px;
+}
+.profile-badges-header{padding:17px 22px!important}
+.profile-badges-card > div:nth-child(2){padding:0 22px 22px!important}
+.profile-badges-grid{gap:12px!important}
+.profile-form-card{
+  width:100%!important;
+  max-width:none!important;
+}
+.profile-history-card{width:100%}
+@media(max-width:600px){
+  .lx-page--profile{
+    width:100%!important;
+    padding-left:0!important;
+    padding-right:0!important;
+  }
+  .profile-growth-grid{gap:11px}
+  .profile-growth-tree-card{
+    grid-template-columns:82px minmax(0,1fr);
+    column-gap:14px;
+    padding:18px 16px!important;
+    border-radius:18px;
+  }
+  .profile-growth-tree-card > .custom-lx-icon{
+    width:76px!important;
+    height:76px!important;
+  }
+  .profile-growth-tree-card > div:first-child{font-size:16px!important}
+  .profile-growth-tree-card > div:nth-child(3){font-size:16px!important}
+  .profile-growth-tree-card > div:nth-child(4){font-size:11px!important}
+  .profile-growth-tree-card > div:nth-child(6){font-size:10px!important}
+  .profile-badges-header{padding:14px 16px!important}
+  .profile-badges-card > div:nth-child(2){padding:0 14px 16px!important}
+}
