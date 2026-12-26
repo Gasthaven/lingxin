@@ -507,7 +507,7 @@ const QUIZZES = [
    ]},
 ];
 const ALL_QUIZZES = [
-  {ic:"💕",title:"亲密关系模式探索",desc:"观察依恋焦虑与回避两个维度",cnt:"9.6万人测过",
+  {ic:"💕",title:"亲密关系模式探索",desc:"观察依恋焦虑与回避两个维度",cnt:"自我探索",
    questions:[
     {q:"当伴侣没有及时回复消息时，你会…",opts:["稍微担心但不影响心情","忍不住反复看手机","觉得无所谓，他/她有自己的事","开始想是不是自己做错了什么"]},
     {q:"在亲密关系中，你最害怕的是…",opts:["被遗弃或抛弃","失去自我和个人空间","依赖对方后受到伤害","关系变得无聊平淡"]},
@@ -523,7 +523,7 @@ const ALL_QUIZZES = [
     {range:[8,15],title:"焦虑型依恋 🌊",tag:"渴望亲密，容易担忧",desc:"你渴望亲密和情感确认，容易因担心被遗弃而产生焦虑。增强自我价值感、培养独立的兴趣爱好，是改善这一模式的关键。"},
     {range:[16,24],title:"回避型依恋 🌙",tag:"独立保护型",desc:"你倾向于独立和保持情感距离，这往往源于早期的自我保护机制。慢慢练习表达需求、允许自己依赖他人，关系会更滋养你。"},
    ]},
-  {ic:"😰",title:"GAD-7 焦虑症状自评",desc:"过去两周焦虑症状筛查 · 不用于诊断",cnt:"28.9万人测过",
+  {ic:"😰",title:"GAD-7 焦虑症状自评",desc:"过去两周焦虑症状筛查 · 不用于诊断",cnt:"自我探索",
    questions:[
     {q:"过去两周，感到紧张、焦虑或烦躁？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
     {q:"过去两周，无法停止或控制担忧？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
@@ -539,7 +539,7 @@ const ALL_QUIZZES = [
     {range:[10,14],title:"报告的焦虑症状处于中度范围 💙",tag:"GAD-7：10—14分（中度）",desc:"你的回答提示焦虑症状值得关注。建议联系学校心理中心或专业人员，进一步了解症状、持续时间及其对生活的影响。"},
     {range:[15,21],title:"报告的焦虑症状处于重度范围 🌿",tag:"GAD-7：15—21分（重度）",desc:"你的回答提示焦虑症状较多，建议尽快联系学校心理中心或专业人员进行评估与支持。此结果不是诊断。"},
    ]},
-  {ic:"😴",title:"睡眠习惯与困扰自查",desc:"近一个月睡眠情况自我观察 · 非PSQI量表",cnt:"6.8万人测过",
+  {ic:"😴",title:"睡眠习惯与困扰自查",desc:"近一个月睡眠情况自我观察 · 非PSQI量表",cnt:"自我探索",
    questions:[
     {q:"过去一个月，你通常几点才能真正入睡？",opts:["23点前","23点-0点","0点-1点","1点以后"]},
     {q:"从躺下到真正入睡，通常需要多久？",opts:["不到15分钟","15-30分钟","30-60分钟","超过1小时"]},
@@ -557,7 +557,7 @@ const ALL_QUIZZES = [
     {range:[7,13],title:"睡眠有待改善 🌤️",tag:"PSQI：7-13分，一般",desc:"睡眠质量存在一些问题，建议减少睡前刺激，固定起床时间，尝试睡前冥想或呼吸放松练习。"},
     {range:[14,21],title:"睡眠问题需认真关注 💙",tag:"PSQI：14分以上，较差",desc:"你的睡眠问题较明显，长期睡眠不足会影响情绪、记忆和学习。建议咨询医生或心理咨询师，寻求专业的睡眠改善方案。"},
    ]},
-  {ic:"🌱",title:"心理韧性测试",desc:"看看你的内心有多强大",cnt:"4.2万人测过",
+  {ic:"🌱",title:"心理韧性测试",desc:"看看你的内心有多强大",cnt:"自我探索",
    questions:[
     {q:"面对挫折和失败，你通常的反应是…",opts:["很快调整，把它当成学习机会","需要一段时间消化，但能恢复","很难走出来，影响很久","几乎无法面对，会长期回避"]},
     {q:"当事情超出你的控制时，你会…",opts:["接受现实，专注可控的部分","感到焦虑，但会努力应对","感到无助，不知所措","陷入悲观，觉得没有希望"]},
@@ -575,7 +575,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 罗森伯格自尊量表 (Rosenberg Self-Esteem Scale) ──
-  {ic:"⭐",title:"罗森伯格自尊量表（RSES）",desc:"自尊自评 · 结果仅作自我了解",cnt:"3.1万人测过",
+  {ic:"⭐",title:"罗森伯格自尊量表（RSES）",desc:"自尊自评 · 结果仅作自我了解",cnt:"自我探索",
    questions:[
     {q:"我觉得自己是有价值的人，至少与别人不相上下。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
     {q:"我觉得自己有很多好的品质。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
@@ -596,7 +596,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 大五人格测试 (Big Five / BFI-44) ──
-  {ic:"🧬",title:"大五人格倾向探索",desc:"基于大五人格框架的自编题目 · 非BFI-44标准量表",cnt:"58.2万人测过",id:'bigfive',
+  {ic:"🧬",title:"大五人格倾向探索",desc:"基于大五人格框架的自编题目 · 非BFI-44标准量表",cnt:"自我探索",id:'bigfive',
    questions:[
     {q:"我是一个健谈的人。",opts:["非常不同意","不太同意","中立","比较同意","非常同意"],dim:'E'},
     {q:"我倾向于找别人的缺点。",opts:["非常不同意","不太同意","中立","比较同意","非常同意"],dim:'A',rev:true},
@@ -646,7 +646,7 @@ const ALL_QUIZZES = [
    results:[{type:'bigfive'}]},
 
   // ── 霍兰德职业兴趣测试 (Holland RIASEC) ──
-  {ic:"🧭",title:"霍兰德职业兴趣测试",desc:"Holland RIASEC · 48题完整版",cnt:"43.7万人测过",id:'holland',
+  {ic:"🧭",title:"霍兰德职业兴趣测试",desc:"Holland RIASEC · 48题完整版",cnt:"自我探索",id:'holland',
    questions:[
     {q:"修理或组装电器、家具一类的东西。",opts:["很喜欢","比较喜欢","不太喜欢","不喜欢"],dim:'R'},
     {q:"阅读科学文章或观看科技纪录片。",opts:["很喜欢","比较喜欢","不太喜欢","不喜欢"],dim:'I'},
@@ -700,7 +700,7 @@ const ALL_QUIZZES = [
    results:[{type:'holland'}]},
 
   // ── 卡特尔16PF人格测试（简版48题，3题/因素）──
-  {ic:"🔬",title:"16维人格特质探索",desc:"参考16种特质维度的自编探索工具 · 非卡特尔16PF",cnt:"18.5万人测过",id:'16pf',
+  {ic:"🔬",title:"16维人格特质探索",desc:"参考16种特质维度的自编探索工具 · 非卡特尔16PF",cnt:"自我探索",id:'16pf',
    questions:[
     // A: 乐群性 (Warmth)
     {q:"我更愿意…",opts:["和很多人在一起","和一两个好友相处"],dim:'A'},
@@ -906,7 +906,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
     sixteen.questions = factorItems.flatMap(([dim,...items])=>items.map(q=>({q,opts:agree,dim,scoreByOption:[0,1,2,3]})));
     sixteen.desc = '16个特质维度的自编自我观察 · 非卡特尔16PF，不测智力或临床人格';
   }
-  const rse = ALL_QUIZZES.find(x=>x.title.includes("罗森伯格"));
+  const rse = ALL_QUIZZES.find(x=>x.title.includes("自尊感受自评"));
   if (rse) {
     rse.questions = [
       {q:"总的来说，我对自己是满意的。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]},
@@ -920,7 +920,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
       {q:"总的来说，我倾向于认为自己是一个失败者。",opts:["非常同意（0分）","同意（1分）","不同意（2分）","非常不同意（3分）"],scoreByOption:[0,1,2,3]},
       {q:"我对自己持肯定态度。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"],scoreByOption:[3,2,1,0]}
     ];
-    rse.results = [{range:[0,30],title:'你的自尊自评得分',tag:'RSES 得分（0—30）',desc:'分数越高表示本次回答中的总体自我价值感越积极。不同版本和人群的解释界值并不完全一致，因此聆心不将单一分数划分为低、中、高等级。请结合自身体验理解结果。'}];
+    rse.results = [{range:[0,30],title:'你的自尊自评得分',tag:'本次自评得分（0—30）',desc:'分数越高表示本次回答中的总体自我价值感越积极。本题为改写版自我观察工具，不是正式中文版RSES，不能套用RSES常模或诊断界值，因此聆心不将单一分数划分为低、中、高等级。请结合自身体验理解结果。'}];
   }
   return true;
 })();
@@ -1992,7 +1992,7 @@ function render16PFResult() {
 
   const factorDefs = [
     {key:'A',name:'乐群性',low:'孤独缄默',high:'热情乐群'},
-    {key:'B',name:'聪慧性',low:'思维较慢',high:'聪慧敏捷'},
+    {key:'B',name:'分析思考偏好',low:'偏好具体直观',high:'偏好抽象分析'},
     {key:'C',name:'情绪稳定性',low:'情绪易扰',high:'成熟稳定'},
     {key:'E',name:'支配性',low:'谦逊顺从',high:'独立支配'},
     {key:'F',name:'活泼性',low:'严肃谨慎',high:'轻松活泼'},
@@ -2305,7 +2305,7 @@ function renderQuiz() {
             },0);
             r = quizActive.results.find(item=>total>=item.range[0]&&total<=item.range[1]) || quizActive.results[quizActive.results.length-1];
             r = {...r,totalScore:total};
-            if (quizActive.title.includes('罗森伯格')) r.tag = 'RSES 本次得分：'+total+'/30';
+            if (quizActive.title.includes('自尊感受自评')) r.tag = '本次自评得分：'+total+'/30';
           }
           if (r) {
             trackAction('quiz');
@@ -2645,7 +2645,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('睡眠')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_resilience:{ icon:'🌱', label:'心理韧性测试', desc:'内心有多强大',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('韧性')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_ses:    { icon:'⭐', label:'自尊量表SES',    desc:'罗森伯格自尊评估',   module:'趣测馆',
+    quiz_ses:    { icon:'⭐', label:'自尊感受自评',    desc:'自我价值感受观察',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('自尊')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_bigfive:{ icon:'🧬', label:'大五人格OCEAN',   desc:'五维度人格评估',    module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='bigfive'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
