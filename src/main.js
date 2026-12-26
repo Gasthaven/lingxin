@@ -2159,7 +2159,6 @@ function renderQuiz() {
 
   const wrap = h('div',{class:'lx-page lx-page--quiz',style:{padding:'4px 0 20px'}});
   wrap.appendChild(banner('g-brown','TRENDING · 趣测馆','探索真实的你',['MBTI · 情商 · 压力自测','每一次测试都是一次自我发现'],'🎭'));
-  wrap.appendChild(buildDailyCard());
 
   // ── 继续上次测试（有未完成的草稿时显示）──
   if (state.quizDraft) {
@@ -3037,6 +3036,7 @@ function renderKnowledge() {
 
   const wrap = h('div',{class:'lx-page lx-page--knowledge',style:{padding:'4px 0 20px'}});
   wrap.appendChild(banner('g-green','KNOWLEDGE · 知愈馆','知识治愈心灵',['小贴士 · 心理科普 · 正念练习','让专业知识守护你的每一天'],'📚'));
+  wrap.appendChild(buildDailyCard());
 
   wrap.appendChild(secTitle('💡','今日小贴士'));
   const tipScroll = h('div',{class:'knowledge-tip-grid'});
@@ -3489,6 +3489,87 @@ function getTreeStage() {
   for (const s of TREE_STAGES) { if (pts >= s.min) stage = s; }
   return {pts, ...stage};
 }
+
+function buildGrowthTreeCard() {
+  const tree = getTreeStage();
+  const cardEl = card({padding:'18px',marginBottom:'12px',textAlign:'center'});
+  cardEl.classList.add('profile-growth-tree-card');
+  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}},'🌳 我的成长树'));
+  cardEl.appendChild(iconEl(tree.emoji,82,{margin:'0 auto 8px',transition:'transform .3s'}));
+  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
+  cardEl.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'12px'}},tree.hint));
+  const progWrap = h('div',{style:{height:'6px',background:C.border,borderRadius:'3px',overflow:'hidden',maxWidth:'280px',margin:'0 auto 4px'}});
+  const nextStage = TREE_STAGES.find(s=>s.min>tree.pts) || {min:tree.pts+1};
+  const prevStage = [...TREE_STAGES].reverse().find(s=>s.min<=tree.pts) || TREE_STAGES[0];
+  const pct = Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100);
+  progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
+  cardEl.appendChild(progWrap);
+  cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
+  return cardEl;
+}
+
+function buildBadgesCard() {
+  const ach = loadAchievements();
+  const earnedBadges = ach.badges || [];
+  const badgeCard = card({padding:'0',marginBottom:'12px',overflow:'hidden'});
+  badgeCard.classList.add('profile-badges-card');
+
+  const badgeHeader = h('div',{class:'profile-badges-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
+  badgeHeader.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0'}},'🏅'));
+  badgeHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'我的徽章'));
+  badgeHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},'已解锁 '+earnedBadges.length+' 枚'));
+  const badgeArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
+  badgeHeader.appendChild(badgeArrow);
+  badgeCard.appendChild(badgeHeader);
+
+  const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'block',borderTop:`1px solid ${C.border}`}});
+  badgeBody.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,margin:'10px 0 4px'}},'完成对应任务即可解锁，快来看看你还差多少吧'));
+  const badgeTiers = [
+    {label:'⭐ 基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
+    {label:'🌟 进阶徽章', items: BADGES.filter(b=>b.tier===2)},
+  ];
+  badgeTiers.forEach(tier => {
+    badgeBody.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'700',color:C.brown,margin:'10px 0 8px'}},tier.label));
+    const grid = h('div',{class:'profile-badges-grid',style:{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:'8px',marginBottom:'8px'}});
+    tier.items.forEach(b => {
+      const isEarned = earnedBadges.includes(b.id);
+      const prog = getBadgeProgress(b.id, ach);
+      const pct = Math.min(100, (prog.current/prog.target)*100);
+      const item = h('div',{style:{padding:'10px',borderRadius:'12px',background:isEarned?C.brownL:C.bg,border:`1.5px solid ${isEarned?C.brown:C.border}`,opacity:isEarned?'1':'0.75',transition:'all .2s'}});
+      const hdr = h('div',{style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'6px'}});
+      hdr.appendChild(iconEl(b.ic,30,{filter:isEarned?'none':'grayscale(.35)',opacity:isEarned?'1':'.72'}));
+      hdr.appendChild(h('span',{style:{fontSize:'12px',fontWeight:'700',color:isEarned?C.brown:C.sub,flex:'1'}},b.name));
+      if (isEarned) hdr.appendChild(h('span',{style:{fontSize:'10px',color:C.brown,fontWeight:'600'}},'✓'));
+      item.appendChild(hdr);
+      item.appendChild(h('div',{style:{fontSize:'10px',color:C.sub,lineHeight:'1.5',marginBottom:'6px'}},b.condition));
+      if (!isEarned) {
+        const progress = h('div',{style:{height:'4px',background:C.border,borderRadius:'2px',overflow:'hidden'}});
+        progress.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:C.brown,borderRadius:'2px',transition:'width .3s'}}));
+        item.appendChild(progress);
+        item.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'3px',textAlign:'right'}},`${prog.current}/${prog.target} ${prog.unit}`));
+      } else {
+        item.appendChild(h('div',{style:{fontSize:'10px',color:C.brown,fontWeight:'600',marginTop:'2px'}},'已解锁'));
+      }
+      grid.appendChild(item);
+    });
+    badgeBody.appendChild(grid);
+  });
+  badgeCard.appendChild(badgeBody);
+
+  // 默认展开，同时保留用户手动折叠功能。
+  let badgeOpen = true;
+  badgeArrow.style.transform = 'rotate(180deg)';
+  badgeHeader.onclick = () => {
+    badgeOpen = !badgeOpen;
+    badgeBody.style.display = badgeOpen ? 'block' : 'none';
+    badgeArrow.style.transform = badgeOpen ? 'rotate(180deg)' : '';
+    badgeHeader.style.background = badgeOpen ? C.hoverBg : '';
+  };
+  badgeHeader.onmouseenter = () => { if(!badgeOpen) badgeHeader.style.background = C.hoverBg; };
+  badgeHeader.onmouseleave = () => { if(!badgeOpen) badgeHeader.style.background = ''; };
+  return badgeCard;
+}
+
 function renderMood() {
   const {moodSel, moodNote, moodSaved, moodDiaries, activeRelax} = state;
   if(activeRelax==='breath') return renderBreathing();
@@ -3500,86 +3581,9 @@ function renderMood() {
   const inner = h('div',{class:'mood-page-inner'});
   inner.appendChild(banner('g-rose','MOOD JOURNAL · 心情馆','记录每一刻的你',['日记 · 打卡 · 放松练习'],'🌸'));
 
-  // ── 成长树 ──
-  const tree = getTreeStage();
-  const ach = loadAchievements();
-  const dashboard = h('div',{class:'mood-dashboard-grid'});
-  const moodGrowthColumn = h('div',{class:'mood-dashboard-column mood-growth-column'});
+  // 心情馆聚焦情绪记录、趋势与放松练习；成长成果统一放入个人中心。
+  const dashboard = h('div',{class:'mood-dashboard-grid mood-content-stack'});
   const moodJournalColumn = h('div',{class:'mood-dashboard-column mood-journal-column'});
-  const treeCard = card({padding:'18px',marginBottom:'12px',textAlign:'center'});
-  treeCard.classList.add('mood-tree-card');
-  treeCard.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}},'🌳 我的成长树'));
-  treeCard.appendChild(iconEl(tree.emoji,82,{margin:'0 auto 8px',transition:'transform .3s'}));
-  treeCard.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
-  treeCard.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'12px'}},tree.hint));
-  const progWrap = h('div',{style:{height:'6px',background:C.border,borderRadius:'3px',overflow:'hidden',maxWidth:'280px',margin:'0 auto 4px'}});
-  const nextStage = TREE_STAGES.find(s=>s.min>tree.pts) || {min:tree.pts+1};
-  const prevStage = [...TREE_STAGES].reverse().find(s=>s.min<=tree.pts) || TREE_STAGES[0];
-  const pct = Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100);
-  progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
-  treeCard.appendChild(progWrap);
-  treeCard.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
-  moodGrowthColumn.appendChild(treeCard);
-
-  // ── 徽章（可折叠）──
-  const earnedBadges = ach.badges||[];
-  const badgeCard = card({padding:'0',marginBottom:'12px',overflow:'hidden'});
-  badgeCard.classList.add('mood-badge-card');
-  // 折叠头部：整行可点击，宽度与卡片一致
-  const badgeHeader = h('div',{style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
-  badgeHeader.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0'}},'🏅'));
-  badgeHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'我的徽章'));
-  badgeHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},'已解锁 '+earnedBadges.length+' 枚'));
-  const badgeArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
-  badgeHeader.appendChild(badgeArrow);
-  badgeCard.appendChild(badgeHeader);
-  // 折叠内容区
-  const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'none',borderTop:`1px solid ${C.border}`}});
-  badgeBody.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,margin:'10px 0 4px'}},'完成对应任务即可解锁，快来看看你还差多少吧'));
-  const badgeTiers = [
-    {label:'⭐ 基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
-    {label:'🌟 进阶徽章', items: BADGES.filter(b=>b.tier===2)},
-  ];
-  badgeTiers.forEach(tier => {
-    badgeBody.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'700',color:C.brown,margin:'10px 0 8px'}},tier.label));
-    const grid = h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:'8px',marginBottom:'8px'}});
-    tier.items.forEach(b => {
-      const isEarned = earnedBadges.includes(b.id);
-      const prog = getBadgeProgress(b.id, ach);
-      const pct = Math.min(100, (prog.current/prog.target)*100);
-      const bb = h('div',{style:{padding:'10px',borderRadius:'12px',background:isEarned?C.brownL:C.bg,border:`1.5px solid ${isEarned?C.brown:C.border}`,opacity:isEarned?'1':'0.75',transition:'all .2s'}});
-      const hdr = h('div',{style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'6px'}});
-      hdr.appendChild(iconEl(b.ic,30,{filter:isEarned?'none':'grayscale(.35)',opacity:isEarned?'1':'.72'}));
-      hdr.appendChild(h('span',{style:{fontSize:'12px',fontWeight:'700',color:isEarned?C.brown:C.sub,flex:'1'}},b.name));
-      if (isEarned) hdr.appendChild(h('span',{style:{fontSize:'10px',color:C.brown,fontWeight:'600'}},'✓'));
-      bb.appendChild(hdr);
-      bb.appendChild(h('div',{style:{fontSize:'10px',color:C.sub,lineHeight:'1.5',marginBottom:'6px'}},b.condition));
-      if (!isEarned) {
-        const pbar = h('div',{style:{height:'4px',background:C.border,borderRadius:'2px',overflow:'hidden'}});
-        pbar.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:C.brown,borderRadius:'2px',transition:'width .3s'}}));
-        bb.appendChild(pbar);
-        bb.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'3px',textAlign:'right'}},`${prog.current}/${prog.target} ${prog.unit}`));
-      } else {
-        bb.appendChild(h('div',{style:{fontSize:'10px',color:C.brown,fontWeight:'600',marginTop:'2px'}},'已解锁'));
-      }
-      grid.appendChild(bb);
-    });
-    badgeBody.appendChild(grid);
-  });
-  badgeCard.appendChild(badgeBody);
-  // 折叠/展开交互
-  let badgeOpen = true;
-  badgeBody.style.display = 'block';
-  badgeArrow.style.transform = 'rotate(180deg)';
-  badgeHeader.onclick = () => {
-    badgeOpen = !badgeOpen;
-    badgeBody.style.display = badgeOpen ? 'block' : 'none';
-    badgeArrow.style.transform = badgeOpen ? 'rotate(180deg)' : '';
-    badgeHeader.style.background = badgeOpen ? C.hoverBg : '';
-  };
-  badgeHeader.onmouseenter = () => { if(!badgeOpen) badgeHeader.style.background = C.hoverBg; };
-  badgeHeader.onmouseleave = () => { if(!badgeOpen) badgeHeader.style.background = ''; };
-  moodGrowthColumn.appendChild(badgeCard);
 
   // Mood checkin
   const mc = card({padding:'18px',marginBottom:'12px'});
@@ -3840,6 +3844,18 @@ function renderProfile() {
   profileIntro.appendChild(h('h2',{class:'profile-page-title'},'个人中心'));
   profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'整理你的个人档案，回看每一次自我探索与成长。'));
   wrap.appendChild(profileIntro);
+
+  const growthSection = h('section',{class:'profile-growth-section'});
+  const growthHeading = h('div',{class:'profile-section-heading'});
+  growthHeading.appendChild(h('div',{class:'profile-eyebrow'},'YOUR GROWTH JOURNEY'));
+  growthHeading.appendChild(h('h3',{class:'profile-section-title'},'成长记录'));
+  growthHeading.appendChild(h('p',{class:'profile-section-subtitle'},'每一次探索、记录与倾听，都在成为更好的自己。'));
+  growthSection.appendChild(growthHeading);
+  const growthGrid = h('div',{class:'profile-growth-grid'});
+  growthGrid.appendChild(buildGrowthTreeCard());
+  growthGrid.appendChild(buildBadgesCard());
+  growthSection.appendChild(growthGrid);
+  wrap.appendChild(growthSection);
 
   if (!p) {
     const emptyCard = card({padding:'24px',textAlign:'center'});
