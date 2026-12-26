@@ -2303,7 +2303,8 @@ function renderChat() {
     chatToolbar.appendChild(btn('👤 个人档案',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`},()=>setState({page:'profile',returnTo:'chat'})));
     aiWrap.appendChild(chatToolbar);
 
-    if (!chatMsgs.some(m=>m.role==='user')) {
+    const hasUserMessages = chatMsgs.some(m=>m.role==='user');
+    if (!hasUserMessages) {
       const welcome = h('section',{class:'chat-welcome'});
       const welcomeMark = h('div',{class:'chat-welcome-mark'});
       welcomeMark.innerHTML = '<img src="./assets/embedded/7602a8025b34.webp" alt="聆心">';
@@ -2317,7 +2318,11 @@ function renderChat() {
     }
 
     const msgsDiv = h('div',{class:'chat-msgs'});
-    chatMsgs.forEach((m,messageIndex)=>{
+    // 初始欢迎语已由上方欢迎面板呈现，避免重复消息在有限聊天高度内被裁切。
+    const visibleChatMsgs = hasUserMessages
+      ? chatMsgs
+      : chatMsgs.filter((message,index)=>!(index===0 && message.role==='ai'));
+    visibleChatMsgs.forEach((m,messageIndex)=>{
       const row = h('div',{style:{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',marginBottom:'16px',gap:'8px'}});
       if (messageIndex===0 && !chatMsgs.some(item=>item.role==='user')) row.classList.add('chat-first-greeting');
       const bubbleRow = row; bubbleRow.classList.add(m.role==='user'?'bubble-in-right':'bubble-in-left');
@@ -3563,7 +3568,9 @@ function renderMood() {
   });
   badgeCard.appendChild(badgeBody);
   // 折叠/展开交互
-  let badgeOpen = false;
+  let badgeOpen = true;
+  badgeBody.style.display = 'block';
+  badgeArrow.style.transform = 'rotate(180deg)';
   badgeHeader.onclick = () => {
     badgeOpen = !badgeOpen;
     badgeBody.style.display = badgeOpen ? 'block' : 'none';
