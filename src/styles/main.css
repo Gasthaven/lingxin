@@ -1663,3 +1663,62 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   }
   .knowledge-article-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* PRODUCT IA · Daily healing belongs to Knowledge; growth achievements belong to Profile */
+.lx-page--knowledge > .banner.lx-banner{margin-bottom:26px}
+.lx-page--knowledge > .banner.lx-banner + div[style*="margin-bottom: 24px"]{
+  margin-bottom:30px!important;
+}
+.profile-growth-section{margin:0 0 30px}
+.profile-section-heading{margin:0 0 14px}
+.profile-section-title{
+  margin:0 0 6px;
+  color:var(--lx-ink);
+  font-family:"Noto Serif SC","Songti SC",serif;
+  font-size:23px;
+  font-weight:700;
+}
+.profile-section-subtitle{
+  color:var(--lx-muted);
+  font-size:12px;
+  line-height:1.8;
+}
+.profile-growth-grid{
+  display:grid;
+  grid-template-columns:minmax(245px,.78fr) minmax(0,1.22fr);
+  gap:16px;
+  align-items:start;
+}
+.profile-growth-grid > .card{margin-bottom:0!important}
+.profile-growth-tree-card{
+  min-height:300px;
+  padding:25px!important;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:linear-gradient(155deg,var(--lx-cream),var(--lx-sage-soft))!important;
+}
+.profile-growth-tree-card > div:first-child{
+  font-family:"Noto Serif SC","Songti SC",serif;
+  font-size:19px!important;
+}
+.profile-growth-tree-card .custom-lx-icon{
+  width:108px!important;
+  height:108px!important;
+}
+.profile-badges-card{border-radius:20px}
+.profile-badges-header{min-height:58px}
+.profile-badges-header:hover{background:var(--lx-paper)}
+.profile-badges-card > div:nth-child(2){padding:0 18px 18px!important}
+.profile-badges-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.mood-content-stack{grid-template-columns:minmax(0,1fr)!important}
+.mood-content-stack .mood-journal-column{width:100%;max-width:100%}
+@media(max-width:900px){
+  .profile-growth-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .profile-growth-tree-card{min-height:250px}
+}
+@media(max-width:480px){
+  .profile-badges-grid{grid-template-columns:minmax(0,1fr)!important}
+  .profile-section-title{font-size:21px}
+}
