@@ -2104,8 +2104,16 @@ function renderQuiz() {
     res.appendChild(h('p',{style:{color:'rgba(255,255,255,.9)',lineHeight:'1.8',fontSize:'14px',margin:'0'}},quizResult.desc));
     wrap.appendChild(res);
 
+    if (quizActive?.title?.includes('PHQ-9') && Number(quizAns?.[8]||0) > 0) {
+      const safety = card({padding:'16px',marginBottom:'14px',border:'1px solid #D99A75',background:'#FFF7F1'});
+      safety.appendChild(h('div',{style:{fontWeight:'800',fontSize:'14px',color:'#8A442B',marginBottom:'7px'}},'关于第9题：请把你的安全放在第一位'));
+      safety.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.txt,margin:'0 0 8px'}},'你表示过去两周出现过死亡或伤害自己的想法。无论总分是多少，这一回答都值得被认真对待。请尽快告诉一位可信任的人，并联系学校心理中心或专业医疗人员，进行面对面的进一步评估。'));
+      safety.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.7',color:C.sub,margin:0}},'如果你此刻有立即伤害自己的打算、已经采取行动，或无法确保自身安全，请不要独处，立即前往最近的急诊或联系当地紧急救援服务。'));
+      wrap.appendChild(safety);
+    }
+
     const note = card({padding:'14px',textAlign:'center',marginBottom:'16px'});
-    note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub}},'🌿 以上结果仅供趣味参考，不代表专业评估结论'));
+    note.appendChild(h('p',{style:{margin:'0',fontSize:'12px',color:C.sub}},'🌿 结果用于自我观察与筛查参考，不构成诊断；如有持续困扰，请结合专业人员评估。'));
     wrap.appendChild(note);
 
     // ── 生成结果卡片 ──
@@ -2297,6 +2305,7 @@ function renderQuiz() {
             },0);
             r = quizActive.results.find(item=>total>=item.range[0]&&total<=item.range[1]) || quizActive.results[quizActive.results.length-1];
             r = {...r,totalScore:total};
+            if (quizActive.title.includes('罗森伯格')) r.tag = 'RSES 本次得分：'+total+'/30';
           }
           if (r) {
             trackAction('quiz');
@@ -2629,7 +2638,7 @@ const SKILL_REGISTRY = (() => {
 
     // ── 趣测馆：全部测试（ALL_QUIZZES）──
     quiz_love: { icon:'💕', label:'恋爱依恋类型', desc:'了解你的亲密关系模式',  module:'趣测馆',
-                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('依恋')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
+                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('亲密关系')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'焦虑症状自评 · 非诊断',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('GAD')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'睡眠自我观察（非PSQI）',   module:'趣测馆',
