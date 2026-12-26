@@ -465,7 +465,7 @@ const QUIZZES = [
     {range:[19,27],title:"需要多关爱自己 🌙",tag:"压力指数：偏高",desc:"最近你承载了不少，身心都在发出需要休息的信号。记得给自己减减负，和信任的人聊聊，或者去做一件让自己开心的小事。"},
     {range:[28,36],title:"请好好照顾自己 💙",tag:"压力指数：高",desc:"你目前的压力水平较高，身体和情绪都在超负荷运转。请认真对待这个信号，考虑和学校心理老师谈谈，或者拨打 12356 获取支持。"},
    ]},
-  {id:"eq",ic:"💛",title:"情商测试",count:"12题",time:"约6分钟",color:"#E88820",free:true,
+  {id:"eq",ic:"💛",title:"情绪能力自我观察",count:"12题",time:"约6分钟",color:"#E88820",free:true,
    questions:[
     {q:"朋友向你倾诉烦恼时，你通常的第一反应是…",opts:["立刻给出建议或解决方案","先认真倾听，问问他/她现在感受如何","分享自己的相似经历","帮他/她分析问题的对错"]},
     {q:"当你感到愤怒时，你一般会…",opts:["直接说出来，不憋着","先冷静一下，再考虑怎么处理","压下去，装作没事","把情绪写下来或用其他方式发泄"]},
@@ -557,7 +557,7 @@ const ALL_QUIZZES = [
     {range:[7,13],title:"睡眠有待改善 🌤️",tag:"PSQI：7-13分，一般",desc:"睡眠质量存在一些问题，建议减少睡前刺激，固定起床时间，尝试睡前冥想或呼吸放松练习。"},
     {range:[14,21],title:"睡眠问题需认真关注 💙",tag:"PSQI：14分以上，较差",desc:"你的睡眠问题较明显，长期睡眠不足会影响情绪、记忆和学习。建议咨询医生或心理咨询师，寻求专业的睡眠改善方案。"},
    ]},
-  {ic:"🌱",title:"心理韧性测试",desc:"看看你的内心有多强大",cnt:"自我探索",
+  {ic:"🌱",title:"心理适应与恢复力探索",desc:"观察面对压力、调整和求助时的常见方式",cnt:"自我探索",
    questions:[
     {q:"面对挫折和失败，你通常的反应是…",opts:["很快调整，把它当成学习机会","需要一段时间消化，但能恢复","很难走出来，影响很久","几乎无法面对，会长期回避"]},
     {q:"当事情超出你的控制时，你会…",opts:["接受现实，专注可控的部分","感到焦虑，但会努力应对","感到无助，不知所措","陷入悲观，觉得没有希望"]},
@@ -2378,7 +2378,7 @@ function renderQuiz() {
   }
 
   const wrap = h('div',{class:'lx-page lx-page--quiz',style:{padding:'4px 0 20px'}});
-  wrap.appendChild(banner('g-brown','TRENDING · 趣测馆','探索真实的你',['MBTI · 情商 · 压力自测','每一次测试都是一次自我发现'],'🎭'));
+  wrap.appendChild(banner('g-brown','TRENDING · 趣测馆','探索真实的你',['人格探索 · 情绪观察 · 状态自查','每一次测试都是一次自我发现'],'🎭'));
 
   // ── 继续上次测试（有未完成的草稿时显示）──
   if (state.quizDraft) {
@@ -2658,11 +2658,11 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'mood',activeRelax:null, returnTo:'chat'}) },
 
     // ── 趣测馆：热门测试（QUIZZES）──
-    quiz_mbti: { icon:'🌈', label:'MBTI 性格测试', desc:'了解你的性格类型',    module:'趣测馆',
+    quiz_mbti: { icon:'🌈', label:'MBTI 风格偏好探索', desc:'观察四组偏好倾向（非官方测评）',    module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='mbti'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_stress:{ icon:'🌊', label:'压力自测',    desc:'评估你的压力指数',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='stress'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_eq:   { icon:'💛', label:'情商测试',     desc:'了解你的情绪智力',     module:'趣测馆',
+    quiz_eq:   { icon:'💛', label:'情绪能力自我观察', desc:'观察觉察、调节与沟通维度',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='eq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_phq:  { icon:'🌧️', label:'PHQ-9 情绪自评', desc:'抑郁程度参考评估', module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='phq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
@@ -2674,11 +2674,11 @@ const SKILL_REGISTRY = (() => {
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('GAD')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'睡眠自我观察（非PSQI）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('睡眠')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_resilience:{ icon:'🌱', label:'心理韧性测试', desc:'内心有多强大',   module:'趣测馆',
-                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('韧性')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_ses:    { icon:'⭐', label:'自尊感受自评',    desc:'自我价值感受观察',   module:'趣测馆',
+    quiz_resilience:{ icon:'🌱', label:'心理适应与恢复力', desc:'观察调整与求助方式',   module:'趣测馆',
+                 action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('恢复力')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
+    quiz_ses:    { icon:'⭐', label:'自尊感受自评', desc:'自我价值感受观察（改写版）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('自尊')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_bigfive:{ icon:'🧬', label:'大五人格OCEAN',   desc:'五维度人格评估',    module:'趣测馆',
+    quiz_bigfive:{ icon:'🧬', label:'大五人格倾向探索', desc:'基于五因素框架的自编题目',    module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='bigfive'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_holland:{ icon:'🧭', label:'霍兰德职业兴趣', desc:'RIASEC六型职业倾向', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='holland'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
@@ -2753,8 +2753,8 @@ ${buildMemorySummary() ? buildMemorySummary() + '\n基于以上历史，请升�
 
 技能库（按场景选1-2个最匹配的，chat必须包含）：
 【心情馆放松】breath(呼吸) meditate(冥想) gratitude(感恩日记) doodle(涂鸦) diary(心情日记)
-【趣测馆-热门】quiz_mbti(性格) quiz_stress(压力) quiz_eq(情商) quiz_phq(PHQ-9抑郁)
-【趣测馆-全部】quiz_love(恋爱依恋) quiz_gad7(GAD-7焦虑) quiz_sleep(睡眠) quiz_resilience(心理韧性) quiz_ses(罗森伯格自尊量表) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16PF人格因素)
+【趣测馆-热门】quiz_mbti(性格) quiz_stress(压力) quiz_eq(情绪能力自我观察) quiz_phq(PHQ-9抑郁)
+【趣测馆-全部】quiz_love(亲密关系模式探索) quiz_gad7(GAD-7焦虑) quiz_sleep(睡眠) quiz_resilience(心理适应与恢复力) quiz_ses(自尊感受自评) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16维人格特质探索)
 【知愈馆-贴士】tip_breath478(呼吸法) tip_grounding(落地法) tip_sleep(睡前冥想) tip_morning(晨间正念)
 【知愈馆-科普】art_sleep(失眠机制) art_roommate(室友沟通) art_emotion(情绪系统) art_resilience(失败后站起来) art_adapt(大一适应) art_procrastinate(学习动力) art_breakup(失恋) art_social(社恐) art_burnout(倦怠) art_anger(愤怒) art_family(家庭冲突) art_lonely(孤独)
 
