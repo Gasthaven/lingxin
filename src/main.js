@@ -163,7 +163,7 @@ const MBTI_DIM_MAP = [
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let state = {
-  page: "quiz",
+  page: "chat",
   darkMode: (() => { try { return localStorage.getItem('lx_dark')==='1'; } catch{ return false; } })(),
   // quiz
   quizActive: null, quizStep: 0, quizAns: {}, quizResult: null,
@@ -2277,7 +2277,7 @@ function renderChat() {
     const aiWrap = h('div',{style:{display:'flex',flexDirection:'column',flex:'1',overflow:'hidden'}});
 
     // 新对话 & 历史 按钮栏
-    const chatToolbar = h('div',{style:{display:'flex',gap:'8px',padding:'10px 14px',borderBottom:`1px solid ${C.border}`,background:C.card,flexShrink:'0',alignItems:'center',flexWrap:'wrap'}});
+    const chatToolbar = h('div',{class:'chat-toolbar',style:{display:'flex',gap:'8px',padding:'10px 14px',borderBottom:`1px solid ${C.border}`,background:C.card,flexShrink:'0',alignItems:'center',flexWrap:'wrap'}});
     chatToolbar.appendChild(btn('+ 新对话',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:G_BROWN,color:'#fff',border:'none'},()=>{
       // 保存当前对话到历史
       const cur = state.chatMsgs;
@@ -4048,11 +4048,11 @@ const PAGE_META = {
   profile:  {title:'个人档案',   sub:'你的心理画像'},
 };
 const NAV_ITEMS = [
-  {id:'quiz',ic:'🎭',lb:'趣测馆'},
   {id:'chat',ic:'💬',lb:'暖心窝'},
+  {id:'quiz',ic:'🎭',lb:'趣测馆'},
   {id:'knowledge',ic:'📚',lb:'知愈馆'},
   {id:'mood',ic:'🌸',lb:'心情馆'},
-  {id:'about',ic:'🌿',lb:'关于我们'},
+  {id:'profile',ic:'🪞',lb:'个人中心'},
 ];
 
 function navTo(id) {
@@ -4077,6 +4077,18 @@ function render() {
       btn2.onclick = ()=>navTo(it.id);
       sbNav.appendChild(btn2);
     });
+    const aboutBtn = document.createElement('button');
+    aboutBtn.className = 'nav-item nav-item-secondary' + (state.page==='about'?' active':'');
+    const aboutIcon = document.createElement('span');
+    aboutIcon.className = 'ni';
+    aboutIcon.appendChild(iconEl('🌿',24));
+    const aboutLabel = document.createElement('span');
+    aboutLabel.className = 'nl';
+    aboutLabel.textContent = '关于聆心';
+    aboutBtn.appendChild(aboutIcon);
+    aboutBtn.appendChild(aboutLabel);
+    aboutBtn.onclick = ()=>navTo('about');
+    sbNav.appendChild(aboutBtn);
   }
 
   // ── Mobile nav ──
