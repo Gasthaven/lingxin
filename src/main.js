@@ -2068,7 +2068,9 @@ function renderQuizResultFooter() {
   const backBtn = btn('← 返回测试列表',{width:'100%',padding:'12px',borderRadius:'12px',border:'1px solid '+C.border,background:C.card,color:C.txt,fontSize:'14px',fontWeight:'600'},()=>setState({quizActive:null,quizStep:0,quizAns:{},quizResult:null}));
   foot.appendChild(backBtn);
   const fbBtn = btn('💬 告诉 AI 我的结果',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',marginTop:'10px'},()=>{
-    const summary = state.quizActive ? (state.quizActive.title+'。详细结果已在对话中展开') : '心理测评结果';
+    const result = state.quizResult || {};
+    const dimensions = result.dimScores ? '；维度得分：'+Object.entries(result.dimScores).map(([k,v])=>k+' '+v).join('、') : '';
+    const summary = (state.quizActive ? state.quizActive.title : '心理测评')+'结果：'+(result.title||'已完成')+'；'+(result.tag||'')+'；'+(result.desc||'')+dimensions+'。请将其作为用户自我报告的信息参考，不要据此作诊断。';
     agentSkillCompleted(state.quizActive ? state.quizActive.title : '心理测评', summary);
   });
   foot.appendChild(fbBtn);
