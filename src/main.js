@@ -486,7 +486,7 @@ const QUIZZES = [
     {range:[21,30],title:"情商优秀型 🌸",tag:"EQ：较高",desc:"你对情绪有很强的觉察力和调节能力，善于理解他人、维护关系，是身边人的情感支柱。记得也要好好照顾自己的情绪需求。"},
     {range:[31,36],title:"情商卓越型 ✨",tag:"EQ：高",desc:"你在情绪智力各维度都表现出色，能精准觉察、理解和调节情绪，善于建立深度连接。这是一种宝贵的能力，好好珍惜并继续运用它。"},
    ]},
-  {id:"phq",ic:"🌧️",title:"PHQ-9 情绪自评",count:"9题",time:"约5分钟",color:"#4A8870",free:true,
+  {id:"phq",ic:"🌧️",title:"PHQ-9 抑郁症状自评",count:"9题",time:"约5分钟",color:"#4A8870",free:true,
    questions:[
     {q:"过去两周，做事没什么兴趣或乐趣？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
     {q:"过去两周，感到心情低落、沮丧或绝望？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
@@ -2024,7 +2024,7 @@ function render16PFResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16维人格特质画像'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'自编16维特质探索 · 非标准化量表'));
   wrap.appendChild(res);
-  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'这份画像从16个特质角度整理你的自我感受。分数越高，越接近每个维度右侧的描述；不同情境下，你也可能展现出不同的一面。'));
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'这份画像从16个特质角度整理你的自我感受。分数越高，越接近该维度的高分倾向；不同情境下，你也可能展现出不同的一面。'));
 
   const factorDefs = [
     {key:'A',name:'乐群性',low:'孤独缄默',high:'热情乐群'},
