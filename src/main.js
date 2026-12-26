@@ -3786,7 +3786,7 @@ function buildBadgesCard() {
   badgeHeader.appendChild(badgeArrow);
   badgeCard.appendChild(badgeHeader);
 
-  const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'block',borderTop:`1px solid ${C.border}`}});
+  const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'none',borderTop:`1px solid ${C.border}`}});
   badgeBody.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,margin:'10px 0 4px'}},'完成对应任务即可解锁，快来看看你还差多少吧'));
   const badgeTiers = [
     {label:'⭐ 基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
@@ -3820,9 +3820,8 @@ function buildBadgesCard() {
   });
   badgeCard.appendChild(badgeBody);
 
-  // 默认展开，同时保留用户手动折叠功能。
-  let badgeOpen = true;
-  badgeArrow.style.transform = 'rotate(180deg)';
+  // 默认收纳，用户可随时展开查看。
+  let badgeOpen = false;
   badgeHeader.onclick = () => {
     badgeOpen = !badgeOpen;
     badgeBody.style.display = badgeOpen ? 'block' : 'none';
@@ -4215,20 +4214,41 @@ function renderProfile() {
 
   wrap.appendChild(formCard);
 
-  // Test history
+  // Test history: collapsible section, collapsed by default to keep the profile concise.
   if(p.testHistory && p.testHistory.length>0){
-    wrap.appendChild(h('div',{class:'profile-history-title',style:{fontWeight:'700',fontSize:'15px',color:C.txt,margin:'18px 0 10px'}},'📊 测试历史'));
+    const historyCard = card({padding:'0',marginTop:'18px',marginBottom:'8px',overflow:'hidden'});
+    historyCard.classList.add('profile-history-card');
+    const historyHeader = h('div',{class:'profile-history-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
+    historyHeader.appendChild(h('span',{style:{fontSize:'21px',flexShrink:'0'}},'📊'));
+    historyHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'测试历史'));
+    historyHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},p.testHistory.length+' 次测评'));
+    const historyArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
+    historyHeader.appendChild(historyArrow);
+    historyCard.appendChild(historyHeader);
+
+    const historyBody = h('div',{style:{display:'none',padding:'0 12px 8px',borderTop:`1px solid ${C.border}`}});
     [...p.testHistory].reverse().forEach(t=>{
-      const tc = card({padding:'12px 16px',marginBottom:'8px',display:'flex',alignItems:'center',gap:'12px'});
-      tc.classList.add('profile-history-card');
-      tc.appendChild(h('div',{style:{fontSize:'24px',flexShrink:'0'}},'📋'));
-      const info = h('div',{style:{flex:'1'}});
+      const tc = h('div',{style:{padding:'12px 4px',display:'flex',alignItems:'center',gap:'12px',borderBottom:`1px solid ${C.border}`}});
+      tc.appendChild(h('div',{style:{fontSize:'22px',flexShrink:'0'}},'📋'));
+      const info = h('div',{style:{flex:'1',minWidth:'0'}});
       info.appendChild(h('div',{style:{fontWeight:'600',fontSize:'13px',color:C.txt}},t.testName));
       info.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},t.resultTitle+' · '+(t.resultTag||'')));
       info.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px'}},t.date));
       tc.appendChild(info);
-      wrap.appendChild(tc);
+      historyBody.appendChild(tc);
     });
+    historyCard.appendChild(historyBody);
+
+    let historyOpen = false;
+    historyHeader.onclick = () => {
+      historyOpen = !historyOpen;
+      historyBody.style.display = historyOpen ? 'block' : 'none';
+      historyArrow.style.transform = historyOpen ? 'rotate(180deg)' : '';
+      historyHeader.style.background = historyOpen ? C.hoverBg : '';
+    };
+    historyHeader.onmouseenter = () => { if(!historyOpen) historyHeader.style.background = C.hoverBg; };
+    historyHeader.onmouseleave = () => { if(!historyOpen) historyHeader.style.background = ''; };
+    wrap.appendChild(historyCard);
   }
 
   return wrap;
