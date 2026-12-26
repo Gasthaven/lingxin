@@ -499,7 +499,7 @@ const QUIZZES = [
     {q:"过去两周，有不如死掉或用某种方式伤害自己的念头？",opts:["完全没有（0分）","有几天（1分）","超过一半的天数（2分）","几乎每天（3分）"]},
    ],
    results:[
-    {range:[0,4],title:"报告的症状较少 🌸",tag:"PHQ-9：0—4分（症状较少）",desc:"你目前的情绪状态良好，继续保持对自己的关注和照顾，维持健康的生活节奏。"},
+    {range:[0,4],title:"报告的症状较少 🌸",tag:"PHQ-9：0—4分（症状较少）",desc:"本次回答显示你报告的抑郁相关症状较少，但低分不能排除其他困扰；如仍感到痛苦或生活受影响，也可以主动寻求支持。"},
     {range:[5,9],title:"轻度波动 🌤️",tag:"PHQ-9：5-9分（轻度）",desc:"有一些情绪困扰，注意给自己留更多休息和自我关爱的时间。若持续两周以上，建议与老师或心理咨询师聊聊。"},
     {range:[10,14],title:"情绪需要关注 🌙",tag:"PHQ-9：10-14分（中度）",desc:"你的情绪困扰达到中度水平，建议主动联系学校心理中心预约咨询，这是勇气的表现，不是软弱。"},
     {range:[15,19],title:"症状程度：中重度",tag:"PHQ-9：15—19分",desc:"你的回答提示近期抑郁相关症状较明显。建议尽快与学校心理中心或医疗专业人员沟通，结合持续时间和日常功能作进一步评估。此结果不是诊断。"},
@@ -1830,6 +1830,7 @@ function renderMbtiResult() {
     const lpct = Math.round(lv / total * 100);
     const rpct = 100 - lpct;
     const winner = lpct >= rpct ? 0 : 1;
+    const isBalanced = Math.abs(lpct-rpct) <= 10;
     const barEl = h('div',{style:{marginBottom:'14px'}});
     barEl.appendChild(h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'12px',fontWeight:'700',marginBottom:'4px',color:C.txt}},
       d.label));
@@ -1843,7 +1844,7 @@ function renderMbtiResult() {
     barRow.appendChild(barBg);
     barRow.appendChild(h('span',{style:{width:'50px',textAlign:'center',fontSize:'13px',fontWeight:winner===1?'800':'500',color:winner===1?C.brown:C.sub}},rv+'% '+d.right));
     barEl.appendChild(barRow);
-    barEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px',textAlign:'center'}},d.leftDesc+' · '+d.rightDesc));
+    barEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px',textAlign:'center'}},(isBalanced ? '两侧偏好接近 · ' : '')+d.leftDesc+' · '+d.rightDesc));
     wrap.appendChild(barEl);
   });
 
@@ -1933,6 +1934,7 @@ function renderBigFiveResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'大五人格剖析'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'基于大五人格框架的自编探索 · 非BFI-44标准量表'));
   wrap.appendChild(res);
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：本测试为聆心自编探索题，未经过标准化常模验证。分数反映本次自我报告倾向，不代表固定人格或临床结论。'));
 
   const dimDefs = [
     {key:'O',name:'开放性',desc:'好奇开放，喜欢新体验和创意',low:'务实传统，偏好熟悉',high:'好奇开放，喜爱新体验',color:'#E8A030'},
@@ -1972,6 +1974,7 @@ function renderHollandResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'霍兰德职业兴趣'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'职业兴趣自我探索 · 非标准化职业测验'));
   wrap.appendChild(res);
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：此结果反映你对活动内容的兴趣偏好，不等于能力、专业适配度或职业胜任力；职业选择还应结合技能、价值观、机会和现实条件。'));
 
   const typeDefs = [
     {key:'R',name:'现实型 (R)',desc:'动手操作、工具机械',jobs:'工程师、技术员、建筑师、飞行员',color:'#C07040'},
@@ -2020,6 +2023,7 @@ function render16PFResult() {
   res.appendChild(h('h2',{style:{color:'#fff',fontWeight:'800',fontSize:'20px',margin:'0 0 6px'}},'16维人格特质画像'));
   res.appendChild(h('p',{style:{color:'rgba(255,255,255,.8)',fontSize:'13px',margin:'0'}},'自编16维特质探索 · 非标准化量表'));
   wrap.appendChild(res);
+  wrap.appendChild(h('p',{style:{fontSize:'11px',color:C.sub,lineHeight:'1.7',margin:'0 0 12px'}},'说明：这是聆心自编的16维自我观察工具，不是卡特尔16PF，也没有常模或效度验证；维度描述仅供反思，不代表能力高低。'));
 
   const factorDefs = [
     {key:'A',name:'乐群性',low:'孤独缄默',high:'热情乐群'},
