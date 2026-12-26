@@ -460,10 +460,10 @@ const QUIZZES = [
     {q:"如果用一句话描述你现在的状态，哪句最贴近？",opts:["挺好的，生活有节奏","有点累，但还能撑","已经很疲惫了，需要休息","感觉被压垮了"]},
    ],
    results:[
-    {range:[0,8],title:"内心平和 🌸",tag:"压力指数：低",desc:"你目前状态不错，压力在可控范围内，身心整体平衡。继续保持这种节奏，适当运动和与朋友交流会让你更好。"},
-    {range:[9,18],title:"轻度充能中 🌤️",tag:"压力指数：中",desc:"你感受到了一些压力，但仍在可控范围内。不妨给自己安排一个真正的「放空时刻」，离开屏幕，好好喘口气。"},
-    {range:[19,27],title:"需要多关爱自己 🌙",tag:"压力指数：偏高",desc:"最近你承载了不少，身心都在发出需要休息的信号。记得给自己减减负，和信任的人聊聊，或者去做一件让自己开心的小事。"},
-    {range:[28,36],title:"请好好照顾自己 💙",tag:"压力指数：高",desc:"你目前的压力水平较高，身体和情绪都在超负荷运转。请认真对待这个信号，考虑和学校心理老师谈谈，或者拨打 12356 获取支持。"},
+    {range:[0,8],title:"近期压力相关困扰较少",tag:"自查参考得分：0—8（非标准分）",desc:"这份自编问卷中，你报告的压力相关体验较少。它不能代表完整心理状态，也不能排除其他困扰。"},
+    {range:[9,17],title:"出现一些压力信号",tag:"自查参考得分：9—17（非标准分）",desc:"你可能正在承受一定负担。试着找出最消耗精力的一两件事，拆小任务，并为休息留出明确时间。"},
+    {range:[18,26],title:"压力影响值得关注",tag:"自查参考得分：18—26（非标准分）",desc:"你的回答显示多方面压力体验较频繁，可能已经影响日常状态。建议与信任的人或学校心理中心交流。"},
+    {range:[27,36],title:"近期报告的压力相关困扰较多",tag:"自查参考得分：27—36（非标准分）",desc:"你的回答提示近期压力体验较多。建议优先减少非必要负担、寻求现实支持；若持续或明显影响生活，可联系学校心理中心或专业服务。"},
    ]},
   {id:"eq",ic:"💛",title:"情绪能力自我观察",count:"12题",time:"约6分钟",color:"#E88820",free:true,
    questions:[
@@ -775,7 +775,7 @@ const ALL_QUIZZES = [
 // ─── 趣测馆质量修订：自编探索工具明确边界，统一题目计分方向 ────────────────
 // 以下自编工具仅用于自我观察，不是经常模验证的心理量表，不输出临床诊断。
 const QUALITY_QUIZ_OVERRIDES = (() => {
-  const freq = ["从不","很少","有时","经常"];
+  const freq = ["0天","1—2天","3—4天","5—7天"];
   const agree = ["非常不符合","比较不符合","比较符合","非常符合"];
   const make = (q, dim) => ({q, opts: agree, dim});
   const scored = (q, opts, scoreByOption) => ({q, opts, scoreByOption});
@@ -856,10 +856,10 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
     scored("过去一个月，你有多频繁因担心睡不着而对上床产生压力？",["从不","很少","有时","经常"],[0,1,2,3])
   ];
   sleep.results = [
-    {range:[0,5],title:"睡眠困扰较少",tag:"睡眠习惯自查",desc:"你的回答显示近期睡眠困扰较少。继续保持相对稳定的起床时间，并留意睡眠需求是否得到满足。"},
-    {range:[6,12],title:"存在一些睡眠困扰",tag:"睡眠习惯自查",desc:"可以先观察入睡时间、夜间觉醒和白天困倦的变化，尝试固定起床时间并减少睡前刺激。"},
-    {range:[13,20],title:"睡眠困扰较明显",tag:"睡眠习惯自查",desc:"你的回答显示多项睡眠问题较频繁。若持续数周、影响白天功能，建议咨询医疗或睡眠专业人员。"},
-    {range:[21,30],title:"睡眠困扰较多",tag:"睡眠习惯自查",desc:"你的回答提示睡眠与白天状态可能受到较明显影响。建议寻求专业评估，不要仅依靠自助技巧处理持续性睡眠问题。"}
+    {range:[0,5],title:"报告的睡眠困扰较少",tag:"睡眠自查参考得分：0—5（非标准分）",desc:"这份自编问卷中，你报告的睡眠困扰较少。若仍有明显疲惫或睡眠担忧，请结合实际体验寻求建议。"},
+    {range:[6,12],title:"存在一些睡眠困扰",tag:"睡眠自查参考得分：6—12（非标准分）",desc:"可以先观察入睡时间、夜间觉醒和白天困倦的变化，尝试固定起床时间并减少睡前刺激。"},
+    {range:[13,20],title:"睡眠困扰较明显",tag:"睡眠自查参考得分：13—20（非标准分）",desc:"你的回答显示多项睡眠问题较频繁。若持续数周、影响白天功能，建议咨询医疗或睡眠专业人员。"},
+    {range:[21,30],title:"睡眠困扰较多",tag:"睡眠自查参考得分：21—30（非标准分）",desc:"你的回答提示睡眠与白天状态可能受到较明显影响。建议寻求专业评估，不要仅依靠自助技巧处理持续性睡眠问题。"}
   ];
 
   const resilience = ALL_QUIZZES.find(x=>x.title.includes("心理韧性"));
@@ -2666,11 +2666,11 @@ const SKILL_REGISTRY = (() => {
     // ── 趣测馆：热门测试（QUIZZES）──
     quiz_mbti: { icon:'🌈', label:'MBTI 风格偏好探索', desc:'观察四组偏好倾向（非官方测评）',    module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='mbti'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_stress:{ icon:'🌊', label:'压力自测',    desc:'评估你的压力指数',     module:'趣测馆',
+    quiz_stress:{ icon:'🌊', label:'近期压力与身心状态自查', desc:'自编问卷，仅作状态观察',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='stress'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_eq:   { icon:'💛', label:'情绪能力自我观察', desc:'观察觉察、调节与沟通维度',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='eq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_phq:  { icon:'🌧️', label:'PHQ-9 情绪自评', desc:'抑郁程度参考评估', module:'趣测馆',
+    quiz_phq:  { icon:'🌧️', label:'PHQ-9 症状自评', desc:'抑郁症状筛查参考，不作诊断', module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='phq'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
 
     // ── 趣测馆：全部测试（ALL_QUIZZES）──
@@ -2686,7 +2686,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('自尊')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_bigfive:{ icon:'🧬', label:'大五人格倾向探索', desc:'基于五因素框架的自编题目',    module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='bigfive'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_holland:{ icon:'🧭', label:'霍兰德职业兴趣', desc:'RIASEC六型职业倾向', module:'趣测馆',
+    quiz_holland:{ icon:'🧭', label:'霍兰德职业兴趣', desc:'RIASEC六类兴趣探索 · 非标准化', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='holland'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_16pf:   { icon:'🔬', label:'16维人格探索',     desc:'自编人格特质探索', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='16pf'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
