@@ -822,7 +822,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
   ];
   eq.results = [{type:"exploration",title:"你的情绪能力观察画像",tag:"非标准化自我观察",desc:"以下维度反映你对自身日常情绪能力的主观感受，不构成情商分数或人格定论。"}];
 
-  const love = ALL_QUIZZES.find(x=>x.title.includes("依恋"));
+  const love = ALL_QUIZZES.find(x=>x.questions?.[0]?.q?.startsWith("当伴侣没有及时回复消息时"));
   love.title = "亲密关系模式探索";
   love.desc = "从依恋焦虑与回避两个维度观察关系体验";
   love.questions = [
@@ -840,7 +840,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
     make("发生冲突时，我更倾向于退出交流，而不是一起处理问题。","avoidance")
   ];
 
-  const sleep = ALL_QUIZZES.find(x=>x.title.includes("睡眠质量"));
+  const sleep = ALL_QUIZZES.find(x=>x.questions?.[0]?.q?.startsWith("过去一个月，你通常几点才能真正入睡"));
   sleep.title = "睡眠习惯与困扰自查";
   sleep.desc = "回顾近一个月的睡眠规律与白天状态（非PSQI量表）";
   sleep.questions = [
@@ -862,7 +862,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
     {range:[21,30],title:"睡眠困扰较多",tag:"睡眠自查参考得分：21—30（非标准分）",desc:"你的回答提示睡眠与白天状态可能受到较明显影响。建议寻求专业评估，不要仅依靠自助技巧处理持续性睡眠问题。"}
   ];
 
-  const resilience = ALL_QUIZZES.find(x=>x.title.includes("心理韧性"));
+  const resilience = ALL_QUIZZES.find(x=>x.questions?.[0]?.q?.startsWith("面对挫折和失败，你通常的反应是"));
   resilience.title = "心理适应与恢复力探索";
   resilience.desc = "观察面对压力、调整和求助时的常见方式";
   resilience.questions = [
