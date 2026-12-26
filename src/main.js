@@ -2572,8 +2572,6 @@ function renderChat() {
       const welcomeMark = h('div',{class:'chat-welcome-mark'});
       welcomeMark.innerHTML = '<img src="./assets/embedded/7602a8025b34.webp" alt="聆心">';
       welcome.appendChild(welcomeMark);
-      const greeting = h('div',{class:'chat-welcome-eyebrow'},'LINGXIN · 心灵同行');
-      welcome.appendChild(greeting);
       welcome.appendChild(h('h2',{class:'chat-welcome-title'},'这里，可以安心说说话。'));
 
       aiWrap.appendChild(welcome);
