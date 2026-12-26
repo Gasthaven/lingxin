@@ -1501,13 +1501,13 @@ function card(style, ...children) {
   return h('div', {class:'card', style}, ...children);
 }
 function banner(bgClass, label, title, lines, icon) {
-  return h('div', {class:`banner ${bgClass}`},
-    h('div', null,
+  return h('div', {class:`banner lx-banner ${bgClass}`},
+    h('div', {class:'lx-banner-copy'},
       h('div', {class:'label'}, label),
       h('h2', null, title),
       ...lines.map(l => h('div', {class:'sub'}, l))
     ),
-    h('div', {class:'icon'}, iconEl(icon,64))
+    h('div', {class:'icon lx-banner-art'}, iconEl(icon,64))
   );
 }
 function secTitle(icon, text, extra) {
@@ -1596,7 +1596,7 @@ function buildQuizGrid() {
   QUIZZES.forEach((q,qi) => {
     const c = card({padding:'16px',cursor:'pointer'});
     c.style.animationDelay = `${qi*0.05}s`;
-    c.classList.add('card-enter');
+    c.classList.add('card-enter','quiz-feature-card');
     c.onclick = () => {
       if(!q.free||!q.questions.length) return;
       setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null});
@@ -2038,8 +2038,8 @@ function renderQuiz() {
   if (quizActive) {
     const q = quizActive.questions[quizStep];
     const pct = ((quizStep+1)/quizActive.questions.length)*100;
-    const wrap = h('div',{style:{padding:'0',background:C.bg,minHeight:'100%'}});
-    const body = h('div',{style:{padding:'12px 20px'}});
+    const wrap = h('div',{class:'lx-page lx-page--quiz-session',style:{padding:'0',background:C.bg,minHeight:'100%'}});
+    const body = h('div',{class:'quiz-session-panel',style:{padding:'12px 20px'}});
     body.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'8px'}},`第 ${quizStep+1} 题，共 ${quizActive.questions.length} 题`));
     const prog = h('div',{class:'progress'});
     prog.appendChild(h('div',{class:'progress-fill',style:{width:`${pct}%`}}));
@@ -2157,7 +2157,7 @@ function renderQuiz() {
     return wrap;
   }
 
-  const wrap = h('div',{style:{padding:'4px 0 20px'}});
+  const wrap = h('div',{class:'lx-page lx-page--quiz',style:{padding:'4px 0 20px'}});
   wrap.appendChild(banner('g-brown','TRENDING · 趣测馆','探索真实的你',['MBTI · 情商 · 压力自测','每一次测试都是一次自我发现'],'🎭'));
   wrap.appendChild(buildDailyCard());
 
@@ -2193,6 +2193,7 @@ function renderQuiz() {
   wrap.appendChild(secTitle('📋','全部测试'));
   ALL_QUIZZES.forEach(q=>{
     const el = card({padding:'14px 16px',display:'flex',alignItems:'center',gap:'14px',marginBottom:'8px',cursor:'pointer'});
+    el.classList.add('quiz-list-card');
     el.onclick = ()=>setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null});
     el.appendChild(h('div',{style:{width:'44px',height:'44px',borderRadius:'12px',background:C.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0'}},iconEl(q.ic,34)));
     el.appendChild(h('div',{style:{flex:'1'}},h('div',{style:{fontWeight:'600',fontSize:'14px',color:C.txt}},q.title),h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},q.desc)));
@@ -2208,7 +2209,7 @@ function renderChat() {
   const wrap = h('div',{style:{display:'flex',flex:'1',minHeight:'0'}});
 
   // 聊天区占满整个内容宽度（移除空白的左侧栏，历史记录改为弹层式切换）
-  const chatRight = h('div',{class:'chat-right'});
+  const chatRight = h('div',{class:'chat-right lx-chat-workspace'});
   wrap.appendChild(chatRight);
 
   {
@@ -2302,9 +2303,23 @@ function renderChat() {
     chatToolbar.appendChild(btn('👤 个人档案',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`},()=>setState({page:'profile',returnTo:'chat'})));
     aiWrap.appendChild(chatToolbar);
 
+    if (!chatMsgs.some(m=>m.role==='user')) {
+      const welcome = h('section',{class:'chat-welcome'});
+      const welcomeMark = h('div',{class:'chat-welcome-mark'});
+      welcomeMark.innerHTML = '<img src="./assets/embedded/7602a8025b34.webp" alt="聆心">';
+      welcome.appendChild(welcomeMark);
+      const greeting = h('div',{class:'chat-welcome-eyebrow'},'LINGXIN · 心灵同行');
+      welcome.appendChild(greeting);
+      welcome.appendChild(h('h2',{class:'chat-welcome-title'},'这里，可以安心说说话。'));
+      welcome.appendChild(h('p',{class:'chat-welcome-copy'},'不必组织语言，也不用急着找到答案。把此刻的感受告诉聆心，我们慢慢聊。'));
+      welcome.appendChild(h('div',{class:'chat-welcome-note'},'温柔倾听 · 尊重隐私 · 不评判'));
+      aiWrap.appendChild(welcome);
+    }
+
     const msgsDiv = h('div',{class:'chat-msgs'});
-    chatMsgs.forEach(m=>{
+    chatMsgs.forEach((m,messageIndex)=>{
       const row = h('div',{style:{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',marginBottom:'16px',gap:'8px'}});
+      if (messageIndex===0 && !chatMsgs.some(item=>item.role==='user')) row.classList.add('chat-first-greeting');
       const bubbleRow = row; bubbleRow.classList.add(m.role==='user'?'bubble-in-right':'bubble-in-left');
       if(m.role!=='user') { const aiAv = h('div',{class:'avatar',style:{background:G_BROWN,alignSelf:'flex-end'}}); aiAv.innerHTML = AI_AVATAR_SVG; row.appendChild(aiAv); }
       const col = h('div',null);
@@ -2961,9 +2976,10 @@ function saveCurrentChat(msgs) {
 }
 
 function renderArticleDetail(article, onBack) {
-  const wrap = h('div',{style:{padding:'0',background:C.bg,minHeight:'100%'}});
-  const inner = h('div',{style:{padding:'0 4px 0'}});
+  const wrap = h('div',{class:'lx-page lx-page--article-detail',style:{padding:'0',background:C.bg,minHeight:'100%'}});
+  const inner = h('div',{class:'article-reading-column',style:{padding:'0 4px 0'}});
   const header = card({padding:'20px',marginBottom:'16px'});
+  header.classList.add('article-lead-card');
   header.appendChild(h('div',{style:{fontSize:'10px',color:C.brown,fontWeight:'600',marginBottom:'6px'}},article.cat));
   header.appendChild(h('h2',{style:{fontWeight:'800',fontSize:'20px',color:C.txt,margin:'0 0 8px',lineHeight:'1.4'}},article.title));
   header.appendChild(h('div',{style:{fontSize:'13px',color:C.sub}},article.desc.replace('…','')));
@@ -3014,13 +3030,13 @@ function renderKnowledge() {
   const {kDetail, kShowAll} = state;
   if(kDetail) return renderArticleDetail(kDetail, ()=>setState({kDetail:null}));
 
-  const wrap = h('div',{style:{padding:'4px 0 20px'}});
+  const wrap = h('div',{class:'lx-page lx-page--knowledge',style:{padding:'4px 0 20px'}});
   wrap.appendChild(banner('g-green','KNOWLEDGE · 知愈馆','知识治愈心灵',['小贴士 · 心理科普 · 正念练习','让专业知识守护你的每一天'],'📚'));
 
   wrap.appendChild(secTitle('💡','今日小贴士'));
-  const tipScroll = h('div',{class:'hscroll'});
+  const tipScroll = h('div',{class:'knowledge-tip-grid'});
   TIPS.forEach(t=>{
-    const c = h('div',{style:{flexShrink:'0',width:'128px',background:C.card,borderRadius:'14px',padding:'14px',border:`1px solid ${C.border}`,cursor:'pointer'}});
+    const c = h('div',{class:'knowledge-tip-card',style:{flexShrink:'0',width:'128px',background:C.card,borderRadius:'14px',padding:'14px',border:`1px solid ${C.border}`,cursor:'pointer'}});
     c.onclick = ()=>{ trackAction('knowledge'); setState({kDetail:{cat:'今日小贴士',ic:t.ic,title:t.title,desc:t.sub,full:t.content}}); };
     c.appendChild(iconEl(t.ic,46,{marginBottom:'8px'}));
     c.appendChild(h('div',{style:{fontWeight:'700',fontSize:'13px',color:C.txt,marginBottom:'4px'}},t.title));
@@ -3035,8 +3051,10 @@ function renderKnowledge() {
   artTitle.appendChild(moreBtn);
   wrap.appendChild(artTitle);
 
+  const articleGrid = h('div',{class:'knowledge-article-grid'});
   (kShowAll?ARTS:ARTS.slice(0,2)).forEach(a=>{
     const el = card({padding:'14px 16px',marginBottom:'8px',display:'flex',gap:'12px',cursor:'pointer'});
+    el.classList.add('knowledge-article-card');
     el.onclick = ()=>{ trackAction('knowledge'); setState({kDetail:a}); };
     el.appendChild(h('div',{style:{width:'44px',height:'44px',borderRadius:'12px',background:C.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0'}},iconEl(a.ic,34)));
     const info = h('div',null);
@@ -3044,8 +3062,9 @@ function renderKnowledge() {
     info.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,marginBottom:'3px'}},a.title));
     info.appendChild(h('div',{style:{fontSize:'12px',color:C.sub}},a.desc));
     el.appendChild(info);
-    wrap.appendChild(el);
+    articleGrid.appendChild(el);
   });
+  wrap.appendChild(articleGrid);
 
   return wrap;
 }
@@ -3472,14 +3491,18 @@ function renderMood() {
   if(activeRelax==='gratitude') return renderGratitude();
   if(activeRelax==='doodle') return renderDoodle();
 
-  const wrap = h('div',null);
-  const inner = h('div',null);
+  const wrap = h('div',{class:'lx-page lx-page--mood'});
+  const inner = h('div',{class:'mood-page-inner'});
   inner.appendChild(banner('g-rose','MOOD JOURNAL · 心情馆','记录每一刻的你',['日记 · 打卡 · 放松练习'],'🌸'));
 
   // ── 成长树 ──
   const tree = getTreeStage();
   const ach = loadAchievements();
+  const dashboard = h('div',{class:'mood-dashboard-grid'});
+  const moodGrowthColumn = h('div',{class:'mood-dashboard-column mood-growth-column'});
+  const moodJournalColumn = h('div',{class:'mood-dashboard-column mood-journal-column'});
   const treeCard = card({padding:'18px',marginBottom:'12px',textAlign:'center'});
+  treeCard.classList.add('mood-tree-card');
   treeCard.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}},'🌳 我的成长树'));
   treeCard.appendChild(iconEl(tree.emoji,82,{margin:'0 auto 8px',transition:'transform .3s'}));
   treeCard.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
@@ -3491,11 +3514,12 @@ function renderMood() {
   progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
   treeCard.appendChild(progWrap);
   treeCard.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
-  inner.appendChild(treeCard);
+  moodGrowthColumn.appendChild(treeCard);
 
   // ── 徽章（可折叠）──
   const earnedBadges = ach.badges||[];
   const badgeCard = card({padding:'0',marginBottom:'12px',overflow:'hidden'});
+  badgeCard.classList.add('mood-badge-card');
   // 折叠头部：整行可点击，宽度与卡片一致
   const badgeHeader = h('div',{style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
   badgeHeader.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0'}},'🏅'));
@@ -3548,10 +3572,11 @@ function renderMood() {
   };
   badgeHeader.onmouseenter = () => { if(!badgeOpen) badgeHeader.style.background = C.hoverBg; };
   badgeHeader.onmouseleave = () => { if(!badgeOpen) badgeHeader.style.background = ''; };
-  inner.appendChild(badgeCard);
+  moodGrowthColumn.appendChild(badgeCard);
 
   // Mood checkin
   const mc = card({padding:'18px',marginBottom:'12px'});
+  mc.classList.add('mood-checkin-card');
   mc.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'2px'}},'今天感觉怎么样？'));
   mc.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'14px'}},'每天30秒，慢慢了解自己'));
   const todayStr = new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
@@ -3595,10 +3620,11 @@ function renderMood() {
     }
     setTimeout(()=>setState({moodSaved:false}),2000);
   }));
-  inner.appendChild(mc);
+  moodJournalColumn.appendChild(mc);
 
   // ── 情绪趋势图（真实数据）──────────────────────────────────────
   const wc = card({padding:'18px',marginBottom:'12px'});
+  wc.classList.add('mood-trend-card');
   // Tab switcher: bar / line
   const chartState = {mode: 'bar'};
   const tabRow = h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'14px'}});
@@ -3751,11 +3777,11 @@ function renderMood() {
 
   // Draw after mount
   setTimeout(drawChart, 30);
-  inner.appendChild(wc);
+  moodJournalColumn.appendChild(wc);
 
   // Relax
-  inner.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'10px'}},'🕯️ 放松练习'));
-  const relaxGrid = h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'16px'}});
+  moodJournalColumn.appendChild(h('div',{class:'mood-section-title',style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'10px'}},'🕯️ 放松练习'));
+  const relaxGrid = h('div',{class:'mood-relax-grid',style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'16px'}});
   [{ic:'🫁',title:'呼吸放松',sub:'跟随引导深呼吸',id:'breath'},{ic:'🌌',title:'冥想引导',sub:'平静内心的练习',id:'meditate'},{ic:'🌻',title:'感恩日记',sub:'记录三件好事',id:'gratitude'},{ic:'🎨',title:'涂鸦释放',sub:'用画笔表达情绪',id:'doodle'}].forEach(r=>{
     const rc = card({padding:'16px',textAlign:'center',cursor:'pointer'});
     rc.onclick=()=>setState({activeRelax:r.id});
@@ -3765,13 +3791,17 @@ function renderMood() {
     rc.appendChild(h('div',{style:{fontSize:'11px',color:C.brown,marginTop:'6px',fontWeight:'600'}},'点击进入 ›'));
     relaxGrid.appendChild(rc);
   });
-  inner.appendChild(relaxGrid);
+  moodJournalColumn.appendChild(relaxGrid);
+  dashboard.appendChild(moodGrowthColumn);
+  dashboard.appendChild(moodJournalColumn);
+  inner.appendChild(dashboard);
 
   // Diaries
   if(moodDiaries.length>0) {
-    inner.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'10px'}},'往期日记'));
+    inner.appendChild(h('div',{class:'mood-diary-heading',style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'10px'}},'往期日记'));
     moodDiaries.forEach(d=>{
       const dc = card({padding:'12px 16px',marginBottom:'8px',display:'flex',alignItems:'flex-start',gap:'12px'});
+      dc.classList.add('mood-diary-card');
       dc.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0',marginTop:'2px'}},MOODS.find(m=>m.lb===d.mood?.lb)?.em||'😐'));
       const info = h('div',{style:{flex:'1',minWidth:'0'}});
       info.appendChild(h('div',{style:{fontWeight:'600',fontSize:'13px',color:C.txt}},d.mood?.lb||'已记录'));
@@ -3787,7 +3817,7 @@ function renderMood() {
 
 function renderProfile() {
   const p = state.userProfile;
-  const wrap = h('div',{style:{padding:'4px 0 20px'}});
+  const wrap = h('div',{class:'lx-page lx-page--profile',style:{padding:'4px 0 20px'}});
 
   // Back button when coming from another page
   if (state.returnTo) {
@@ -3798,8 +3828,15 @@ function renderProfile() {
     wrap.appendChild(backRow);
   }
 
+  const profileIntro = h('div',{class:'profile-intro'});
+  profileIntro.appendChild(h('div',{class:'profile-eyebrow'},'YOUR PERSONAL SPACE'));
+  profileIntro.appendChild(h('h2',{class:'profile-page-title'},'个人中心'));
+  profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'整理你的个人档案，回看每一次自我探索与成长。'));
+  wrap.appendChild(profileIntro);
+
   if (!p) {
     const emptyCard = card({padding:'24px',textAlign:'center'});
+    emptyCard.classList.add('profile-empty-card');
     emptyCard.appendChild(h('div',{style:{fontSize:'48px',marginBottom:'12px'}},'📋'));
     emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'创建你的个人档案'));
     emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。所有数据仅保存在本地，随时可以修改或删除。'));
@@ -3813,6 +3850,7 @@ function renderProfile() {
   }
 
   const formCard = card({padding:'20px',marginBottom:'12px'});
+  formCard.classList.add('profile-form-card');
   formCard.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px'}},'👤 个人档案'));
 
   const fields = [
@@ -3825,7 +3863,7 @@ function renderProfile() {
   ];
 
   fields.forEach(f=>{
-    const row = h('div',{style:{marginBottom:'14px'}});
+    const row = h('div',{class:'profile-field',style:{marginBottom:'14px'}});
     row.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},f.label));
     let inp;
     if(f.type === 'select' && f.options) {
@@ -3850,7 +3888,7 @@ function renderProfile() {
   });
 
   // Concerns multi-select
-  const concernRow = h('div',{style:{marginBottom:'14px'}});
+  const concernRow = h('div',{class:'profile-concerns',style:{marginBottom:'14px'}});
   concernRow.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},'关注议题（可多选）'));
   const concernTags = ['学业压力','情感困扰','人际关系','家庭问题','焦虑管理','抑郁情绪','自我认知','睡眠问题','职业迷茫','个人成长'];
   const tagRow = h('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}});
@@ -3893,9 +3931,10 @@ function renderProfile() {
 
   // Test history
   if(p.testHistory && p.testHistory.length>0){
-    wrap.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,margin:'18px 0 10px'}},'📊 测试历史'));
+    wrap.appendChild(h('div',{class:'profile-history-title',style:{fontWeight:'700',fontSize:'15px',color:C.txt,margin:'18px 0 10px'}},'📊 测试历史'));
     [...p.testHistory].reverse().forEach(t=>{
       const tc = card({padding:'12px 16px',marginBottom:'8px',display:'flex',alignItems:'center',gap:'12px'});
+      tc.classList.add('profile-history-card');
       tc.appendChild(h('div',{style:{fontSize:'24px',flexShrink:'0'}},'📋'));
       const info = h('div',{style:{flex:'1'}});
       info.appendChild(h('div',{style:{fontWeight:'600',fontSize:'13px',color:C.txt}},t.testName));
@@ -3910,7 +3949,7 @@ function renderProfile() {
 }
 
 function renderAbout() {
-  const wrap = h('div',null);
+  const wrap = h('div',{class:'lx-page lx-page--about'});
   // ── Hero banner ──
   const banner2 = h('div',{style:{
     borderRadius:'18px', overflow:'hidden', marginBottom:'24px',
