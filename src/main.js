@@ -2575,8 +2575,7 @@ function renderChat() {
       const greeting = h('div',{class:'chat-welcome-eyebrow'},'LINGXIN · 心灵同行');
       welcome.appendChild(greeting);
       welcome.appendChild(h('h2',{class:'chat-welcome-title'},'这里，可以安心说说话。'));
-      welcome.appendChild(h('p',{class:'chat-welcome-copy'},'不必组织语言，也不用急着找到答案。把此刻的感受告诉聆心，我们慢慢聊。'));
-      welcome.appendChild(h('div',{class:'chat-welcome-note'},'温柔倾听 · 尊重隐私 · 不评判'));
+
       aiWrap.appendChild(welcome);
     }
 
