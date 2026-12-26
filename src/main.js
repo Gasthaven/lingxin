@@ -1819,7 +1819,7 @@ function renderMbtiResult() {
   const dimDefs = [
     {pair:['E','I'],label:'外向(E) vs 内向(I)',left:'外向',right:'内向',leftDesc:'从社交获取能量',rightDesc:'从独处获取能量'},
     {pair:['S','N'],label:'感觉(S) vs 直觉(N)',left:'感觉',right:'直觉',leftDesc:'关注具体事实',rightDesc:'关注可能未来'},
-    {pair:['T','F'],label:'思考(T) vs 情感(F)',left:'思考',right:'直觉',right:'情感',leftDesc:'逻辑分析决策',rightDesc:'价值感受决策'},
+    {pair:['T','F'],label:'思考(T) vs 情感(F)',left:'思考',right:'情感',leftDesc:'逻辑分析决策',rightDesc:'价值感受决策'},
     {pair:['J','P'],label:'判断(J) vs 知觉(P)',left:'判断',right:'知觉',leftDesc:'计划有序执行',rightDesc:'灵活随机应变'},
   ];
 
@@ -1842,7 +1842,7 @@ function renderMbtiResult() {
     barBg.appendChild(leftBar);
     barBg.appendChild(rightBar);
     barRow.appendChild(barBg);
-    barRow.appendChild(h('span',{style:{width:'50px',textAlign:'center',fontSize:'13px',fontWeight:winner===1?'800':'500',color:winner===1?C.brown:C.sub}},rv+'% '+d.right));
+    barRow.appendChild(h('span',{style:{width:'50px',textAlign:'center',fontSize:'13px',fontWeight:winner===1?'800':'500',color:winner===1?C.brown:C.sub}},rpct+'% '+d.right));
     barEl.appendChild(barRow);
     barEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px',textAlign:'center'}},(isBalanced ? '两侧偏好接近 · ' : '')+d.leftDesc+' · '+d.rightDesc));
     wrap.appendChild(barEl);
@@ -1945,7 +1945,7 @@ function renderBigFiveResult() {
   ];
 
   dimDefs.forEach(d=>{
-    const score = dims[d.key] ?? 3;
+    const score = Math.max(0,Math.min(4,Number(dims[d.key] ?? 2)));
     const cardEl = card({padding:'14px',marginBottom:'8px'});
     const header = h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}});
     header.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},d.name+' ('+d.desc+')'));
@@ -1955,7 +1955,8 @@ function renderBigFiveResult() {
     const barFill = h('div',{style:{height:'100%',width:(score/4*100)+'%',background:d.color,borderRadius:'4px',transition:'width 0.4s'}});
     barBg.appendChild(barFill);
     cardEl.appendChild(barBg);
-    const interp = h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'4px'}},score>=3.5 ? '⬆ '+d.high : '⬇ '+d.low);
+    const interpText = score >= 2.5 ? '较突出：'+d.high : score <= 1.5 ? '相对较少：'+d.low : '处于中间范围，具体表现会随情境变化';
+    const interp = h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'4px'}},interpText);
     cardEl.appendChild(interp);
     wrap.appendChild(cardEl);
   });
@@ -2027,7 +2028,7 @@ function render16PFResult() {
 
   const factorDefs = [
     {key:'A',name:'乐群性',low:'孤独缄默',high:'热情乐群'},
-    {key:'B',name:'分析思考偏好',low:'偏好具体直观',high:'偏好抽象分析'},
+    {key:'B',name:'抽象分析偏好',low:'偏好具体直观',high:'偏好抽象分析'},
     {key:'C',name:'情绪稳定性',low:'情绪易扰',high:'成熟稳定'},
     {key:'E',name:'支配性',low:'谦逊顺从',high:'独立支配'},
     {key:'F',name:'活泼性',low:'严肃谨慎',high:'轻松活泼'},
@@ -2045,16 +2046,16 @@ function render16PFResult() {
   ];
 
   factorDefs.forEach(d=>{
-    const score = dims[d.key] ?? 0;
-    const isHigh = score >= 1.5;
-    const barEl = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px',fontSize:'12px'}});
-    barEl.appendChild(h('div',{style:{width:'75px',textAlign:'right',fontWeight:'600',color:C.txt,flexShrink:'0'}},d.name));
-    barEl.appendChild(h('div',{style:{width:'40px',textAlign:'right',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.high : d.low));
-    const barBg = h('div',{style:{flex:'1',height:'6px',background:C.bg,borderRadius:'3px',overflow:'hidden'}});
-    const barFill = h('div',{style:{height:'100%',width:(Math.max(0,Math.min(3,score))/3*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
+    const score = Math.max(0,Math.min(3,Number(dims[d.key] ?? 1.5)));
+    const isHigh = score >= 2, isLow = score <= 1;
+    const tendency = isHigh ? d.high : isLow ? d.low : '两侧特点较均衡';
+    const barEl = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'9px',fontSize:'12px'}});
+    barEl.appendChild(h('div',{style:{width:'78px',textAlign:'right',fontWeight:'600',color:C.txt,flexShrink:'0'}},d.name));
+    const barBg = h('div',{style:{flex:'1',height:'7px',background:C.bg,borderRadius:'4px',overflow:'hidden'}});
+    const barFill = h('div',{style:{height:'100%',width:(score/3*100)+'%',background:isHigh?C.brown:isLow?'#8090A0':C.green,borderRadius:'4px'}});
     barBg.appendChild(barFill);
     barEl.appendChild(barBg);
-    barEl.appendChild(h('div',{style:{width:'40px',textAlign:'left',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.low : d.high));
+    barEl.appendChild(h('div',{style:{width:'116px',textAlign:'left',fontSize:'10px',color:C.sub,flexShrink:'0'}},tendency+' · '+score.toFixed(1)+'/3'));
     wrap.appendChild(barEl);
   });
 
@@ -2329,10 +2330,17 @@ function renderQuiz() {
             if (quizActive.title.includes('亲密关系')) {
               const anxiety = dimScores.anxiety ?? 0, avoidance = dimScores.avoidance ?? 0;
               const highA = anxiety >= 1.5, highV = avoidance >= 1.5;
-              const profile = highA ? (highV ? ['焦虑与回避倾向均较明显','在渴望亲近与担心受伤之间可能摇摆。'] : ['焦虑倾向相对明显','你可能较在意关系回应与确定感。']) : (highV ? ['回避倾向相对明显','你可能更重视自主空间，对表达脆弱或依赖他人较谨慎。'] : ['安全感体验相对较多','你可能较能兼顾亲近与个人空间。']);
-              r = {type:'attachment',title:profile[0],tag:'亲密关系模式探索',desc:profile[1]+' 这不是依恋类型诊断；关系体验会因对象、情境和阶段而变化。',dimScores};
+              const profile = highA
+                ? (highV
+                  ? ['既渴望亲近，也会保持防备','你可能很重视亲密关系，同时又担心受伤或失去主动权。靠近与退开之间的拉扯，值得被温柔地看见。可以从辨认自己的真实需要、用更直接的方式表达开始。']
+                  : ['在关系中较需要回应与确认','你可能很在意重要的人是否回应、是否仍然在乎自己。明确表达需要、建立稳定的沟通方式，会让关系更有安全感。'])
+                : (highV
+                  ? ['在亲密中更看重自主空间','你可能习惯自己消化情绪，也比较珍惜独立空间。试着在信任的关系里分享一点真实感受，不必一下子交出全部脆弱。']
+                  : ['关系安全感相对稳定','你可能较能在亲近与独立之间找到平衡，既愿意建立连接，也能给彼此留出空间。继续保持坦诚沟通与相互尊重。']);
+              r = {type:'attachment',title:profile[0],tag:'亲密关系倾向画像',desc:profile[1],dimScores};
             } else {
-              r = {...(quizActive.results?.[0]||{}),type:'exploration',title:quizActive.results?.[0]?.title||quizActive.title,tag:quizActive.results?.[0]?.tag||'自我观察画像',desc:quizActive.results?.[0]?.desc||'以下结果用于自我观察，不构成专业诊断。',dimScores};
+              const template = quizActive.results?.[0] || {};
+              r = {...template,type:template.type||'exploration',title:template.title||quizActive.title,tag:template.tag||'自我观察画像',desc:template.desc||'这份画像整理了你在不同维度上的自我感受，可以从中发现优势，也找到值得继续练习的地方。',dimScores};
             }
           } else {
             const total = quizActive.questions.reduce((sum,q,idx)=>{
