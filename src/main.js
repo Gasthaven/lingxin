@@ -441,7 +441,7 @@ if(!localStorage.getItem('lx_onboarded')) {
 
 // ─── QUIZ DATA ────────────────────────────────────────────────────────────────
 const QUIZZES = [
-  {id:"mbti",ic:"🌈",title:"MBTI 性格",count:"60题",time:"约25分钟",color:"#E8A030",free:true,
+  {id:"mbti",ic:"🌈",title:"MBTI 风格偏好探索",count:"60题",time:"约20分钟",color:"#E8A030",free:true,
    get questions(){ return MBTI_FULL_QUESTIONS; },
    results:[]},
   {id:"stress",ic:"🌊",title:"压力自测",count:"12题",time:"约5分钟",color:"#4A8A70",free:true,
@@ -506,7 +506,7 @@ const QUIZZES = [
    ]},
 ];
 const ALL_QUIZZES = [
-  {ic:"💕",title:"恋爱依恋类型测试",desc:"了解你在亲密关系中的模式",cnt:"9.6万人测过",
+  {ic:"💕",title:"亲密关系模式探索",desc:"观察依恋焦虑与回避两个维度",cnt:"9.6万人测过",
    questions:[
     {q:"当伴侣没有及时回复消息时，你会…",opts:["稍微担心但不影响心情","忍不住反复看手机","觉得无所谓，他/她有自己的事","开始想是不是自己做错了什么"]},
     {q:"在亲密关系中，你最害怕的是…",opts:["被遗弃或抛弃","失去自我和个人空间","依赖对方后受到伤害","关系变得无聊平淡"]},
@@ -538,7 +538,7 @@ const ALL_QUIZZES = [
     {range:[10,14],title:"中度焦虑，建议关注 💙",tag:"GAD-7：10-14分",desc:"焦虑程度达到中度，已对日常生活产生影响。建议认真考虑与心理咨询师交流，学习更系统的情绪调节方法。"},
     {range:[15,21],title:"重度焦虑，请寻求帮助 🌿",tag:"GAD-7：15分以上",desc:"你的焦虑程度较重，请认真对待。建议尽快联系学校心理咨询中心，或拨打 12356 心理援助热线，你值得获得支持。"},
    ]},
-  {ic:"😴",title:"睡眠质量自测",desc:"Pittsburgh睡眠质量指数",cnt:"6.8万人测过",
+  {ic:"😴",title:"睡眠习惯与困扰自查",desc:"近一个月睡眠情况自我观察 · 非PSQI量表",cnt:"6.8万人测过",
    questions:[
     {q:"过去一个月，你通常几点才能真正入睡？",opts:["23点前","23点-0点","0点-1点","1点以后"]},
     {q:"从躺下到真正入睡，通常需要多久？",opts:["不到15分钟","15-30分钟","30-60分钟","超过1小时"]},
@@ -574,7 +574,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 罗森伯格自尊量表 (Rosenberg Self-Esteem Scale) ──
-  {ic:"⭐",title:"罗森伯格自尊量表",desc:"Rosenberg Self-Esteem Scale · 专业自尊评估",cnt:"3.1万人测过",
+  {ic:"⭐",title:"罗森伯格自尊量表（RSES）",desc:"自尊自评 · 结果仅作自我了解",cnt:"3.1万人测过",
    questions:[
     {q:"我觉得自己是有价值的人，至少与别人不相上下。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
     {q:"我觉得自己有很多好的品质。",opts:["非常同意（3分）","同意（2分）","不同意（1分）","非常不同意（0分）"]},
@@ -595,7 +595,7 @@ const ALL_QUIZZES = [
    ]},
 
   // ── 大五人格测试 (Big Five / BFI-44) ──
-  {ic:"🧬",title:"大五人格测试（OCEAN）",desc:"Big Five Inventory · 44题完整版",cnt:"58.2万人测过",id:'bigfive',
+  {ic:"🧬",title:"大五人格倾向探索",desc:"基于大五人格框架的自编题目 · 非BFI-44标准量表",cnt:"58.2万人测过",id:'bigfive',
    questions:[
     {q:"我是一个健谈的人。",opts:["非常不同意","不太同意","中立","比较同意","非常同意"],dim:'E'},
     {q:"我倾向于找别人的缺点。",opts:["非常不同意","不太同意","中立","比较同意","非常同意"],dim:'A',rev:true},
@@ -699,7 +699,7 @@ const ALL_QUIZZES = [
    results:[{type:'holland'}]},
 
   // ── 卡特尔16PF人格测试（简版48题，3题/因素）──
-  {ic:"🔬",title:"卡特尔16PF人格测试",desc:"Cattell 16PF · 48题简版",cnt:"18.5万人测过",id:'16pf',
+  {ic:"🔬",title:"16维人格特质探索",desc:"参考16种特质维度的自编探索工具 · 非卡特尔16PF",cnt:"18.5万人测过",id:'16pf',
    questions:[
     // A: 乐群性 (Warmth)
     {q:"我更愿意…",opts:["和很多人在一起","和一两个好友相处"],dim:'A'},
@@ -1881,11 +1881,11 @@ function renderBigFiveResult() {
     {key:'C',name:'尽责性',desc:'自律有条理，重视责任和秩序',low:'灵活随性，不喜严格计划',high:'自律有序，重视责任',color:'#4A7A68'},
     {key:'E',name:'外向性',desc:'外向活跃，喜欢社交和人群',low:'内向安静，享受独处',high:'外向活跃，热衷社交',color:'#C8894A'},
     {key:'A',name:'宜人性',desc:'合作友善，重视和谐与信任',low:'独立直接，优先自身利益',high:'合作友善，重视和谐',color:'#8870A8'},
-    {key:'N',name:'情绪稳定性',desc:'情绪稳定，抗压能力强',low:'情绪敏感，容易焦虑',high:'情绪稳定，抗压良好',color:'#6888B0'},
+    {key:'N',name:'情绪不稳定性',desc:'负性情绪体验倾向',low:'负性情绪体验较少',high:'更容易体验焦虑或情绪波动',color:'#6888B0'},
   ];
 
   dimDefs.forEach(d=>{
-    const score = dims[d.key] || 3;
+    const score = dims[d.key] ?? 3;
     const cardEl = card({padding:'14px',marginBottom:'8px'});
     const header = h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}});
     header.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},d.name+' ('+d.desc+')'));
@@ -1983,13 +1983,13 @@ function render16PFResult() {
   ];
 
   factorDefs.forEach(d=>{
-    const score = dims[d.key] || 1;
-    const isHigh = score >= 1.5;
+    const score = dims[d.key] ?? 0;
+    const isHigh = score >= 0.5;
     const barEl = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px',fontSize:'12px'}});
     barEl.appendChild(h('div',{style:{width:'75px',textAlign:'right',fontWeight:'600',color:C.txt,flexShrink:'0'}},d.name));
     barEl.appendChild(h('div',{style:{width:'40px',textAlign:'right',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.high : d.low));
     const barBg = h('div',{style:{flex:'1',height:'6px',background:C.bg,borderRadius:'3px',overflow:'hidden'}});
-    const barFill = h('div',{style:{height:'100%',width:(score/2*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
+    const barFill = h('div',{style:{height:'100%',width:(Math.max(0,Math.min(1,score))*100)+'%',background:isHigh?C.brown:'#8090A0',borderRadius:'3px'}});
     barBg.appendChild(barFill);
     barEl.appendChild(barBg);
     barEl.appendChild(h('div',{style:{width:'40px',textAlign:'left',fontSize:'11px',color:C.sub,flexShrink:'0'}},isHigh ? d.low : d.high));
@@ -2192,88 +2192,75 @@ function renderQuiz() {
         if(quizStep<quizActive.questions.length-1){ setState({quizStep:quizStep+1}); }
         else {
           clearQuizDraft();
-          // MBTI dimension-based scoring
+          // Centralized, explicit scoring. Keep the result in this outer scope for history persistence.
+          let r = null;
           if (quizActive.id === 'mbti') {
             const scores = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
             quizActive.questions.forEach((q, idx) => {
-              const ans = quizAns[idx];
-              if (ans === undefined) return;
-              const dim = MBTI_DIM_MAP[idx];
-              if (!dim) return;
-              const pole1 = dim[0], pole2 = dim[1];
-              // 选项0,1偏向第一极(权重2,1)；选项2,3偏向第二极(权重1,2)
+              const ans = quizAns[idx], dim = MBTI_DIM_MAP[idx];
+              if (ans === undefined || !dim) return;
+              const [pole1,pole2] = dim;
               if (ans < 2) scores[pole1] += (ans === 0 ? 2 : 1);
               else scores[pole2] += (ans === 3 ? 2 : 1);
             });
-            const type = (scores.E>=scores.I?'E':'I') +
-                         (scores.S>=scores.N?'S':'N') +
-                         (scores.T>=scores.F?'T':'F') +
-                         (scores.J>=scores.P?'J':'P');
-            const ti = MBTI_TYPES[type] || MBTI_TYPES['INFP'];
-            const r = {
-              type:'mbti', mbtiType:type,
-              title: type+' '+ti.name+' '+ti.emoji,
-              tag: type+' · '+ti.name,
-              desc: ti.desc,
-              dimScores: scores
-            };
-            trackAction('quiz'); setState({quizResult:r});
-          } else if (quizActive.id === 'bigfive' || quizActive.id === 'holland' || quizActive.id === '16pf') {
+            const type = (scores.E>=scores.I?'E':'I')+(scores.S>=scores.N?'S':'N')+(scores.T>=scores.F?'T':'F')+(scores.J>=scores.P?'J':'P');
+            const ti = MBTI_TYPES[type] || MBTI_TYPES.INFP;
+            r = {type:'mbti',mbtiType:type,title:type+' '+ti.name+' '+ti.emoji,tag:type+' · 探索结果',desc:ti.desc,dimScores:scores};
+          } else if (quizActive.questions.some(q=>q.dim)) {
+            const dimTotals = {}, dimCounts = {};
+            quizActive.questions.forEach((q,idx)=>{
+              if (!q.dim || quizAns[idx] === undefined) return;
+              const answer = quizAns[idx];
+              const value = Array.isArray(q.scoreByOption) ? q.scoreByOption[answer] : (q.rev ? q.opts.length-1-answer : answer);
+              if (!Number.isFinite(value)) return;
+              dimTotals[q.dim] = (dimTotals[q.dim]||0)+value;
+              dimCounts[q.dim] = (dimCounts[q.dim]||0)+1;
+            });
             const dimScores = {};
-            const dimCounts = {};
-            quizActive.questions.forEach((q, idx) => {
-              const dim = q.dim;
-              if (!dim) return;
-              const rawScore = quizAns[idx] !== undefined ? quizAns[idx] : (q.opts ? Math.floor(q.opts.length/2) : 0);
-              // For 5-point Likert: score 1-5; for 2-option: 0-1; for 4-option: 0-3
-              const maxScore = q.opts ? q.opts.length - 1 : 1;
-              const normalizedScore = q.rev ? (maxScore - rawScore) : rawScore;
-              dimScores[dim] = (dimScores[dim] || 0) + normalizedScore;
-              dimCounts[dim] = (dimCounts[dim] || 0) + 1;
-            });
-            // Normalize to 1-5 or 0-max scale
-            Object.keys(dimScores).forEach(k => {
-              const maxPossible = dimCounts[k] * ((quizActive.questions.find(q=>q.dim===k)?.opts?.length || 2) - 1);
-              dimScores[k] = dimCounts[k] > 0 ? parseFloat((dimScores[k] / dimCounts[k]).toFixed(1)) : 0;
-            });
-            const r = { ...quizActive.results[0], dimScores, type: quizActive.id };
-            trackAction('quiz'); setState({quizResult:r});
+            Object.keys(dimTotals).forEach(k=>{dimScores[k]=Number((dimTotals[k]/dimCounts[k]).toFixed(2));});
+            if (quizActive.title.includes('亲密关系')) {
+              const anxiety = dimScores.anxiety ?? 0, avoidance = dimScores.avoidance ?? 0;
+              const highA = anxiety >= 1.5, highV = avoidance >= 1.5;
+              const profile = highA ? (highV ? ['焦虑与回避倾向均较明显','在渴望亲近与担心受伤之间可能摇摆。'] : ['焦虑倾向相对明显','你可能较在意关系回应与确定感。']) : (highV ? ['回避倾向相对明显','你可能更重视自主空间，对表达脆弱或依赖他人较谨慎。'] : ['安全感体验相对较多','你可能较能兼顾亲近与个人空间。']);
+              r = {type:'attachment',title:profile[0],tag:'亲密关系模式探索',desc:profile[1]+' 这不是依恋类型诊断；关系体验会因对象、情境和阶段而变化。',dimScores};
+            } else {
+              r = {...(quizActive.results?.[0]||{}),type:'exploration',title:quizActive.results?.[0]?.title||quizActive.title,tag:quizActive.results?.[0]?.tag||'自我观察画像',desc:quizActive.results?.[0]?.desc||'以下结果用于自我观察，不构成专业诊断。',dimScores};
+            }
           } else {
-            const tot=Object.values(quizAns).reduce((a,b)=>a+b,0);
-            const r=quizActive.results.find(r=>tot>=r.range[0]&&tot<=r.range[1])||quizActive.results[quizActive.results.length-1];
-            trackAction('quiz'); setState({quizResult:r});
+            const total = quizActive.questions.reduce((sum,q,idx)=>{
+              if (quizAns[idx] === undefined) return sum;
+              const value = Array.isArray(q.scoreByOption) ? q.scoreByOption[quizAns[idx]] : quizAns[idx];
+              return sum + (Number.isFinite(value) ? value : 0);
+            },0);
+            r = quizActive.results.find(item=>total>=item.range[0]&&total<=item.range[1]) || quizActive.results[quizActive.results.length-1];
+            r = {...r,totalScore:total};
           }
-          // Auto-save test result to profile
+          if (r) {
+            trackAction('quiz');
+            setState({quizResult:r});
+          }
+          // Auto-save result and answer-level score summary to profile.
           if (r && quizActive) {
             const prof = state.userProfile || {};
-            if (!prof.testHistory) prof.testHistory = [];
-            const isMultidim = r.type === 'bigfive' || r.type === 'holland' || r.type === '16pf' || r.type === 'mbti';
-            let resultSummary = '';
-            if (isMultidim && r.dimScores) {
-              if (r.type === 'mbti') {
-                resultSummary = r.mbtiType + ' · ' + (MBTI_TYPES[r.mbtiType]?.name || '');
-              } else if (r.type === 'bigfive') {
-                const labels = {O:'开放性',C:'尽责性',E:'外向性',A:'宜人性',N:'情绪稳定性'};
-                resultSummary = Object.entries(r.dimScores).map(([k,v])=>labels[k]+':'+v).join(', ');
-              } else if (r.type === 'holland') {
-                const sorted = Object.entries(r.dimScores).sort((a,b)=>b[1]-a[1]);
-                resultSummary = '霍兰德码:' + sorted.slice(0,3).map(([k])=>k).join('');
-              } else if (r.type === '16pf') {
-                resultSummary = '16PF剖面已生成';
-              }
-            }
+            if (!Array.isArray(prof.testHistory)) prof.testHistory = [];
+            const multidim = !!r.dimScores;
+            let resultSummary = r.title || '';
+            if (r.type === 'mbti') resultSummary = r.mbtiType+' · '+(MBTI_TYPES[r.mbtiType]?.name||'');
+            else if (r.type === 'holland') resultSummary = '兴趣代码：'+Object.entries(r.dimScores).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k).join('');
+            else if (r.type === 'bigfive') resultSummary = Object.entries(r.dimScores).map(([k,v])=>k+':'+v).join('，');
+            else if (r.type === 'attachment') resultSummary = r.title;
             prof.testHistory.push({
-              date: new Date().toLocaleDateString('zh-CN'),
-              testName: quizActive.title,
-              resultTitle: isMultidim ? resultSummary : (r.title || ''),
-              resultTag: isMultidim ? '' : (r.tag || ''),
-              resultDesc: isMultidim ? '' : (r.desc || ''),
-              scores: isMultidim ? 0 : Object.values(quizAns).reduce((a,b)=>a+b,0)
+              date:new Date().toLocaleDateString('zh-CN'),
+              testName:quizActive.title,
+              resultTitle:resultSummary,
+              resultTag:r.tag||'',
+              resultDesc:r.desc||'',
+              scores:r.totalScore ?? null,
+              dimScores:r.dimScores||null
             });
-            if (prof.testHistory.length > 20) prof.testHistory = prof.testHistory.slice(-20);
+            if (prof.testHistory.length>20) prof.testHistory=prof.testHistory.slice(-20);
             saveProfile(prof);
           }
-        }
       }));
     body.appendChild(row);
     // ── 暂时离开按钮：保存进度，不中断测试 ──
@@ -2581,7 +2568,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('依恋')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_gad7: { icon:'😰', label:'GAD-7 焦虑自评', desc:'专业焦虑程度评估',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('GAD')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'Pittsburgh睡眠指数',   module:'趣测馆',
+    quiz_sleep:{ icon:'😴', label:'睡眠质量自测', desc:'睡眠自我观察（非PSQI）',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('睡眠')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_resilience:{ icon:'🌱', label:'心理韧性测试', desc:'内心有多强大',   module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.title.includes('韧性')); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
@@ -2591,7 +2578,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='bigfive'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_holland:{ icon:'🧭', label:'霍兰德职业兴趣', desc:'RIASEC六型职业倾向', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='holland'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
-    quiz_16pf:   { icon:'🔬', label:'卡特尔16PF',     desc:'十六种人格因素评估', module:'趣测馆',
+    quiz_16pf:   { icon:'🔬', label:'16维人格探索',     desc:'自编人格特质探索', module:'趣测馆',
                  action:()=>{ const q=ALL_QUIZZES.find(x=>x.id==='16pf'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
 
     // ── 知愈馆：今日小贴士（TIPS）──
