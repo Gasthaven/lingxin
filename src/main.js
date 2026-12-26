@@ -928,7 +928,7 @@ const QUALITY_QUIZ_OVERRIDES = (() => {
 
 // ─── MBTI 完整版题库（60题）────────────────────────────────────────────────────
 const MBTI_FULL_QUESTIONS = [
-  // E/I 维度 (20题)
+  // E/I 维度 (15题)
   {q:"参加一个有很多陌生人的派对，你通常…",opts:["主动找人搭话，越聊越起劲","找到一两个人深聊，其余时间观察","一段时间后感到疲惫，想离开","尽量待在角落，不主动接触"]},
   {q:"周末有大段空白时间，你第一个念头是…",opts:["约朋友出去，不想一个人待着","看看有没有想见的人，没有也行","享受独处，做自己的事","独处是最好的充电方式"]},
   {q:"你在团队项目里更倾向于…",opts:["主导讨论，推动大家向前","积极参与，但也善于倾听","独立完成自己的部分","在后台默默做好支撑工作"]},
@@ -944,7 +944,7 @@ const MBTI_FULL_QUESTIONS = [
   {q:"你更享受哪种假期方式？",opts:["和朋友或家人一起热闹出行","小团体出行，一两个好友","独自旅行或安静的短途","宅在家里，彻底放空"]},
   {q:"当你感到无聊时，你会…",opts:["立刻联系朋友，找人出去","刷一刷社交软件找找灵感","做自己喜欢的独处活动","享受无聊，什么都不想做"]},
   {q:"你在工作/学习时更喜欢…",opts:["有人在周围，热闹点","偶尔有人聊聊，但不总要","需要相对安静的环境","必须完全安静才能专注"]},
-  // S/N 维度 (15题)
+  // S/N 维度 (11题)
   {q:"你更信任哪种信息？",opts:["亲眼所见、亲身经历过的","有数据和事实支撑的","直觉和内在感知","理论框架和概念推演"]},
   {q:"学习一个新技能时，你更喜欢…",opts:["直接上手，边做边学","先看示例，再照着做","了解底层原理再实践","先建立整体框架再细化"]},
   {q:"你更容易注意到…",opts:["眼前具体发生的事","细节和事物的变化","事物之间的隐藏联系","未来的可能性和趋势"]},
@@ -956,7 +956,7 @@ const MBTI_FULL_QUESTIONS = [
   {q:"对于「惯例」，你认为…",opts:["惯例存在有其道理，值得遵循","实用的就保留，不实用就改","有时可以打破，创造更好的","惯例往往限制创新，要不断突破"]},
   {q:"你对未来的想象通常是…",opts:["基于当下推测，比较现实","有计划，但留有余地","充满各种可能性，有点理想化","宏大而多变，难以具体描述"]},
   {q:"你更享受哪种对话？",opts:["聊具体发生的事，接地气","聊实际问题和解决方法","聊想法、感受和深层意义","聊抽象概念、哲学和未来"]},
-  // T/F 维度 (13题)
+  // T/F 维度 (11题)
   {q:"做一个重要决定时，你更倾向于…",opts:["权衡利弊，以逻辑为主","分析清楚，但也参考感受","优先考虑对身边人的影响","跟随内心，感觉对就做"]},
   {q:"当朋友向你诉说烦恼，你第一反应是…",opts:["帮他分析问题，找解决方案","先理清情况，再给建议","先表示理解，陪他感受","全程倾听，不急着给建议"]},
   {q:"你批评别人时，会…",opts:["直接说，不绕弯","说清楚问题所在，但注意方式","先铺垫，尽量不伤感情","很难开口批评，容易顾虑太多"]},
@@ -2366,12 +2366,21 @@ function renderQuiz() {
           } else {
             const total = quizActive.questions.reduce((sum,q,idx)=>{
               if (quizAns[idx] === undefined) return sum;
-              const value = Array.isArray(q.scoreByOption) ? q.scoreByOption[quizAns[idx]] : quizAns[idx];
+              const value = Array.isArray(q.scoreByOption) ? q.scoreByOption[quizAns[idx]] : (q.rev ? q.opts.length-1-quizAns[idx] : quizAns[idx]);
               return sum + (Number.isFinite(value) ? value : 0);
             },0);
-            r = quizActive.results.find(item=>total>=item.range[0]&&total<=item.range[1]) || quizActive.results[quizActive.results.length-1];
-            r = {...r,totalScore:total};
+            const maxScore = quizActive.questions.reduce((sum,q)=>{
+              const values = Array.isArray(q.scoreByOption) ? q.scoreByOption : q.opts.map((_,i)=>q.rev ? q.opts.length-1-i : i);
+              return sum + Math.max(...values);
+            },0);
+            const matched = quizActive.results.find(item=>Array.isArray(item.range)&&total>=item.range[0]&&total<=item.range[1]);
+            if (!matched) {
+              console.error('测评结果区间未覆盖当前总分：',quizActive.title,total,maxScore);
+              return;
+            }
+            r = {...matched,totalScore:total,maxScore};
             if (quizActive.title.includes('自尊感受自评')) r.tag = '本次自评得分：'+total+'/30';
+            else r.tag = (r.tag ? r.tag+' · ' : '')+'本次得分：'+total+'/'+maxScore;
           }
           if (r) {
             trackAction('quiz');
