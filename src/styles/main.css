@@ -1596,3 +1596,70 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* UI FIX · chat avatar sizing and single-column knowledge articles */
+.chat-msgs{
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  box-sizing:border-box;
+}
+.chat-msgs > div{
+  min-width:0;
+}
+.avatar{
+  box-sizing:border-box;
+  flex:0 0 38px;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px;
+  min-height:38px;
+  overflow:hidden;
+  border-radius:50%;
+}
+.avatar .lx-brand-logo,
+.avatar .ai-brand-logo{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%;
+  max-height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+.chat-first-greeting .avatar{
+  flex:0 0 38px;
+  width:38px!important;
+  height:38px!important;
+}
+.knowledge-article-grid{
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  gap:12px;
+}
+.knowledge-article-card{
+  width:100%;
+  min-height:112px;
+}
+@media(max-width:900px){
+  .chat-msgs{
+    min-height:0;
+    flex:1 1 0;
+    padding-top:16px;
+  }
+  .avatar{
+    flex-basis:34px;
+    width:34px!important;
+    height:34px!important;
+    min-width:34px;
+    min-height:34px;
+  }
+  .chat-first-greeting .avatar{
+    flex-basis:34px;
+    width:34px!important;
+    height:34px!important;
+  }
+  .knowledge-article-grid{grid-template-columns:minmax(0,1fr)}
+}
