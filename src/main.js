@@ -2663,7 +2663,7 @@ function renderChat() {
       };
       recognition.start();
     };
-    const sb = btn('▶',{},()=>{ if(!state.chatInput.trim()||state.chatLoading) return; sendAI(); });
+    const sb = btn('↑',{},()=>{ if(!state.chatInput.trim()||state.chatLoading) return; sendAI(); });
     sb.className='send-btn';
     if(!chatInput.trim()||chatLoading) sb.style.opacity='0.5';
     inputRow.appendChild(inp); inputRow.appendChild(micBtn); inputRow.appendChild(sb);
