@@ -3148,6 +3148,13 @@ const NAV_ITEMS = [
 function navTo(id) {
   if (state.quizActive && !state.quizResult) saveQuizDraft();
   breathTimers.forEach(clearTimeout); breathTimers=[];
+  if (state.page !== id) {
+    // All top-level modules share #content as their scroll viewport.
+    // Clear the previous module's position before rendering the next one.
+    const content = document.getElementById('content');
+    if (content) content.scrollTop = 0;
+    _returnScroll = null;
+  }
   setState({page:id,quizActive:null,quizResult:null,kDetail:null,activeRelax:null,returnTo:null});
 }
 
