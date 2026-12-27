@@ -2235,3 +2235,124 @@ body.dark .mood-btn:hover {
   animation:none!important;
   transform:none!important;
 }
+
+
+/* ── 对话输入区：语气选择紧邻输入框，位于麦克风左侧 ── */
+.chat-input{min-width:0}
+.chat-input-row .style-sel{
+  flex:0 0 auto;
+  width:auto;
+  max-width:104px;
+  min-width:86px;
+  height:46px;
+  padding:0 25px 0 10px;
+  border:1px solid var(--lx-line);
+  border-radius:14px;
+  background:var(--lx-cream);
+  color:var(--lx-muted);
+  font:600 11px Inter,"PingFang SC","Microsoft YaHei",sans-serif;
+  cursor:pointer;
+  outline:none;
+}
+.chat-input-row .style-sel:focus{
+  border-color:var(--lx-sage);
+  box-shadow:0 0 0 3px rgba(111,139,114,.12);
+}
+@media(max-width:520px){
+  .chat-input-row{gap:6px}
+  .chat-input-row .style-sel{
+    min-width:0;
+    width:84px;
+    max-width:84px;
+    height:44px;
+    padding:0 18px 0 7px;
+    font-size:10px;
+  }
+}
+
+/* ── 发送按钮：低饱和雾霾蓝，避免鲜亮科技蓝跳出整体配色 ── */
+.send-btn,
+.send-btn:hover,
+.send-btn:focus-visible{
+  background:linear-gradient(145deg,#9BAFBA,#788F9D)!important;
+  box-shadow:0 3px 10px rgba(112,137,151,.20)!important;
+}
+.send-btn:hover{box-shadow:0 5px 13px rgba(112,137,151,.24)!important}
+
+/* ── 各馆 Banner：降低色彩重量，缩小高度与装饰元素 ── */
+.banner.lx-banner{
+  min-height:166px;
+  margin-bottom:26px;
+  padding:28px 34px;
+  box-shadow:0 12px 28px rgba(71,83,65,.065);
+}
+.banner.lx-banner::before,
+.banner.lx-banner::after{border-color:rgba(255,255,255,.30)}
+.banner.lx-banner::before{width:238px;height:238px;right:66px;top:-132px}
+.banner.lx-banner::after{width:166px;height:166px;right:-34px;bottom:-105px}
+.banner.lx-banner h2{
+  font-size:clamp(26px,2.7vw,34px);
+  margin-bottom:7px;
+}
+.banner.lx-banner .label{
+  color:rgba(48,58,50,.66);
+  margin-bottom:9px;
+}
+.banner.lx-banner .sub{color:rgba(48,58,50,.82)}
+.banner.lx-banner .lx-banner-art{
+  width:116px;height:116px;flex-basis:116px;
+  border-color:rgba(255,255,255,.36);
+  background:rgba(255,255,255,.22);
+  box-shadow:0 9px 22px rgba(55,65,53,.07);
+}
+.banner.lx-banner .lx-banner-art .custom-lx-icon{
+  width:92px!important;height:92px!important;
+  filter:drop-shadow(0 5px 8px rgba(55,65,53,.08));
+}
+.banner.g-brown.lx-banner{background:linear-gradient(118deg,#D9CDBB 0%,#D0CEBD 54%,#C3CEBF 100%)}
+.banner.g-green.lx-banner{background:linear-gradient(118deg,#CCD8C9 0%,#C3D0C4 56%,#BFCFCB 100%)}
+.banner.g-rose.lx-banner{background:linear-gradient(118deg,#D9C7C0 0%,#D0C3C5 54%,#C5C9CE 100%)}
+.banner.g-purple.lx-banner{background:linear-gradient(118deg,#D4CBDD 0%,#CBC9D5 58%,#C1CCD1 100%)}
+.banner.g-teal.lx-banner{background:linear-gradient(118deg,#C4D5D1 0%,#BED1CD 58%,#C3D0C9 100%)}
+body.dark .banner.lx-banner .label{color:rgba(255,255,255,.72)}
+body.dark .banner.lx-banner .sub{color:rgba(255,255,255,.86)}
+body.dark .banner.g-brown.lx-banner{background:linear-gradient(118deg,#625748 0%,#575D50 54%,#4C6257 100%)}
+body.dark .banner.g-green.lx-banner{background:linear-gradient(118deg,#536653 0%,#4B6055 56%,#465B5B 100%)}
+body.dark .banner.g-rose.lx-banner{background:linear-gradient(118deg,#66514F 0%,#625455 54%,#535B62 100%)}
+body.dark .banner.g-purple.lx-banner{background:linear-gradient(118deg,#5E5668 0%,#5A5968 58%,#4F6269 100%)}
+body.dark .banner.g-teal.lx-banner{background:linear-gradient(118deg,#4B6260 0%,#485F5F 58%,#4B5F59 100%)}
+@media(max-width:900px){
+  .banner.lx-banner{
+    min-height:138px;
+    padding:20px 19px;
+    margin-bottom:22px;
+  }
+  .banner.lx-banner h2{font-size:23px}
+  .banner.lx-banner .lx-banner-art{
+    width:82px;height:82px;flex-basis:82px;border-radius:25px;
+  }
+  .banner.lx-banner .lx-banner-art .custom-lx-icon{
+    width:64px!important;height:64px!important;
+  }
+}
+@media(max-width:420px){
+  .banner.lx-banner{min-height:130px;padding:17px 15px}
+  .banner.lx-banner h2{font-size:21px}
+  .banner.lx-banner .lx-banner-art{
+    width:68px;height:68px;flex-basis:68px;border-radius:22px;
+  }
+  .banner.lx-banner .lx-banner-art .custom-lx-icon{
+    width:54px!important;height:54px!important;
+  }
+}
+
+/* 暖心窝仅在当前路由时高亮；保留未选中时的 AI 标签 */
+.nav-item:first-child:not(.active){
+  background:transparent;
+  box-shadow:none;
+}
+body.dark .nav-item:first-child:not(.active){background:transparent}
+.nav-item:first-child:not(.active) .nl{
+  color:var(--lx-muted);
+  font-weight:600;
+}
