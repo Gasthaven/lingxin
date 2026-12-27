@@ -2176,3 +2176,26 @@ body.dark .mood-btn:hover {
   }
 }
 
+/* Brand mark sizing: remove the inset that made the artwork feel undersized. */
+.sb-logo-icon{
+  box-sizing:border-box;
+  width:56px;
+  height:56px;
+  padding:0;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.sb-logo-icon > .lx-brand-logo{
+  display:block;
+  width:108%;
+  height:108%;
+  max-width:none;
+  max-height:none;
+  flex:0 0 auto;
+  object-fit:contain;
+  border-radius:0;
+  transform:none;
+}
+
