@@ -1,6 +1,6 @@
 @media(max-width:900px){
   #sidebar{display:none}
-  #main{margin-left:0;height:100dvh}
+  #main{margin-left:0;}
   #topbar{height:58px;padding:0 16px}
   #content{padding:18px 14px 86px}
   .tb-title{font-size:19px}
@@ -82,7 +82,7 @@
   .chat-welcome-title{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  *,*::before,*::after{}
 }
 
 
