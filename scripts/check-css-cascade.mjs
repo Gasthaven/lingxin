@@ -21,6 +21,15 @@ function normalize(value) {
     .replace(/\s*([>+~])\s*/g, '$1');
 }
 
+function normalizeAtRule(value) {
+  return normalize(value)
+    .toLowerCase()
+    .replace(/^(@media|@supports|@container)\\s*/, '$1')
+    .replace(/\\s*\\(\\s*/g, '(')
+    .replace(/\\s*:\\s*/g, ':')
+    .replace(/\\s*\\)/g, ')');
+}
+
 function skipTrivia(source, index, end) {
   while (index < end) {
     if (/\s/.test(source[index])) {
@@ -231,7 +240,7 @@ function parseStylesheet(source, path) {
         walk(
           open + 1,
           close,
-          context.concat(normalize(prelude).toLowerCase())
+          context.concat(normalizeAtRule(prelude))
         );
       } else {
         rules.push({
