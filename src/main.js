@@ -4,6 +4,15 @@ import { TIPS, ARTS, MOODS, MED_STEPS } from './data/content-library.js';
 import { safeStorage as localStorage } from './services/storage.js';
 import { createChatSessionId, upsertChatSession } from './features/chat/history.js';
 import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange } from './features/quiz/scoring.js';
+import { createInitialState, createAppStore } from './state/store.js';
+import { iconEl, uiIcon } from './ui/icons.js';
+import { createThemeColors, THEME_GRADIENTS } from './ui/theme.js';
+import { h, card, banner, secTitle, btn } from './ui/dom.js';
+import { BADGES, TREE_STAGES, createAchievementService } from './features/achievements/service.js';
+import { buildGrowthStageIllustration } from './features/achievements/illustration.js';
+import { createArticleIllustration } from './features/knowledge/illustrations.js';
+import { createProfileRenderer } from './features/profile/render.js';
+import { createKnowledgeRenderer } from './features/knowledge/render.js';
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // 后端代理地址（Render 线上部署）
@@ -13,188 +22,25 @@ const API_URL = "https://lingxin-server.onrender.com/api/chat";
 // 若后端切换为 SiliconFlow，请改为 deepseek-ai/DeepSeek-V3
 const MODEL   = "deepseek-chat";
 
-// ─── COLORS ───────────────────────────────────────────────────────────────────
-const LIGHT = {
-  bg:"#F5F2EE", card:"#fff", border:"#EDE9E3",
-  txt:"#2C2C2C", sub:"#888", light:"#bbb",
-  brown:"#B07B3A", brownL:"#F0E4CC",
-  green:"#3D6B5A", greenL:"#D4E8DF",
-  rose:"#8B5A5A",
-};
-const DARK = {
-  bg:"#1A1A1E", card:"#26262C", border:"#38383F",
-  txt:"#EFEFEF", sub:"#999", light:"#555",
-  brown:"#C8894A", brownL:"#2E2014",
-  green:"#4A8A70", greenL:"#1A2E28",
-  rose:"#A07070",
-};
-// C 是动态代理，render() 时自动跟随 darkMode
-const C = new Proxy({}, {
-  get(_, key) {
-    return (typeof state !== 'undefined' && state.darkMode ? DARK : LIGHT)[key];
-  }
-});
+const C = createThemeColors(() => state.darkMode);
+const { G_BROWN, G_GREEN, G_ROSE, G_PURPLE } = THEME_GRADIENTS;
 
 // ─── SHARED SVG ───────────────────────────────────────────────────────────────
 const AI_AVATAR_SVG = '<img class="lx-brand-logo ai-brand-logo" src="./assets/embedded/7602a8025b34.webp" alt="">';
 
-// ─── GRADIENT CONSTANTS ───────────────────────────────────────────────────────
-const G_BROWN = 'linear-gradient(135deg,#C8894A,#A06830)';
-const G_GREEN = 'linear-gradient(135deg,#4A7A68,#2E5A48)';
-const G_ROSE  = 'linear-gradient(135deg,#A06868,#7A4848)';
-const G_PURPLE = 'linear-gradient(135deg,#C8A0C0,#8870A8,#6858A0)';
-
-/* ── 聆心自定义水彩插画图标系统：由用户提供的插画集裁剪而成 ── */
-const LX_ICON_DATA = {
-  "🎭": "./assets/embedded/49a5f9176d51.webp",
-  "🌈": "./assets/embedded/49a5f9176d51.webp",
-  "💬": "./assets/embedded/6cfc912acd98.webp",
-  "💕": "./assets/embedded/6cfc912acd98.webp",
-  "💌": "./assets/embedded/6cfc912acd98.webp",
-  "📚": "./assets/embedded/1425e4aea572.webp",
-  "📖": "./assets/embedded/1425e4aea572.webp",
-  "🎓": "./assets/embedded/1425e4aea572.webp",
-  "📋": "./assets/embedded/1425e4aea572.webp",
-  "🌸": "./assets/embedded/9566edf5e6e3.webp",
-  "🌻": "./assets/embedded/9566edf5e6e3.webp",
-  "💚": "./assets/embedded/9566edf5e6e3.webp",
-  "💛": "./assets/embedded/9566edf5e6e3.webp",
-  "🌿": "./assets/embedded/0345d62ebfca.webp",
-  "🫁": "./assets/embedded/94649d4b3f64.webp",
-  "🌊": "./assets/embedded/94649d4b3f64.webp",
-  "🌙": "./assets/embedded/31ed7caf5aa5.webp",
-  "🌌": "./assets/embedded/31ed7caf5aa5.webp",
-  "☀️": "./assets/embedded/2c5b6c5f853c.webp",
-  "🌅": "./assets/embedded/2c5b6c5f853c.webp",
-  "🎨": "./assets/embedded/d922dfa82e9b.webp",
-  "🧩": "./assets/embedded/d922dfa82e9b.webp",
-  "🪞": "./assets/embedded/0825b396645f.webp",
-  "🧠": "./assets/embedded/67b0d4ab8cec.webp",
-  "🔬": "./assets/embedded/0825b396645f.webp",
-  "🤝": "./assets/embedded/02c16d2589e8.webp",
-  "👥": "./assets/embedded/02c16d2589e8.webp",
-  "🫂": "./assets/embedded/02c16d2589e8.webp",
-  "💪": "./assets/embedded/2c5b6c5f853c.webp",
-  "🏆": "./assets/embedded/18ff4adfcba2.webp",
-  "⭐": "./assets/embedded/18ff4adfcba2.webp",
-  "🧭": "./assets/embedded/18ff4adfcba2.webp",
-  "🧬": "./assets/embedded/0345d62ebfca.webp",
-  "🌱": "./assets/embedded/05abf03c69dd.webp",
-  "🌳": "./assets/embedded/5db48c2d48b6.webp",
-  "🪴": "./assets/embedded/05abf03c69dd.webp",
-  "🌰": "./assets/embedded/05abf03c69dd.webp",
-  "😴": "./assets/embedded/31ed7caf5aa5.webp",
-  "😰": "./assets/embedded/c8d50d44b74e.webp",
-  "😤": "./assets/embedded/c8d50d44b74e.webp",
-  "🌧️": "./assets/embedded/128042af05e0.webp",
-  "🌬️": "./assets/embedded/94649d4b3f64.webp",
-  "🏠": "./assets/embedded/9b32a1ba9253.webp",
-  "🔒": "./assets/embedded/9b32a1ba9253.webp",
-  "🆘": "./assets/embedded/9b32a1ba9253.webp",
-  "📟": "./assets/embedded/18ff4adfcba2.webp",
-  "📧": "./assets/embedded/dc20cfca3753.webp",
-  "📞": "./assets/embedded/dc20cfca3753.webp",
-  "✨": "./assets/embedded/5db48c2d48b6.webp",
-  "🦉": "./assets/embedded/67b0d4ab8cec.webp",
-  "🧘": "./assets/embedded/f905a2077ab9.webp",
-  "🕯️": "./assets/embedded/f905a2077ab9.webp",
-  "🔥": "./assets/embedded/2c5b6c5f853c.webp",
-  "💡": "./assets/embedded/18ff4adfcba2.webp",
-  "⏸️": "./assets/embedded/f905a2077ab9.webp"
-};
-function iconEl(icon, size=24, extraStyle={}) {
-  const src = LX_ICON_DATA[icon];
-  if (!src) {
-    const fallback = document.createElement('span');
-    fallback.textContent = icon || '';
-    fallback.style.cssText = `font-size:${size}px;line-height:1;display:inline-flex;align-items:center;justify-content:center;`;
-    return fallback;
-  }
-  const img = document.createElement('img');
-  img.src = src;
-  img.alt = '';
-  img.setAttribute('aria-hidden','true');
-  img.className = 'custom-lx-icon';
-  img.style.width = size + 'px';
-  img.style.height = size + 'px';
-  img.style.objectFit = 'contain';
-  img.style.display = 'block';
-  img.style.flexShrink = '0';
-  Object.assign(img.style, extraStyle);
-  return img;
-}
-
-
-// 统一的线性界面图标：用于工具栏和操作控件，避免系统 Emoji 风格不一致。
-function uiIcon(name, size=18) {
-  const paths = {
-    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-    history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
-    trash: '<path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>',
-    send: '<path d="M12 19V5m-7 7 7-7 7 7"/>',
-    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8V3"/>',
-    check: '<path d="m5 12 4 4L19 6"/>'
-  };
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 24 24');
-  svg.setAttribute('width',String(size));
-  svg.setAttribute('height',String(size));
-  svg.setAttribute('fill','none');
-  svg.setAttribute('stroke','currentColor');
-  svg.setAttribute('stroke-width','1.8');
-  svg.setAttribute('stroke-linecap','round');
-  svg.setAttribute('stroke-linejoin','round');
-  svg.setAttribute('aria-hidden','true');
-  svg.style.display='block';
-  svg.style.flexShrink='0';
-  svg.innerHTML = paths[name] || '';
-  return svg;
-}
+// Gradient tokens are provided by src/ui/theme.js.
 
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
-let state = {
-  page: "chat",
-  darkMode: (() => { try { return localStorage.getItem('lx_dark')==='1'; } catch{ return false; } })(),
-  // quiz
-  quizActive: null, quizStep: 0, quizAns: {}, quizResult: null,
-  // chat
-  chatMsgs: [{role:"ai", text:'想聊聊吗？'}],
-  chatInput: "", chatLoading: false,
-  chatStyle: (()=>{ try { return localStorage.getItem('lx_style')||'gentle'; } catch{ return 'gentle'; } })(),
-  chatListening: false,
-  showHistory: false,
-  chatHistory: (() => {
-    try {
-      const items = JSON.parse(localStorage.getItem("lx_chat_history") || "[]");
-      return Array.isArray(items) ? items.map(item => ({...item,id:item.id ?? createChatSessionId()})) : [];
-    } catch { return []; }
-  })(),
-  chatSessionId: createChatSessionId(),
-  // navigation context
-  returnTo: null,  // 记录从哪里跳转来的，用于返回
-  // knowledge
-  kDetail: null, kShowAll: false,
-  // mood
-  moodSel: null, moodNote: "", moodSaved: false,
-  moodDiaries: (() => { try { return JSON.parse(localStorage.getItem("lx_d")||"[]"); } catch{ return []; } })(),
-  activeRelax: null,
-  // breath
-  breathPhase: null, breathCycle: 0,
-  // meditate
-  medStarted: false, medStep: 0,
-  // gratitude
-  gratItems: ["","",""],
-  // doodle
-  doodleTool: "pen", doodleColor: "#B07B3A", doodleSize: 6,
-  // gratitude saved entries (persisted to localStorage so AI memory survives refresh)
-  gratSaved: (() => { try { return JSON.parse(localStorage.getItem('lx_grat')||'[]'); } catch { return []; } })(),
-  // personal profile
-  userProfile: (() => { try { return JSON.parse(localStorage.getItem('lx_profile')||'null'); } catch{ return null; } })(),
-  // quiz draft (for "暂时离开" feature)
-  quizDraft: (() => { try { return JSON.parse(localStorage.getItem('lx_quiz_draft')||'null'); } catch{ return null; } })(),
-};
+const appStore = createAppStore(createInitialState({storage:localStorage, createChatSessionId}));
+const state = appStore.state;
+const updateState = appStore.patch;
+appStore.subscribe((currentState, patch) => {
+  if ('darkMode' in patch) {
+    document.body.classList.toggle('dark', currentState.darkMode);
+    localStorage.setItem('lx_dark', currentState.darkMode ? '1' : '0');
+  }
+});
 
 function saveQuizDraft() {
   const { quizActive, quizStep, quizAns, returnTo } = state;
@@ -207,12 +53,12 @@ function saveQuizDraft() {
     returnTo: returnTo || null,
     savedAt: Date.now(),
   };
-  state.quizDraft = draft;
+  updateState({quizDraft:draft});
   try { localStorage.setItem('lx_quiz_draft', JSON.stringify(draft)); } catch{}
 }
 
 function clearQuizDraft() {
-  state.quizDraft = null;
+  updateState({quizDraft:null});
   try { localStorage.removeItem('lx_quiz_draft'); } catch{}
 }
 
@@ -231,7 +77,7 @@ function resumeQuizDraft() {
 }
 
 function saveProfile(profile) {
-  state.userProfile = profile;
+  updateState({userProfile:profile});
   try { localStorage.setItem('lx_profile', JSON.stringify(profile)); } catch{}
 }
 function updateProfile(patch) {
@@ -344,11 +190,7 @@ function buildMemoryContext() {
 }
 
 function setState(patch) {
-  Object.assign(state, patch);
-  if('darkMode' in patch) {
-    document.body.classList.toggle('dark', state.darkMode);
-    try { localStorage.setItem('lx_dark', state.darkMode?'1':'0'); } catch{}
-  }
+  updateState(patch);
   render();
 }
 
@@ -1064,57 +906,6 @@ function localReply(userText, conversationMsgs) {
 
 // ─── KNOWLEDGE DATA ───────────────────────────────────────────────────────────
 // ─── RENDER HELPERS ───────────────────────────────────────────────────────────
-function h(tag, attrs, ...children) {
-  const el = document.createElement(tag);
-  if (attrs) {
-    for (const [k, v] of Object.entries(attrs)) {
-      if (k === 'onclick') el.onclick = v;
-      else if (k === 'oninput') el.oninput = v;
-      else if (k === 'onkeydown') el.onkeydown = v;
-      else if (k === 'style') Object.assign(el.style, v);
-      else if (k === 'class') el.className = v;
-      else if (k === 'value') el.value = v;
-      else if (k === 'placeholder') el.placeholder = v;
-      else if (k === 'rows') el.rows = v;
-      else if (k === 'id') el.id = v;
-      else el.setAttribute(k, v);
-    }
-  }
-  for (const c of children) {
-    if (c == null) continue;
-    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(c));
-    else if (c instanceof Node) el.appendChild(c);
-    else if (Array.isArray(c)) c.forEach(item => {
-      if (item == null) return;
-      if (typeof item === 'string') el.appendChild(document.createTextNode(item));
-      else if (item instanceof Node) el.appendChild(item);
-    });
-  }
-  return el;
-}
-
-function card(style, ...children) {
-  return h('div', {class:'card', style}, ...children);
-}
-function banner(bgClass, label, title, lines, icon) {
-  return h('div', {class:`banner lx-banner ${bgClass}`},
-    h('div', {class:'lx-banner-copy'},
-      h('div', {class:'label'}, label),
-      h('h2', null, title),
-      ...lines.map(l => h('div', {class:'sub'}, l))
-    ),
-    h('div', {class:'icon lx-banner-art'}, iconEl(icon,64))
-  );
-}
-function secTitle(icon, text, extra) {
-  const el = h('div', {class:'sec-title'}, iconEl(icon,21), text);
-  if (extra) el.appendChild(extra);
-  return el;
-}
-function btn(text, style, onclick) {
-  return h('button', {style, onclick}, text);
-}
-
 // ─── PAGES ────────────────────────────────────────────────────────────────────
 
 
@@ -2028,7 +1819,7 @@ function renderChat() {
 
     const inputRow = h('div',{class:'chat-input-row'});
     const inp = h('input',{class:'chat-input',placeholder:'说说你的心情…',value:chatInput});
-    inp.oninput = e=>{ state.chatInput=e.target.value; sb.style.opacity=(e.target.value.trim()&&!chatLoading)?'1':'0.5'; };
+    inp.oninput = e=>{ updateState({chatInput:e.target.value}); sb.style.opacity=(e.target.value.trim()&&!chatLoading)?'1':'0.5'; };
     inp.onkeydown = e=>{ if(e.key==='Enter') sendAI(); };
 
     // 语气切换放在输入框右侧、麦克风左侧，便于对话时随时调整
@@ -2066,7 +1857,7 @@ function renderChat() {
       inp.placeholder = '正在聆听…';
       recognition.onresult = (e) => {
         const text = Array.from(e.results).map(r=>r[0].transcript).join('');
-        inp.value = text; state.chatInput = text;
+        inp.value = text; updateState({chatInput:text});
         sb.style.opacity = text.trim()?'1':'0.5';
       };
       recognition.onerror = () => {
@@ -2584,7 +2375,7 @@ async function sendAI(userMsg, aiCtx) {
               requestAnimationFrame(() => {
                 rafPending = false;
                 const liveMsgs = [...newMsgs, {role:'ai', text: cleanReply(accumulated) || accumulated}];
-                state.chatMsgs = liveMsgs;
+                updateState({chatMsgs:liveMsgs});
                 const msgsDiv = document.querySelector('.chat-msgs');
                 if (msgsDiv) {
                   const bubbles = msgsDiv.querySelectorAll('.bubble.ai');
@@ -2653,218 +2444,12 @@ function saveCurrentChat(msgs) {
   try {
     const nextHistory = upsertChatSession(state.chatHistory, state.chatSessionId, msgs);
     localStorage.setItem('lx_chat_history', JSON.stringify(nextHistory));
-    state.chatHistory = nextHistory;
+    updateState({chatHistory:nextHistory});
   } catch (error) {
     console.warn('[聆心] 对话历史保存失败:', error);
   }
 }
 
-function createArticleIllustration(article, variant='hero') {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 720 300');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', article.title + '主题插画');
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  svg.style.width = '100%'; svg.style.height = '100%'; svg.style.display = 'block';
-  const palettes = {
-    sleep:['#F1EDE4','#D8C9B6','#9D8F9E','#E3C98D'],conversation:['#F1EEE5','#C2D2C0','#8C9F8A','#D8B99B'],
-    waves:['#EEF0E8','#B7C9BC','#819F94','#D7BD9B'],sprout:['#F0EEE4','#C5D2B6','#789273','#D7B58C'],
-    doorway:['#F0EDE5','#D7C8B5','#8A9B8A','#E0C58C'],notebook:['#F2EEE6','#D6C6AF','#899B91','#C99F8A'],
-    two_chairs:['#F2EDE7','#D8BDA9','#8D9C8B','#C7B5C9'],lamp:['#F1EEE7','#D9C9A9','#879589','#C99D83'],
-    storm:['#EEEDE8','#AEBDB7','#7C9290','#D4AF8E'],mirror:['#F1EEE7','#D7C7B8','#91A294','#C5A2A8'],
-    mask:['#F0EDE7','#D7C4B6','#899B91','#C7A5A4'],window:['#F0EEE7','#C7D0C5','#879A8C','#E4C991'],
-    walking:['#F0EEE4','#BED0B8','#829B80','#D8AF84'],
-    home:['#F1EEE6','#D7C5B2','#8C9B88','#D9B58F'],
-    network:['#F0EEE8','#C5D3CC','#7F9A91','#D6BBA0'],
-    support:['#F3EEE8','#D8C7B8','#8D9B91','#C8B4A4'],
-    loop:['#F0EEE8','#C8D2C8','#7F948B','#D8B99A']
-  };
-  const p=palettes[article.visual]||palettes.sprout;
-  const add=(tag,attrs,parent=svg)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,String(v)));parent.appendChild(n);return n;};
-  const path=(d,stroke=p[2],width=5,fill='none',extra={})=>add('path',{d,fill,stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',...extra});
-  const circle=(cx,cy,r,fill,stroke='none',width=0)=>add('circle',{cx,cy,r,fill,stroke,'stroke-width':width});
-  const rect=(x,y,w,h,rx,fill,stroke='none',sw=0)=>add('rect',{x,y,width:w,height:h,rx,fill,stroke,'stroke-width':sw});
-  const line=(x1,y1,x2,y2,stroke=p[2],width=4)=>add('line',{x1,y1,x2,y2,stroke,'stroke-width':width,'stroke-linecap':'round'});
-  rect(0,0,720,300,28,p[0]);circle(605,68,92,p[1]).setAttribute('opacity','.30');circle(92,250,74,p[3]).setAttribute('opacity','.18');
-  [0,1,2,3,4].forEach(i=>circle(520+i*22,36+(i%2)*12,3,p[2]).setAttribute('opacity','.48'));
-  switch(article.visual){
-    case 'sleep':
-      rect(230,34,270,190,20,'#E7E0D6',p[2],4);rect(244,48,242,162,13,'#D6D8D0');circle(415,97,40,p[3]);circle(431,82,36,'#D6D8D0');
-      [0,1,2,3,4].forEach(i=>{const x=284+i*34;path('M'+x+' 77 l0 12 m-6 -6 h12',p[2],2.5);});
-      rect(140,198,438,42,16,p[1]);rect(185,174,105,39,13,'#F5F1E8');path('M140 219 Q260 250 370 220 T578 219',p[2],4);break;
-    case 'conversation':
-      rect(116,72,220,126,25,'#F8F5EE',p[2],4);path('M162 198 l-15 26 42 -26',p[2],4,'#F8F5EE');
-      rect(390,94,205,115,24,p[1],p[2],4);path('M540 209 l22 24 -2 -25',p[2],4,p[1]);
-      line(160,112,288,112);line(160,145,266,145);line(430,132,550,132);line(430,164,520,164);path('M350 232 q18 -44 36 0',p[3],5);circle(368,222,7,p[3]);break;
-    case 'waves':
-      path('M75 185 C150 70 220 270 300 150 S450 65 510 150 S630 250 680 120',p[2],8);path('M74 220 C150 105 220 300 310 188 S445 110 518 188 S620 255 680 165',p[1],13);
-      circle(350,125,42,p[3]);circle(350,125,25,'#F7F3EA');path('M333 126 q17 -28 34 0 q-17 27 -34 0',p[2],3);break;
-    case 'sprout':
-      path('M360 240 Q350 170 365 93',p[2],7);path('M362 160 Q285 110 260 147 Q292 194 362 160',p[1],5,p[1]);path('M365 125 Q422 62 470 97 Q448 158 365 125',p[2],5,p[1]);
-      path('M352 240 Q275 228 210 243 M352 240 Q442 221 520 242',p[2],5);path('M300 246 Q360 266 430 246',p[3],7);circle(545,83,23,p[3]).setAttribute('opacity','.65');break;
-    case 'doorway':
-      path('M250 244 V104 Q250 48 360 48 Q470 48 470 104 V244',p[2],7);path('M278 244 V112 Q278 78 360 78 Q442 78 442 112 V244',p[1],6);
-      circle(365,142,19,p[3]);path('M365 164 V218 M365 184 l-24 22 M365 184 l27 15 M365 218 l-20 29 M365 218 l22 29',p[2],6);path('M175 248 H540',p[2],4);break;
-    case 'notebook':
-      rect(202,58,316,190,14,'#F8F5EE',p[2],4);line(360,66,360,240,p[2],3);[0,1,2,3].forEach(i=>{line(232,100+i*31,325,100+i*31,p[1],4);line(394,100+i*31,486,100+i*31,p[1],4);});
-      path('M390 210 C418 160 447 248 472 175 S515 158 492 120',p[3],7);circle(493,119,8,p[3]);break;
-    case 'two_chairs':
-      rect(174,138,126,71,25,p[1],p[2],4);rect(174,198,18,43,7,p[2]);rect(282,198,18,43,7,p[2]);rect(420,138,126,71,25,'#E5D9D0',p[2],4);rect(420,198,18,43,7,p[2]);rect(528,198,18,43,7,p[2]);circle(360,104,26,p[3]);path('M330 242 Q360 220 390 242',p[2],4);break;
-    case 'lamp':
-      path('M230 214 L490 214',p[2],5);path('M350 211 V110 L315 76 H405 L370 110',p[2],6);path('M324 77 Q360 34 396 77',p[3],7);path('M340 120 Q360 136 380 120',p[1],6);rect(190,220,130,20,8,p[1]);rect(400,220,130,20,8,p[2]);break;
-    case 'storm':
-      path('M240 155 Q218 98 280 88 Q310 37 365 72 Q420 43 448 94 Q508 96 488 157 Z',p[2],5,p[1]);path('M366 155 l-24 43 h28 l-18 42',p[3],8);
-      path('M210 242 Q300 220 390 242 T550 242',p[1],7);circle(545,78,30,p[3]).setAttribute('opacity','.72');break;
-    case 'mirror':
-      rect(280,34,160,228,76,'#E8E2D9',p[2],5);rect(296,50,128,196,62,'#D9E2D9');circle(360,112,28,p[3]);path('M310 218 Q316 156 360 156 Q404 156 410 218',p[2],6);
-      circle(530,100,8,p[1]);circle(555,130,5,p[2]);circle(510,150,4,p[3]);break;
-    case 'mask':
-      path('M270 75 Q360 28 450 75 V158 Q360 235 270 158 Z',p[2],5,'#F8F5EE');path('M305 120 Q330 95 350 120 M370 120 Q390 95 415 120',p[2],5);
-      path('M322 168 Q360 192 398 168',p[3],5);path('M210 238 Q250 190 280 238 M440 238 Q470 190 510 238',p[1],7);break;
-    case 'window':
-      rect(245,35,230,222,15,'#E7E5DC',p[2],5);rect(260,50,200,192,8,'#D8E3DD');line(360,50,360,242,p[2],5);line(260,146,460,146,p[2],5);
-      circle(410,92,24,p[3]);path('M275 210 Q315 165 350 210 T430 210',p[2],5);break;
-    case 'walking':
-      path('M60 246 Q180 112 300 220 Q400 100 520 205 Q610 142 690 230',p[1],10);path('M100 258 H640',p[2],4);circle(358,105,18,p[3]);
-      path('M358 125 L342 177 L382 202 M346 163 L309 185 M350 176 L326 224 M380 202 L410 229',p[2],7);path('M341 143 L395 154',p[2],6);break;
-    case 'home':
-      path('M210 142 L360 52 L510 142',p[2],7);
-      rect(238,139,244,105,9,'#F8F5EE',p[2],5);
-      rect(276,166,52,48,7,p[1],p[2],3);rect(390,166,52,48,7,p[1],p[2],3);
-      rect(337,184,46,60,4,p[3],p[2],3);
-      path('M176 248 Q360 228 544 248',p[1],7);
-      circle(560,100,22,p[3]);path('M560 123 V196 M560 151 l-20 18 M560 151 l20 18',p[2],5);
-      break;
-    case 'network':
-      line(360,148,230,82,p[1],7);line(360,148,495,82,p[1],7);line(360,148,360,238,p[1],7);
-      circle(230,82,42,'#F8F5EE',p[2],5);circle(495,82,42,'#F8F5EE',p[2],5);circle(360,238,42,'#F8F5EE',p[2],5);
-      circle(230,72,10,p[3]);path('M204 105 Q230 82 256 105',p[2],4);
-      circle(495,72,10,p[3]);path('M469 105 Q495 82 521 105',p[2],4);
-      circle(360,228,10,p[3]);path('M334 261 Q360 238 386 261',p[2],4);
-      circle(360,148,30,p[3]);circle(360,148,11,'#F8F5EE');
-      break;
-    case 'support':
-      path('M190 220 Q190 150 250 150 H320 Q345 150 345 180 V230',p[2],5,'#E8E3DA');
-      path('M530 220 Q530 150 470 150 H400 Q375 150 375 180 V230',p[2],5,'#E8E3DA');
-      rect(325,190,70,44,12,p[1],p[2],4);
-      circle(265,102,25,p[3]);circle(455,102,25,p[3]);
-      path('M228 145 Q265 122 302 145 M418 145 Q455 122 492 145',p[2],6);
-      path('M325 168 Q360 140 395 168',p[3],5);
-      path('M190 240 H530',p[2],4);
-      break;
-    case 'loop':
-      path('M470 130 C530 60 600 155 548 212 C510 255 420 250 376 214 C315 164 328 78 392 64 C446 52 475 87 470 130',p[2],8);
-      path('M448 128 C430 97 385 114 390 155 C395 192 442 196 464 173',p[1],7);
-      circle(435,152,18,p[3]);circle(435,152,7,'#F8F5EE');
-      [0,1,2,3,4,5].forEach(i=>circle(265+i*22,70+(i%2)*12,3,p[2]).setAttribute('opacity','.55'));
-      break;
-  }
-  return svg;
-}
-
-function renderArticleDetail(article, onBack) {
-  const wrap = h('div',{class:'lx-page lx-page--article-detail',style:{padding:'0',background:C.bg,minHeight:'100%'}});
-  const inner = h('div',{class:'article-reading-column',style:{padding:'0 4px 24px'}});
-  const header = card({padding:'20px',marginBottom:'16px'});
-  header.classList.add('article-lead-card');
-  header.appendChild(h('div',{style:{fontSize:'11px',color:C.brown,fontWeight:'700',marginBottom:'8px',letterSpacing:'.08em'}},article.cat));
-  header.appendChild(h('h2',{style:{fontWeight:'800',fontSize:'20px',color:C.txt,margin:'0 0 10px',lineHeight:'1.45'}},article.title));
-  header.appendChild(h('div',{style:{fontSize:'14px',color:C.sub,lineHeight:'1.85',maxWidth:'720px'}},article.desc));
-  const heroVisual = h('div',{class:'article-hero-visual'});
-  heroVisual.appendChild(createArticleIllustration(article,'hero'));
-  header.appendChild(heroVisual);
-  inner.appendChild(header);
-
-  (article.full||article.content||[]).forEach((sec,index)=>{
-    const c=card({padding:'18px',marginBottom:'12px'});c.classList.add('article-section-card');
-    const heading=h('div',{class:'article-section-heading'});
-    heading.appendChild(h('span',{class:'article-section-index'},String(index+1).padStart(2,'0')));
-    heading.appendChild(h('span',null,sec.h));c.appendChild(heading);
-    c.appendChild(h('div',{class:'article-section-copy'},sec.p));inner.appendChild(c);
-  });
-
-  if(article.practice&&article.practice.steps){
-    const practice=h('section',{class:'article-practice-card'});
-    practice.appendChild(h('div',{class:'article-module-eyebrow'},'把理解带回生活'));
-    practice.appendChild(h('h3',{class:'article-module-title'},article.practice.title));
-    const steps=h('ol',{class:'article-practice-list'});
-    article.practice.steps.forEach(step=>steps.appendChild(h('li',null,step)));
-    practice.appendChild(steps);inner.appendChild(practice);
-  }
-  if(article.reflection&&article.reflection.length){
-    const reflection=h('section',{class:'article-reflection-card'});
-    reflection.appendChild(h('div',{class:'article-module-eyebrow'},'留给自己的两个问题'));
-    article.reflection.forEach((q,i)=>{
-      const item=h('div',{class:'article-reflection-item'});
-      item.appendChild(h('span',{class:'article-reflection-index'},'0'+(i+1)));
-      item.appendChild(h('p',null,q));reflection.appendChild(item);
-    });
-    inner.appendChild(reflection);
-  }
-  if(article.takeaway){
-    const closing=h('div',{class:'article-takeaway'});
-    closing.appendChild(h('span',{class:'article-module-eyebrow'},'聆心 · 一点留白'));
-    closing.appendChild(h('p',null,article.takeaway));inner.appendChild(closing);
-  }
-  if(article.sources&&article.sources.length){
-    const sources=h('section',{class:'article-sources-card'});
-    sources.appendChild(h('div',{class:'article-module-eyebrow'},'延伸阅读 · 可靠来源'));
-    article.sources.forEach(source=>{
-      const a=h('a',{href:source.url,target:'_blank',rel:'noopener noreferrer',class:'article-source-link'});
-      a.appendChild(h('span',null,source.label));a.appendChild(h('span',{class:'article-source-arrow'},'↗'));sources.appendChild(a);
-    });
-    inner.appendChild(sources);
-  }
-  const note=h('div',{class:'article-editorial-note'});
-  note.appendChild(h('span',null,'说明'));
-  note.appendChild(h('p',null,'本文用于心理健康知识普及与自我理解，不替代专业评估、诊断或治疗。每个人的经历和处境不同，练习不必强迫完成；当困扰持续影响生活时，寻求专业支持是值得的选择。'));
-  inner.appendChild(note);wrap.appendChild(inner);return wrap;
-}
-
-function renderKnowledge() {
-  const {kDetail, kShowAll} = state;
-  if(kDetail) return renderArticleDetail(kDetail, ()=>setState({kDetail:null}));
-
-  const wrap = h('div',{class:'lx-page lx-page--knowledge',style:{padding:'4px 0 20px'}});
-  wrap.appendChild(banner('g-green','KNOWLEDGE · 知愈馆','知识治愈心灵',['小贴士 · 心理科普 · 正念练习','让专业知识守护你的每一天'],'📚'));
-  wrap.appendChild(buildDailyCard());
-
-  wrap.appendChild(secTitle('💡','今日小贴士'));
-  const tipScroll = h('div',{class:'knowledge-tip-grid'});
-  TIPS.forEach(t=>{
-    const c = h('div',{class:'knowledge-tip-card',style:{flexShrink:'0',width:'128px',background:C.card,borderRadius:'14px',padding:'14px',border:`1px solid ${C.border}`,cursor:'pointer'}});
-    c.onclick = ()=>{ setState({kDetail:{cat:'今日小贴士',ic:t.ic,title:t.title,desc:t.sub,full:t.content}}); };
-    c.appendChild(iconEl(t.ic,46,{marginBottom:'8px'}));
-    c.appendChild(h('div',{style:{fontWeight:'700',fontSize:'13px',color:C.txt,marginBottom:'4px'}},t.title));
-    c.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},t.sub));
-    tipScroll.appendChild(c);
-  });
-  wrap.appendChild(tipScroll);
-
-  const moreBtn = btn(kShowAll?'收起 ↑':'更多 ›',{fontSize:'13px',color:C.brown,fontWeight:'600',background:'none',border:'none',padding:'0'},()=>setState({kShowAll:!kShowAll}));
-  const artTitle = h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,margin:'18px 0 10px',display:'flex',alignItems:'center',justifyContent:'space-between'}});
-  artTitle.appendChild(h('span',null,'📰 心理科普'));
-  artTitle.appendChild(moreBtn);
-  wrap.appendChild(artTitle);
-
-  const articleGrid = h('div',{class:'knowledge-article-grid'});
-  (kShowAll?ARTS:ARTS.slice(0,2)).forEach(a=>{
-    const el=card({padding:'14px 16px',marginBottom:'8px',display:'flex',gap:'12px',cursor:'pointer'});
-    el.classList.add('knowledge-article-card');
-    el.onclick=()=>{trackAction('knowledge',a.id);setState({kDetail:a});};
-    const visual=h('div',{class:'knowledge-article-art'});
-    visual.appendChild(createArticleIllustration(a,'thumb'));el.appendChild(visual);
-    const info=h('div',{class:'knowledge-article-info'});
-    info.appendChild(h('div',{style:{fontSize:'10px',color:C.brown,fontWeight:'700',marginBottom:'4px'}},a.cat));
-    info.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,marginBottom:'5px',lineHeight:'1.5'}},a.title));
-    info.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,lineHeight:'1.65'}},a.desc));
-    el.appendChild(info);articleGrid.appendChild(el);
-  });
-  wrap.appendChild(articleGrid);
-
-  return wrap;
-}
 
 function renderBreathing() {
   const {breathPhase, breathCycle} = state;
@@ -2968,7 +2553,7 @@ function renderGratitude() {
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'12px'}});
     row.appendChild(h('div',{style:{width:'28px',height:'28px',borderRadius:'50%',background:C.brownL,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',fontWeight:'700',color:C.brown,flexShrink:'0'}},String(i+1)));
     const inp = h('input',{style:{flex:'1',padding:'10px 14px',borderRadius:'10px',border:`1.5px solid ${C.border}`,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:placeholders[i],value:it});
-    inp.oninput=e=>{const n=[...state.gratItems];n[i]=e.target.value;state.gratItems=n;};
+    inp.oninput=e=>{const n=[...state.gratItems];n[i]=e.target.value;updateState({gratItems:n});};
     row.appendChild(inp);
     c.appendChild(row);
   });
@@ -3171,78 +2756,6 @@ function renderDoodle() {
   return wrap;
 }
 // ─── 成长系统 ───────────────────────────────────────────────────────────────
-const BADGES = [
-  // 基础徽章：需要形成真实使用习惯，而不是一次点击即可获得
-  {id:'quiz3',       ic:'🎭', name:'初识自己',   desc:'完成2种不同的心理测试', tier:1, condition:'完成2种不同的心理测试'},
-  {id:'mood7',       ic:'🌻', name:'心灵园丁',   desc:'连续7天记录心情',       tier:1, condition:'连续7天记录心情'},
-  {id:'nightowl',    ic:'🦉', name:'深夜守护者', desc:'在3个不同夜晚使用聊天', tier:1, condition:'在22:00—06:00时段，至少3个不同日期发送消息'},
-  {id:'knowledge5',  ic:'📚', name:'知识探索者', desc:'阅读5篇不同的心理科普', tier:1, condition:'阅读5篇不同的心理科普文章'},
-  {id:'breathe10',   ic:'🫁', name:'呼吸练习者', desc:'完成5次呼吸练习',       tier:1, condition:'完整完成5次呼吸练习'},
-  {id:'chat20',      ic:'💬', name:'倾诉达人',   desc:'发送30条聊天消息',      tier:1, condition:'累计发送30条聊天消息'},
-  // 进阶徽章：鼓励长期、持续且多样化的使用
-  {id:'quiz10',      ic:'🏆', name:'深度探索者', desc:'完成全部4种心理测试',   tier:2, condition:'完成全部4种不同的心理测试'},
-  {id:'mood30',      ic:'🌳', name:'心灵守护者', desc:'连续30天记录心情',      tier:2, condition:'连续30天记录心情'},
-  {id:'dawnbreak',   ic:'🌅', name:'晨光使者',   desc:'在10个不同清晨使用聊天',tier:2, condition:'在06:00—08:00时段，至少10个不同日期发送消息'},
-  {id:'knowledge20', ic:'📖', name:'知识智者',   desc:'阅读12篇不同的心理科普',tier:2, condition:'阅读12篇不同的心理科普文章'},
-  {id:'breathe30',   ic:'🌬️', name:'呼吸宗师',   desc:'完成20次呼吸练习',      tier:2, condition:'完整完成20次呼吸练习'},
-  {id:'chat100',     ic:'💌', name:'知心挚友',   desc:'发送120条聊天消息',     tier:2, condition:'累计发送120条聊天消息'},
-];
-const TREE_STAGES = [
-  {min:0,   emoji:'🌰', label:'一颗种子', hint:'开始你的自我关怀之旅吧'},
-  {min:20,  emoji:'🌱', label:'小芽初露', hint:'正在慢慢成长中'},
-  {min:50,  emoji:'🪴', label:'嫩叶舒展', hint:'你已经在路上了'},
-  {min:90,  emoji:'🌿', label:'枝繁叶茂', hint:'坚持带来了明显的成长'},
-  {min:140, emoji:'🌳', label:'茁壮大树', hint:'你已经走了很远'},
-  {min:200, emoji:'🌸', label:'繁花盛开', hint:'你的内心花园如此美丽'},
-];
-
-function loadAchievements() {
-  try {
-    const ach=JSON.parse(localStorage.getItem('lx_ach')||'{}');
-    if(ach.badgeRulesVersion!==2) {
-      const events=Array.isArray(ach.events)?ach.events:[];
-      const profile=(()=>{try{return JSON.parse(localStorage.getItem('lx_profile')||'{}');}catch{return {};}})();
-      const quizNames=new Set((profile.testHistory||[]).map(x=>x.testName).filter(Boolean));
-      const quizCount=quizNames.size;
-      const moodStreak=getCurrentMoodStreak(events);
-      const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
-      const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
-      const breatheCount=events.filter(e=>e.type==='breathe').length;
-      const chatCount=events.filter(e=>e.type==='chat').length;
-      const valid={
-        quiz3:quizCount>=2,quiz10:quizCount>=4,
-        mood7:moodStreak>=7,mood30:moodStreak>=30,
-        nightowl:nightDays>=3,dawnbreak:dawnDays>=10,
-        knowledge5:false,knowledge20:false,
-        breathe10:breatheCount>=5,breathe30:breatheCount>=20,
-        chat20:chatCount>=30,chat100:chatCount>=120
-      };
-      // 旧版徽章只在历史记录能够证明达到新门槛时保留；旧版科普点击无法区分文章，故不直接继承。
-      ach.badges=(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]);
-      // 旧版积分曾按每次点击统一加分，改按可核验行为保守重算，避免旧规则造成成长树虚高。
-      const perDay={};
-      events.forEach(e=>{const day=e.date||'unknown';perDay[day]=perDay[day]||{chat:0,breathe:0,mood:0};if(perDay[day][e.type]!==undefined)perDay[day][e.type]++;});
-      const dailyPoints=Object.values(perDay).reduce((sum,d)=>sum+Math.min(5,d.chat)+Math.min(2,d.breathe)*2+(d.mood?2:0),0);
-      const verifiedQuizPoints=quizCount*4;
-      ach.points=dailyPoints+verifiedQuizPoints;
-      // 将可核验的旧测试记录迁移为去重事件，保留历史进度。
-      quizNames.forEach(name=>{
-        if(!events.some(e=>e.type==='quiz'&&e.key==='legacy:'+name)){
-          events.push({type:'quiz',key:'legacy:'+name,date:getLocalDayKey(),hour:12});
-        }
-      });
-      ach.events=events;
-      ach.moodStreak=moodStreak;
-      ach.badgeRulesVersion=2;
-      localStorage.setItem('lx_ach',JSON.stringify(ach));
-    }
-    return ach;
-  } catch{return {};}
-}
-function saveAchievements(ach) {
-  try { localStorage.setItem('lx_ach', JSON.stringify(ach)); } catch{}
-}
-
 function notifyBadge(id) {
   const b = BADGES.find(x=>x.id===id);
   if (!b) return;
@@ -3254,213 +2767,15 @@ function notifyBadge(id) {
   setTimeout(()=>{ toast.style.transition='opacity .4s'; toast.style.opacity='0'; setTimeout(()=>toast.remove(),400); }, 3000);
 }
 
-function getLocalDayKey(date=new Date()) {
-  const y=date.getFullYear();
-  const m=String(date.getMonth()+1).padStart(2,'0');
-  const d=String(date.getDate()).padStart(2,'0');
-  return `${y}-${m}-${d}`;
-}
+const {loadAchievements, saveAchievements, getLocalDayKey, getCurrentMoodStreak, trackAction, getBadgeProgress, getTreeStage} = createAchievementService({storage:localStorage, notifyBadge});
 
-function getCurrentMoodStreak(events) {
-  const dates=[...new Set((events||[]).filter(e=>e.type==='mood').map(e=>e.date))].sort().reverse();
-  if(!dates.length) return 0;
-  const today=getLocalDayKey();
-  const yesterday=getLocalDayKey(new Date(Date.now()-86400000));
-  if(dates[0]!==today && dates[0]!==yesterday) return 0;
-  let streak=1;
-  let cursor=new Date(dates[0]+'T12:00:00');
-  for(let i=1;i<dates.length;i++){
-    cursor.setDate(cursor.getDate()-1);
-    if(dates[i]!==getLocalDayKey(cursor)) break;
-    streak++;
-  }
-  return streak;
-}
+const {renderKnowledge} = createKnowledgeRenderer({
+  h, card, btn, banner, secTitle, iconEl, C, state, setState,
+  TIPS, ARTS, buildDailyCard, trackAction, createArticleIllustration
+});
 
-function trackAction(type, key='') {
-  const ach=loadAchievements();
-  ach.events=Array.isArray(ach.events)?ach.events:[];
-  const now=new Date();
-  const today=getLocalDayKey(now);
-  const todayEvents=ach.events.filter(e=>e.date===today);
-
-  // 测试和科普按“不同内容”计数，反复打开同一内容不能刷进度。
-  if((type==='quiz'||type==='knowledge') && (!key || ach.events.some(e=>e.type===type && e.key===key))) return false;
-  // 每日记录、练习和聊天设置合理上限，避免短时间重复操作刷分。
-  if(type==='mood' && todayEvents.some(e=>e.type==='mood')) return false;
-  if(type==='chat' && todayEvents.filter(e=>e.type==='chat').length>=10) return false;
-  if(type==='breathe' && todayEvents.filter(e=>e.type==='breathe').length>=2) return false;
-
-  const event={type,date:today,hour:now.getHours()};
-  if(key) event.key=key;
-  ach.events.push(event);
-
-  // 成长积分按行为价值分配；聊天每日最多计5分，避免刷屏。
-  const todayChatCount=todayEvents.filter(e=>e.type==='chat').length;
-  const pointValues={mood:2,quiz:4,knowledge:1,breathe:2,chat:1};
-  ach.points=(ach.points||0)+(type==='chat'?(todayChatCount<5?1:0):(pointValues[type]||0));
-
-  ach.moodStreak=getCurrentMoodStreak(ach.events);
-  ach.badges=Array.isArray(ach.badges)?ach.badges:[];
-  const quizCount=new Set(ach.events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)).size;
-  const moodStreak=ach.moodStreak;
-  const nightDays=new Set(ach.events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
-  const dawnDays=new Set(ach.events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
-  const knowledgeCount=new Set(ach.events.filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
-  const breatheCount=ach.events.filter(e=>e.type==='breathe').length;
-  const chatCount=ach.events.filter(e=>e.type==='chat').length;
-
-  const checks={
-    quiz3:quizCount>=2, quiz10:quizCount>=4,
-    mood7:moodStreak>=7, mood30:moodStreak>=30,
-    nightowl:nightDays>=3, dawnbreak:dawnDays>=10,
-    knowledge5:knowledgeCount>=5, knowledge20:knowledgeCount>=12,
-    breathe10:breatheCount>=5, breathe30:breatheCount>=20,
-    chat20:chatCount>=30, chat100:chatCount>=120,
-  };
-  Object.entries(checks).forEach(([id,ok])=>{
-    if(ok&&!ach.badges.includes(id)){ach.badges.push(id);notifyBadge(id);}
-  });
-  ach.badgeRulesVersion=2;
-  saveAchievements(ach);
-  return true;
-}
-
-function getBadgeProgress(id, ach) {
-  const events=ach.events||[];
-  const moodStreak=getCurrentMoodStreak(events);
-  const quizCount=new Set(events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)).size;
-  const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
-  const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
-  const knowledgeCount=new Set(events.filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
-  const breatheCount=events.filter(e=>e.type==='breathe').length;
-  const chatCount=events.filter(e=>e.type==='chat').length;
-  switch(id) {
-    case 'quiz3':       return {current:quizCount,target:2,unit:'种测试'};
-    case 'quiz10':      return {current:quizCount,target:4,unit:'种测试'};
-    case 'mood7':       return {current:moodStreak,target:7,unit:'天'};
-    case 'mood30':      return {current:moodStreak,target:30,unit:'天'};
-    case 'nightowl':    return {current:nightDays,target:3,unit:'个夜晚'};
-    case 'dawnbreak':   return {current:dawnDays,target:10,unit:'个清晨'};
-    case 'knowledge5':  return {current:knowledgeCount,target:5,unit:'篇'};
-    case 'knowledge20': return {current:knowledgeCount,target:12,unit:'篇'};
-    case 'breathe10':   return {current:breatheCount,target:5,unit:'次'};
-    case 'breathe30':   return {current:breatheCount,target:20,unit:'次'};
-    case 'chat20':      return {current:chatCount,target:30,unit:'条'};
-    case 'chat100':     return {current:chatCount,target:120,unit:'条'};
-    default:return {current:0,target:1,unit:''};
-  }
-}
-
-function getTreeStage() {
-  const pts = loadAchievements().points || 0;
-  let stage = TREE_STAGES[0];
-  for (const s of TREE_STAGES) { if (pts >= s.min) stage = s; }
-  return {pts, ...stage};
-}
 
 // 成长树使用独立的阶段插画，不再通过通用 Emoji 图标映射取图。
-function buildGrowthStageIllustration(stage, size=82) {
-  const stageArt = [
-    '<path d="M14 70 Q48 66 82 70 M18 74 Q48 71 78 74" fill="none" stroke="#A98A69" stroke-width="2.4" stroke-linecap="round"/><path d="M48 48 C35 51 34 64 47 66 C60 66 61 53 48 48Z" fill="#C78B52" stroke="#8D613D" stroke-width="2.2"/><path d="M42 55 Q48 51 54 56" fill="none" stroke="#E9C18D" stroke-width="2" stroke-linecap="round"/>',
-    '<path d="M14 72 Q48 68 82 72" fill="none" stroke="#A98A69" stroke-width="2.4" stroke-linecap="round"/><path d="M48 69 Q47 52 49 34" fill="none" stroke="#668B62" stroke-width="3" stroke-linecap="round"/><path d="M48 48 C36 48 27 40 29 31 C39 30 48 36 48 48Z" fill="#A8C58D" stroke="#668B62" stroke-width="2"/><path d="M49 40 C50 28 61 22 70 26 C70 37 61 44 49 40Z" fill="#C2D5A5" stroke="#668B62" stroke-width="2"/><path d="M33 34 Q40 38 46 45 M66 29 Q58 33 52 38" fill="none" stroke="#78966C" stroke-width="1.5" stroke-linecap="round"/>',
-    '<path d="M48 56 L48 26 M48 43 Q35 29 27 35 Q29 47 48 48 M48 36 Q57 20 69 25 Q68 39 48 42 M48 52 Q59 39 66 45 Q63 56 48 57" fill="#B7CE9C" stroke="#668B62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 57 L48 63" stroke="#668B62" stroke-width="2.5"/><path d="M29 61 Q48 65 67 61 L62 82 Q48 87 34 82Z" fill="#DDAE8B" stroke="#A8785E" stroke-width="2.2"/><path d="M27 60 Q48 64 69 60 L67 66 Q48 71 29 66Z" fill="#EBC6A7" stroke="#A8785E" stroke-width="2"/>',
-    '<path d="M48 72 Q47 55 49 39 M48 58 Q34 49 29 39 M49 54 Q62 44 68 34 M48 64 Q35 60 27 54 M49 62 Q62 57 72 50" fill="none" stroke="#668B62" stroke-width="3" stroke-linecap="round"/><path d="M29 39 C17 36 18 22 31 21 C35 10 52 13 54 25 C66 17 78 27 70 39 C82 48 70 59 59 53 C48 65 34 57 35 49 C24 53 18 46 29 39Z" fill="#B9CE9E" stroke="#668B62" stroke-width="2.2"/><path d="M29 35 Q38 29 44 34 M53 26 Q59 32 66 29 M38 47 Q47 42 54 47 M58 48 Q64 43 69 45" fill="none" stroke="#829E72" stroke-width="1.6" stroke-linecap="round"/>',
-    '<path d="M43 76 Q47 58 45 42 M53 76 Q49 57 53 42 M46 57 L31 42 M52 54 L66 38" fill="none" stroke="#9B704F" stroke-width="5" stroke-linecap="round"/><path d="M22 42 C12 33 20 20 32 22 C34 9 51 8 56 20 C69 12 82 25 73 37 C83 49 68 58 57 51 C46 62 31 57 31 49 C20 53 14 48 22 42Z" fill="#AFC797" stroke="#668B62" stroke-width="2.4"/><path d="M28 32 Q38 26 45 31 M49 20 Q58 25 66 22 M35 46 Q46 39 55 45 M59 43 Q66 37 72 39" fill="none" stroke="#7E9B6C" stroke-width="1.8" stroke-linecap="round"/>',
-    '<path d="M43 77 Q47 59 45 43 M53 77 Q49 58 53 43 M46 58 L31 43 M52 55 L66 39" fill="none" stroke="#9B704F" stroke-width="5" stroke-linecap="round"/><path d="M21 43 C12 33 20 20 32 22 C34 9 51 8 56 20 C69 12 82 25 73 37 C83 49 68 58 57 51 C46 62 31 57 31 49 C20 54 14 48 21 43Z" fill="#B7C99C" stroke="#668B62" stroke-width="2.4"/><g fill="#F1C4C2" stroke="#B97D7B" stroke-width="1.4"><circle cx="31" cy="28" r="4.2"/><circle cx="27" cy="24" r="3.6"/><circle cx="35" cy="23" r="3.6"/><circle cx="35" cy="31" r="3.6"/><circle cx="27" cy="32" r="3.6"/><circle cx="62" cy="31" r="4.2"/><circle cx="58" cy="27" r="3.6"/><circle cx="66" cy="26" r="3.6"/><circle cx="66" cy="34" r="3.6"/><circle cx="58" cy="35" r="3.6"/><circle cx="47" cy="43" r="4.2"/><circle cx="43" cy="39" r="3.6"/><circle cx="51" cy="38" r="3.6"/><circle cx="51" cy="46" r="3.6"/><circle cx="43" cy="47" r="3.6"/></g><g fill="#D9A84F"><circle cx="31" cy="28" r="2"/><circle cx="62" cy="31" r="2"/><circle cx="47" cy="43" r="2"/></g>'
-  ];
-  const index = stage.min >= 120 ? 5 : stage.min >= 80 ? 4 : stage.min >= 50 ? 3 : stage.min >= 25 ? 2 : stage.min >= 10 ? 1 : 0;
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 96 96');
-  svg.setAttribute('width',String(size));
-  svg.setAttribute('height',String(size));
-  svg.setAttribute('role','img');
-  svg.setAttribute('aria-label',stage.label);
-  svg.style.display='block';
-  svg.style.margin='0 auto 8px';
-  svg.style.overflow='visible';
-  svg.innerHTML = stageArt[index];
-  return svg;
-}
-
-function buildGrowthTreeCard() {
-  const tree = getTreeStage();
-  const cardEl = card({padding:'18px',marginBottom:'12px',textAlign:'center'});
-  cardEl.classList.add('profile-growth-tree-card');
-  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}},'🌳 我的成长树'));
-  cardEl.appendChild(buildGrowthStageIllustration(tree,82));
-  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
-  cardEl.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'12px'}},tree.hint));
-  const progWrap = h('div',{style:{height:'6px',background:C.border,borderRadius:'3px',overflow:'hidden',maxWidth:'280px',margin:'0 auto 4px'}});
-  const nextStage = TREE_STAGES.find(s=>s.min>tree.pts) || {min:tree.pts+1};
-  const prevStage = [...TREE_STAGES].reverse().find(s=>s.min<=tree.pts) || TREE_STAGES[0];
-  const pct = Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100);
-  progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
-  cardEl.appendChild(progWrap);
-  cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
-  return cardEl;
-}
-function buildBadgesCard() {
-  const ach = loadAchievements();
-  const earnedBadges = ach.badges || [];
-  const badgeCard = card({padding:'0',marginBottom:'12px',overflow:'hidden'});
-  badgeCard.classList.add('profile-badges-card');
-
-  const badgeHeader = h('div',{class:'profile-badges-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
-  badgeHeader.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0'}},'🏅'));
-  badgeHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'我的徽章'));
-  badgeHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},'已解锁 '+earnedBadges.length+' 枚'));
-  const badgeArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
-  badgeHeader.appendChild(badgeArrow);
-  badgeCard.appendChild(badgeHeader);
-
-  const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'none',borderTop:`1px solid ${C.border}`}});
-  badgeBody.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,margin:'10px 0 4px'}},'完成对应任务即可解锁，快来看看你还差多少吧'));
-  const badgeTiers = [
-    {label:'⭐ 基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
-    {label:'🌟 进阶徽章', items: BADGES.filter(b=>b.tier===2)},
-  ];
-  badgeTiers.forEach(tier => {
-    badgeBody.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'700',color:C.brown,margin:'10px 0 8px'}},tier.label));
-    const grid = h('div',{class:'profile-badges-grid',style:{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:'8px',marginBottom:'8px'}});
-    tier.items.forEach(b => {
-      const isEarned = earnedBadges.includes(b.id);
-      const prog = getBadgeProgress(b.id, ach);
-      const pct = Math.min(100, (prog.current/prog.target)*100);
-      const item = h('div',{style:{padding:'10px',borderRadius:'12px',background:isEarned?C.brownL:C.bg,border:`1.5px solid ${isEarned?C.brown:C.border}`,opacity:isEarned?'1':'0.75',transition:'all .2s'}});
-      const hdr = h('div',{style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'6px'}});
-      hdr.appendChild(iconEl(b.ic,30,{filter:isEarned?'none':'grayscale(.35)',opacity:isEarned?'1':'.72'}));
-      hdr.appendChild(h('span',{style:{fontSize:'12px',fontWeight:'700',color:isEarned?C.brown:C.sub,flex:'1'}},b.name));
-      if (isEarned) hdr.appendChild(h('span',{style:{fontSize:'10px',color:C.brown,fontWeight:'600'}},'✓'));
-      item.appendChild(hdr);
-      item.appendChild(h('div',{style:{fontSize:'10px',color:C.sub,lineHeight:'1.5',marginBottom:'6px'}},b.condition));
-      if (!isEarned) {
-        const progress = h('div',{style:{height:'4px',background:C.border,borderRadius:'2px',overflow:'hidden'}});
-        progress.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:C.brown,borderRadius:'2px',transition:'width .3s'}}));
-        item.appendChild(progress);
-        item.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'3px',textAlign:'right'}},`${prog.current}/${prog.target} ${prog.unit}`));
-      } else {
-        item.appendChild(h('div',{style:{fontSize:'10px',color:C.brown,fontWeight:'600',marginTop:'2px'}},'已解锁'));
-      }
-      grid.appendChild(item);
-    });
-    badgeBody.appendChild(grid);
-  });
-  badgeCard.appendChild(badgeBody);
-
-  // 默认收纳，用户可随时展开查看。
-  let badgeOpen = false;
-  badgeHeader.onclick = () => {
-    badgeOpen = !badgeOpen;
-    badgeBody.style.display = badgeOpen ? 'block' : 'none';
-    badgeArrow.style.transform = badgeOpen ? 'rotate(180deg)' : '';
-    badgeHeader.style.background = badgeOpen ? C.hoverBg : '';
-  };
-  badgeHeader.onmouseenter = () => { if(!badgeOpen) badgeHeader.style.background = C.hoverBg; };
-  badgeHeader.onmouseleave = () => { if(!badgeOpen) badgeHeader.style.background = ''; };
-  return badgeCard;
-}
-
 function renderMood() {
   const {moodSel, moodNote, moodSaved, moodDiaries, activeRelax} = state;
   if(activeRelax==='breath') return renderBreathing();
@@ -3496,7 +2811,7 @@ function renderMood() {
   const ta = h('textarea',{rows:'3',placeholder:'今天发生了什么？有什么想说的…（选填）',style:{width:'100%',padding:'10px 12px',borderRadius:'10px',border:`1.5px solid ${C.border}`,fontSize:'13px',lineHeight:'1.7',outline:'none',background:C.bg,color:C.txt,display:'block',marginBottom:'12px'}});
   // 回显笔记：优先用 state.moodNote，为空时回退到今日已保存的笔记
   ta.value = moodNote || (todayEntry ? (todayEntry.note || '') : '');
-  ta.oninput = e => { state.moodNote = e.target.value; };
+  ta.oninput = e => { updateState({moodNote:e.target.value}); };
   mc.appendChild(ta);
   const btnLabel = todayEntry ? '✏️ 修改今天的心情' : '保存今天的心情 🌸';
   if (moodSaved) {
@@ -3678,179 +2993,12 @@ function renderMood() {
   return wrap;
 }
 
-function renderProfile() {
-  const p = state.userProfile;
-  const wrap = h('div',{class:'lx-page lx-page--profile',style:{padding:'4px 0 20px'}});
-
-  // Back button when coming from another page
-  if (state.returnTo) {
-    const backRow = h('div',{style:{marginBottom:'12px'}});
-    backRow.appendChild(btn('← 返回',{padding:'6px 14px',borderRadius:'8px',border:'1px solid '+C.border,background:C.card,color:C.txt,fontSize:'13px',fontWeight:'600'},()=>{
-      setState({page:state.returnTo,returnTo:null});
-    }));
-    wrap.appendChild(backRow);
-  }
-
-  const profileIntro = h('div',{class:'profile-intro'});
-  profileIntro.appendChild(h('div',{class:'profile-eyebrow'},'YOUR PERSONAL SPACE'));
-  profileIntro.appendChild(h('h2',{class:'profile-page-title'},'个人中心'));
-  profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'整理你的个人档案，回看每一次自我探索与成长。'));
-  wrap.appendChild(profileIntro);
-
-  const growthSection = h('section',{class:'profile-growth-section'});
-  const growthHeading = h('div',{class:'profile-section-heading'});
-  growthHeading.appendChild(h('div',{class:'profile-eyebrow'},'YOUR GROWTH JOURNEY'));
-  growthHeading.appendChild(h('h3',{class:'profile-section-title'},'成长记录'));
-  growthHeading.appendChild(h('p',{class:'profile-section-subtitle'},'每一次探索、记录与倾听，都在成为更好的自己。'));
-  growthSection.appendChild(growthHeading);
-  const growthGrid = h('div',{class:'profile-growth-grid'});
-  growthGrid.appendChild(buildGrowthTreeCard());
-  growthGrid.appendChild(buildBadgesCard());
-  growthSection.appendChild(growthGrid);
-  wrap.appendChild(growthSection);
-
-  if (!p) {
-    const emptyCard = card({padding:'24px',textAlign:'center'});
-    emptyCard.classList.add('profile-empty-card');
-    emptyCard.appendChild(h('div',{style:{fontSize:'48px',marginBottom:'12px'}},'📋'));
-    emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'创建你的个人档案'));
-    emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。所有数据仅保存在本地，随时可以修改或删除。'));
-    emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
-      const initProfile = {nickname:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[],createdAt:new Date().toISOString()};
-      saveProfile(initProfile);
-      render();
-    }));
-    wrap.appendChild(emptyCard);
-    return wrap;
-  }
-
-  const formCard = card({padding:'20px',marginBottom:'12px'});
-  formCard.classList.add('profile-form-card');
-  const profileHeading = h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}});
-  profileHeading.append(uiIcon('user',18),document.createTextNode('个人档案'));
-  formCard.appendChild(profileHeading);
-
-  const fields = [
-    {key:'nickname',label:'昵称',placeholder:'给自己取个名字',type:'text'},
-    {key:'age',label:'年龄',placeholder:'18',type:'number'},
-    {key:'gender',label:'性别',type:'select',options:['男','女']},
-    {key:'grade',label:'年级',type:'select',options:['大一','大二','大三','大四','研一','研二','研三','博士','其他']},
-    {key:'major',label:'专业',placeholder:'计算机科学/心理学/...',type:'text'},
-    {key:'bio',label:'个性签名',placeholder:'一句话介绍自己（可选）',type:'text'},
-  ];
-
-  fields.forEach(f=>{
-    const row = h('div',{class:'profile-field',style:{marginBottom:'14px'}});
-    row.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},f.label));
-    let inp;
-    if(f.type === 'select' && f.options) {
-      // 下拉选择框
-      inp = h('select',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt,fontFamily:'inherit',cursor:'pointer'}});
-      // 添加默认空选项
-      const defaultOpt = h('option',{value:''},'请选择');
-      inp.appendChild(defaultOpt);
-      f.options.forEach(opt=>{
-        const option = h('option',{value:opt},opt);
-        if(p[f.key] === opt) option.selected = true;
-        inp.appendChild(option);
-      });
-      inp.onchange = e=>updateProfile({[f.key]:e.target.value});
-    } else {
-      // 普通输入框
-      inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
-      inp.onchange = e=>updateProfile({[f.key]:e.target.value.trim()});
-    }
-    row.appendChild(inp);
-    formCard.appendChild(row);
-  });
-
-  // Concerns multi-select
-  const concernRow = h('div',{class:'profile-concerns',style:{marginBottom:'14px'}});
-  concernRow.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},'关注议题（可多选）'));
-  const concernTags = ['学业压力','情感困扰','人际关系','家庭问题','焦虑管理','抑郁情绪','自我认知','睡眠问题','职业迷茫','个人成长'];
-  const tagRow = h('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}});
-  concernTags.forEach(tag=>{
-    const isActive = (p.concerns||[]).includes(tag);
-    const tb = btn(tag,{padding:'5px 12px',borderRadius:'14px',fontSize:'12px',fontWeight:'600',border:'1.5px solid '+(isActive?C.brown:C.border),background:isActive?C.brownL:C.card,color:isActive?C.brown:C.sub},()=>{
-      const cur = state.userProfile?.concerns || [];
-      const wasActive = cur.includes(tag);
-      const next = wasActive ? cur.filter(t=>t!==tag) : [...cur,tag];
-      updateProfile({concerns:next});
-      // 局部 DOM 更新，不触发全局重绘
-      const nowActive = next.includes(tag);
-      tb.style.border = '1.5px solid '+(nowActive?C.brown:C.border);
-      tb.style.background = nowActive?C.brownL:C.card;
-      tb.style.color = nowActive?C.brown:C.sub;
-    });
-    tagRow.appendChild(tb);
-  });
-  concernRow.appendChild(tagRow);
-  formCard.appendChild(concernRow);
-
-  const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
-    // 已经通过 onchange 实时保存，这里给视觉反馈
-    saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
-    saveBtn.style.opacity = '0.85';
-    setTimeout(()=>{
-      saveBtn.replaceChildren(uiIcon('save',18),document.createTextNode('保存档案'));
-      saveBtn.style.opacity='1';
-    },1500);
-  });
-  saveBtn.prepend(uiIcon('save',18));
-  formCard.appendChild(saveBtn);
-
-  const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
-    if(confirm('确定删除个人档案吗？测试记录将一并清除。')){
-      state.userProfile = null;
-      try{localStorage.removeItem('lx_profile');}catch{}
-      render();
-    }
-  });
-
-  deleteProfileBtn.prepend(uiIcon('trash',15));
-  formCard.appendChild(deleteProfileBtn);
-
-  wrap.appendChild(formCard);
-
-  // Test history: collapsible section, collapsed by default to keep the profile concise.
-  if(p.testHistory && p.testHistory.length>0){
-    const historyCard = card({padding:'0',marginTop:'18px',marginBottom:'8px',overflow:'hidden'});
-    historyCard.classList.add('profile-history-card');
-    const historyHeader = h('div',{class:'profile-history-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
-    historyHeader.appendChild(h('span',{style:{fontSize:'21px',flexShrink:'0'}},'📊'));
-    historyHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'测试历史'));
-    historyHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},p.testHistory.length+' 次测评'));
-    const historyArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
-    historyHeader.appendChild(historyArrow);
-    historyCard.appendChild(historyHeader);
-
-    const historyBody = h('div',{style:{display:'none',padding:'0 12px 8px',borderTop:`1px solid ${C.border}`}});
-    [...p.testHistory].reverse().forEach(t=>{
-      const tc = h('div',{style:{padding:'12px 4px',display:'flex',alignItems:'center',gap:'12px',borderBottom:`1px solid ${C.border}`}});
-      tc.appendChild(h('div',{style:{fontSize:'22px',flexShrink:'0'}},'📋'));
-      const info = h('div',{style:{flex:'1',minWidth:'0'}});
-      info.appendChild(h('div',{style:{fontWeight:'600',fontSize:'13px',color:C.txt}},t.testName));
-      info.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},t.resultTitle+' · '+(t.resultTag||'')));
-      info.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px'}},t.date));
-      tc.appendChild(info);
-      historyBody.appendChild(tc);
-    });
-    historyCard.appendChild(historyBody);
-
-    let historyOpen = false;
-    historyHeader.onclick = () => {
-      historyOpen = !historyOpen;
-      historyBody.style.display = historyOpen ? 'block' : 'none';
-      historyArrow.style.transform = historyOpen ? 'rotate(180deg)' : '';
-      historyHeader.style.background = historyOpen ? C.hoverBg : '';
-    };
-    historyHeader.onmouseenter = () => { if(!historyOpen) historyHeader.style.background = C.hoverBg; };
-    historyHeader.onmouseleave = () => { if(!historyOpen) historyHeader.style.background = ''; };
-    wrap.appendChild(historyCard);
-  }
-
-  return wrap;
-}
+const {renderProfile} = createProfileRenderer({
+  state, setState, render, saveProfile, updateProfile, localStorage,
+  h, card, btn, iconEl, uiIcon, C, G_BROWN,
+  BADGES, TREE_STAGES, loadAchievements, getBadgeProgress, getTreeStage,
+  buildGrowthStageIllustration
+});
 
 function renderAbout() {
   const wrap = h('div',{class:'lx-page lx-page--about'});

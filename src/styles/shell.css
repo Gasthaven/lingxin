@@ -80,13 +80,8 @@ body.dark .nav-item:first-child::after{background:#415744;color:#DCE9DC}
 }
 
 .quiz-grid .card{min-height:150px}
-.opt-btn{
-  border-color:var(--border);
-  border-radius:14px;
-  background:var(--card);
-  line-height:1.65;
-}
-.opt-btn.selected{border-color:var(--green);background:var(--green-l)}
+
+
 .progress{height:6px;background:var(--border-soft)}
 .progress-fill{background:var(--green)}
 .chat-right{background:var(--bg)}

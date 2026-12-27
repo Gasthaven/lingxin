@@ -121,7 +121,7 @@ textarea{resize:none}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ── Shell ── */
-#app{display:flex;min-height:100vh}
+
 #sidebar{flex-shrink:0;position:fixed;top:0;left:0;height:100vh;z-index:200;display:flex;flex-direction:column;}
 #main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 #topbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99;flex-shrink:0}
@@ -160,16 +160,16 @@ textarea{resize:none}
 .g-green{background:linear-gradient(135deg,#4A7A68,#2E5A48)}
 .g-rose{background:linear-gradient(135deg,#A06868,#7A4848)}
 .g-purple{background:linear-gradient(135deg,#C8A0C0,#8870A8,#6858A0)}
-.g-teal{background:linear-gradient(135deg,#5BAEB0,#3E8E90,#2A6E72)}
+
 
 /* Grids */
 .quiz-grid{display:grid;}
 .sec-title{display:flex;align-items:center;gap:8px}
-.hscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px}
+
 
 /* Opt buttons */
-.opt-btn{padding:14px 18px;font-size:14px;text-align:left;border:1.5px solid var(--border);color:var(--txt);width:100%;margin-bottom:10px;font-weight:500;cursor:pointer}
-.opt-btn:hover{border-color:var(--opt-hover-border);background:var(--opt-hover-bg)}
+
+
 
 
 /* Progress */
@@ -234,7 +234,9 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .card-enter{animation:cardIn .3s cubic-bezier(.25,.46,.45,.94) both}
 
 /* 按钮点击弹性 */
-button:active,.nav-item:active,.mood-tag:active,.opt-btn:active{
+button:active,
+.nav-item:active,
+.mood-tag:active{
   transform:scale(.96);
   transition:transform .1s cubic-bezier(.25,.46,.45,.94)
 }
@@ -254,8 +256,8 @@ button:active,.nav-item:active,.mood-tag:active,.opt-btn:active{
 .mood-tag:hover{transform:translateY(-2px) scale(1.04)}
 
 /* opt-btn 选中 */
-.opt-btn{transition:all .2s cubic-bezier(.25,.46,.45,.94)}
-.opt-btn:hover{transform:translateY(-1px)}
+
+
 
 /* 进度条 */
 .progress-fill{transition:width .45s cubic-bezier(.25,.46,.45,.94)}
@@ -320,7 +322,7 @@ button:active,.nav-item:active,.mood-tag:active,.opt-btn:active{
   .banner .icon{font-size:48px}
 
   /* hscroll（小贴士横滑）在移动端去掉右侧空白 */
-  .hscroll{padding-right:14px}
+  
 
   /* 卡片内间距缩小 */
   .card{border-radius:14px}
@@ -344,7 +346,10 @@ body.dark .chat-input::placeholder{color:var(--light)}
 
 /* banner / 气泡文字（彩色背景白字，不受变量影响） */
 body.dark .banner h2,body.dark .banner .sub,body.dark .banner .label,body.dark .banner .icon{color:inherit}
-body.dark .g-brown *,body.dark .g-green *,body.dark .g-rose *,body.dark .g-purple *,body.dark .g-teal *{color:#fff}
+body.dark .g-brown *,
+body.dark .g-green *,
+body.dark .g-rose *,
+body.dark .g-purple *{color:#fff}
 body.dark .bubble.user{color:#fff}
 
 /* 深色模式切换按钮动画 */

@@ -1,0 +1,181 @@
+export const BADGES = [
+  // 基础徽章：需要形成真实使用习惯，而不是一次点击即可获得
+  {id:'quiz3',       ic:'🎭', name:'初识自己',   desc:'完成2种不同的心理测试', tier:1, condition:'完成2种不同的心理测试'},
+  {id:'mood7',       ic:'🌻', name:'心灵园丁',   desc:'连续7天记录心情',       tier:1, condition:'连续7天记录心情'},
+  {id:'nightowl',    ic:'🦉', name:'深夜守护者', desc:'在3个不同夜晚使用聊天', tier:1, condition:'在22:00—06:00时段，至少3个不同日期发送消息'},
+  {id:'knowledge5',  ic:'📚', name:'知识探索者', desc:'阅读5篇不同的心理科普', tier:1, condition:'阅读5篇不同的心理科普文章'},
+  {id:'breathe10',   ic:'🫁', name:'呼吸练习者', desc:'完成5次呼吸练习',       tier:1, condition:'完整完成5次呼吸练习'},
+  {id:'chat20',      ic:'💬', name:'倾诉达人',   desc:'发送30条聊天消息',      tier:1, condition:'累计发送30条聊天消息'},
+  // 进阶徽章：鼓励长期、持续且多样化的使用
+  {id:'quiz10',      ic:'🏆', name:'深度探索者', desc:'完成全部4种心理测试',   tier:2, condition:'完成全部4种不同的心理测试'},
+  {id:'mood30',      ic:'🌳', name:'心灵守护者', desc:'连续30天记录心情',      tier:2, condition:'连续30天记录心情'},
+  {id:'dawnbreak',   ic:'🌅', name:'晨光使者',   desc:'在10个不同清晨使用聊天',tier:2, condition:'在06:00—08:00时段，至少10个不同日期发送消息'},
+  {id:'knowledge20', ic:'📖', name:'知识智者',   desc:'阅读12篇不同的心理科普',tier:2, condition:'阅读12篇不同的心理科普文章'},
+  {id:'breathe30',   ic:'🌬️', name:'呼吸宗师',   desc:'完成20次呼吸练习',      tier:2, condition:'完整完成20次呼吸练习'},
+  {id:'chat100',     ic:'💌', name:'知心挚友',   desc:'发送120条聊天消息',     tier:2, condition:'累计发送120条聊天消息'},
+];
+export const TREE_STAGES = [
+  {min:0,   emoji:'🌰', label:'一颗种子', hint:'开始你的自我关怀之旅吧'},
+  {min:20,  emoji:'🌱', label:'小芽初露', hint:'正在慢慢成长中'},
+  {min:50,  emoji:'🪴', label:'嫩叶舒展', hint:'你已经在路上了'},
+  {min:90,  emoji:'🌿', label:'枝繁叶茂', hint:'坚持带来了明显的成长'},
+  {min:140, emoji:'🌳', label:'茁壮大树', hint:'你已经走了很远'},
+  {min:200, emoji:'🌸', label:'繁花盛开', hint:'你的内心花园如此美丽'},
+];
+
+export function createAchievementService({storage, notifyBadge}) {
+function loadAchievements() {
+  try {
+    const ach=JSON.parse(storage.getItem('lx_ach')||'{}');
+    if(ach.badgeRulesVersion!==2) {
+      const events=Array.isArray(ach.events)?ach.events:[];
+      const profile=(()=>{try{return JSON.parse(storage.getItem('lx_profile')||'{}');}catch{return {};}})();
+      const quizNames=new Set((profile.testHistory||[]).map(x=>x.testName).filter(Boolean));
+      const quizCount=quizNames.size;
+      const moodStreak=getCurrentMoodStreak(events);
+      const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
+      const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
+      const breatheCount=events.filter(e=>e.type==='breathe').length;
+      const chatCount=events.filter(e=>e.type==='chat').length;
+      const valid={
+        quiz3:quizCount>=2,quiz10:quizCount>=4,
+        mood7:moodStreak>=7,mood30:moodStreak>=30,
+        nightowl:nightDays>=3,dawnbreak:dawnDays>=10,
+        knowledge5:false,knowledge20:false,
+        breathe10:breatheCount>=5,breathe30:breatheCount>=20,
+        chat20:chatCount>=30,chat100:chatCount>=120
+      };
+      // 旧版徽章只在历史记录能够证明达到新门槛时保留；旧版科普点击无法区分文章，故不直接继承。
+      ach.badges=(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]);
+      // 旧版积分曾按每次点击统一加分，改按可核验行为保守重算，避免旧规则造成成长树虚高。
+      const perDay={};
+      events.forEach(e=>{const day=e.date||'unknown';perDay[day]=perDay[day]||{chat:0,breathe:0,mood:0};if(perDay[day][e.type]!==undefined)perDay[day][e.type]++;});
+      const dailyPoints=Object.values(perDay).reduce((sum,d)=>sum+Math.min(5,d.chat)+Math.min(2,d.breathe)*2+(d.mood?2:0),0);
+      const verifiedQuizPoints=quizCount*4;
+      ach.points=dailyPoints+verifiedQuizPoints;
+      // 将可核验的旧测试记录迁移为去重事件，保留历史进度。
+      quizNames.forEach(name=>{
+        if(!events.some(e=>e.type==='quiz'&&e.key==='legacy:'+name)){
+          events.push({type:'quiz',key:'legacy:'+name,date:getLocalDayKey(),hour:12});
+        }
+      });
+      ach.events=events;
+      ach.moodStreak=moodStreak;
+      ach.badgeRulesVersion=2;
+      storage.setItem('lx_ach',JSON.stringify(ach));
+    }
+    return ach;
+  } catch{return {};}
+}
+function saveAchievements(ach) {
+  try { storage.setItem('lx_ach', JSON.stringify(ach)); } catch{}
+}
+
+function getLocalDayKey(date=new Date()) {
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,'0');
+  const d=String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+
+function getCurrentMoodStreak(events) {
+  const dates=[...new Set((events||[]).filter(e=>e.type==='mood').map(e=>e.date))].sort().reverse();
+  if(!dates.length) return 0;
+  const today=getLocalDayKey();
+  const yesterday=getLocalDayKey(new Date(Date.now()-86400000));
+  if(dates[0]!==today && dates[0]!==yesterday) return 0;
+  let streak=1;
+  let cursor=new Date(dates[0]+'T12:00:00');
+  for(let i=1;i<dates.length;i++){
+    cursor.setDate(cursor.getDate()-1);
+    if(dates[i]!==getLocalDayKey(cursor)) break;
+    streak++;
+  }
+  return streak;
+}
+
+function trackAction(type, key='') {
+  const ach=loadAchievements();
+  ach.events=Array.isArray(ach.events)?ach.events:[];
+  const now=new Date();
+  const today=getLocalDayKey(now);
+  const todayEvents=ach.events.filter(e=>e.date===today);
+
+  // 测试和科普按“不同内容”计数，反复打开同一内容不能刷进度。
+  if((type==='quiz'||type==='knowledge') && (!key || ach.events.some(e=>e.type===type && e.key===key))) return false;
+  // 每日记录、练习和聊天设置合理上限，避免短时间重复操作刷分。
+  if(type==='mood' && todayEvents.some(e=>e.type==='mood')) return false;
+  if(type==='chat' && todayEvents.filter(e=>e.type==='chat').length>=10) return false;
+  if(type==='breathe' && todayEvents.filter(e=>e.type==='breathe').length>=2) return false;
+
+  const event={type,date:today,hour:now.getHours()};
+  if(key) event.key=key;
+  ach.events.push(event);
+
+  // 成长积分按行为价值分配；聊天每日最多计5分，避免刷屏。
+  const todayChatCount=todayEvents.filter(e=>e.type==='chat').length;
+  const pointValues={mood:2,quiz:4,knowledge:1,breathe:2,chat:1};
+  ach.points=(ach.points||0)+(type==='chat'?(todayChatCount<5?1:0):(pointValues[type]||0));
+
+  ach.moodStreak=getCurrentMoodStreak(ach.events);
+  ach.badges=Array.isArray(ach.badges)?ach.badges:[];
+  const quizCount=new Set(ach.events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)).size;
+  const moodStreak=ach.moodStreak;
+  const nightDays=new Set(ach.events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
+  const dawnDays=new Set(ach.events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
+  const knowledgeCount=new Set(ach.events.filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
+  const breatheCount=ach.events.filter(e=>e.type==='breathe').length;
+  const chatCount=ach.events.filter(e=>e.type==='chat').length;
+
+  const checks={
+    quiz3:quizCount>=2, quiz10:quizCount>=4,
+    mood7:moodStreak>=7, mood30:moodStreak>=30,
+    nightowl:nightDays>=3, dawnbreak:dawnDays>=10,
+    knowledge5:knowledgeCount>=5, knowledge20:knowledgeCount>=12,
+    breathe10:breatheCount>=5, breathe30:breatheCount>=20,
+    chat20:chatCount>=30, chat100:chatCount>=120,
+  };
+  Object.entries(checks).forEach(([id,ok])=>{
+    if(ok&&!ach.badges.includes(id)){ach.badges.push(id);notifyBadge(id);}
+  });
+  ach.badgeRulesVersion=2;
+  saveAchievements(ach);
+  return true;
+}
+
+function getBadgeProgress(id, ach) {
+  const events=ach.events||[];
+  const moodStreak=getCurrentMoodStreak(events);
+  const quizCount=new Set(events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)).size;
+  const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
+  const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
+  const knowledgeCount=new Set(events.filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
+  const breatheCount=events.filter(e=>e.type==='breathe').length;
+  const chatCount=events.filter(e=>e.type==='chat').length;
+  switch(id) {
+    case 'quiz3':       return {current:quizCount,target:2,unit:'种测试'};
+    case 'quiz10':      return {current:quizCount,target:4,unit:'种测试'};
+    case 'mood7':       return {current:moodStreak,target:7,unit:'天'};
+    case 'mood30':      return {current:moodStreak,target:30,unit:'天'};
+    case 'nightowl':    return {current:nightDays,target:3,unit:'个夜晚'};
+    case 'dawnbreak':   return {current:dawnDays,target:10,unit:'个清晨'};
+    case 'knowledge5':  return {current:knowledgeCount,target:5,unit:'篇'};
+    case 'knowledge20': return {current:knowledgeCount,target:12,unit:'篇'};
+    case 'breathe10':   return {current:breatheCount,target:5,unit:'次'};
+    case 'breathe30':   return {current:breatheCount,target:20,unit:'次'};
+    case 'chat20':      return {current:chatCount,target:30,unit:'条'};
+    case 'chat100':     return {current:chatCount,target:120,unit:'条'};
+    default:return {current:0,target:1,unit:''};
+  }
+}
+
+function getTreeStage() {
+  const pts = loadAchievements().points || 0;
+  let stage = TREE_STAGES[0];
+  for (const s of TREE_STAGES) { if (pts >= s.min) stage = s; }
+  return {pts, ...stage};
+}
+
+
+  return {loadAchievements, saveAchievements, getLocalDayKey, getCurrentMoodStreak, trackAction, getBadgeProgress, getTreeStage};
+}

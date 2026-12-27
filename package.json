@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:quiz": "node scripts/check-quiz-catalogue.mjs",
-    "test:css": "node scripts/check-css-cascade.mjs"
+    "test:css": "node scripts/check-css-cascade.mjs && node scripts/check-css-selectors.mjs",
+    "test:e2e": "node scripts/check-browser-smoke.mjs",
+    "test:state": "node scripts/check-state-store.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.0"

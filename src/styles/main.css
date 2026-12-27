@@ -1,4 +1,12 @@
-/* Styles are split by responsibility. Import order intentionally preserves the existing cascade. */
+/*
+ * Stylesheet cascade contract: keep this import order.
+ * base      — resets, shared layout primitives and foundational defaults
+ * shell     — product shell and visual skin
+ * components— page- and feature-specific component styling
+ * responsive— viewport-specific overrides, loaded last by design
+ * Repeated selectors across these layers are intentional extensions when
+ * they contribute separate declarations; do not flatten without visual tests.
+ */
 @import './base.css';
 @import './shell.css';
 @import './components.css';
