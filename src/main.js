@@ -2532,7 +2532,7 @@ function buildDailyCard() {
   wrap.appendChild(secTitle('🌅','今日治愈'));
 
   // Main card
-  const card2 = h('div',{style:{
+  const card2 = h('div',{class:'daily-healing-card',style:{
     borderRadius:'20px',overflow:'hidden',
     background:grad.bg,
     boxShadow:`0 8px 32px ${grad.shadow}`,
