@@ -128,7 +128,9 @@ function uiIcon(name, size=18) {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
     trash: '<path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>',
-    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8V3"/>',
+    check: '<path d="m5 12 4 4L19 6"/>'
   };
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');
@@ -5112,13 +5114,16 @@ function renderProfile() {
   concernRow.appendChild(tagRow);
   formCard.appendChild(concernRow);
 
-  const saveBtn = btn('💾 保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
+  const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
     // 已经通过 onchange 实时保存，这里给视觉反馈
-    const orig = saveBtn.textContent;
-    saveBtn.textContent = '✓ 已保存';
-    saveBtn.style.opacity = '0.8';
-    setTimeout(()=>{ saveBtn.textContent=orig; saveBtn.style.opacity='1'; },1500);
+    saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
+    saveBtn.style.opacity = '0.85';
+    setTimeout(()=>{
+      saveBtn.replaceChildren(uiIcon('save',18),document.createTextNode('保存档案'));
+      saveBtn.style.opacity='1';
+    },1500);
   });
+  saveBtn.prepend(uiIcon('save',18));
   formCard.appendChild(saveBtn);
 
   const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
