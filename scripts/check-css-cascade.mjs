@@ -25,9 +25,9 @@ function normalizeAtRule(value) {
   return normalize(value)
     .toLowerCase()
     .replace(/^(@media|@supports|@container)\s*/, '$1')
-    .replace(/\s*\\(\s*/g, '(')
+    .replace(/\s*\(\s*/g, '(')
     .replace(/\s*:\s*/g, ':')
-    .replace(/\s*\\)/g, ')');
+    .replace(/\s*\)/g, ')');
 }
 
 function skipTrivia(source, index, end) {
