@@ -121,6 +121,30 @@ function iconEl(icon, size=24, extraStyle={}) {
 }
 
 
+// 统一的线性界面图标：用于工具栏和操作控件，避免系统 Emoji 风格不一致。
+function uiIcon(name, size=18) {
+  const paths = {
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>'
+  };
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('width',String(size));
+  svg.setAttribute('height',String(size));
+  svg.setAttribute('fill','none');
+  svg.setAttribute('stroke','currentColor');
+  svg.setAttribute('stroke-width','1.8');
+  svg.setAttribute('stroke-linecap','round');
+  svg.setAttribute('stroke-linejoin','round');
+  svg.setAttribute('aria-hidden','true');
+  svg.style.display='block';
+  svg.style.flexShrink='0';
+  svg.innerHTML = paths[name] || '';
+  return svg;
+}
+
+
 // ─── MBTI 16 TYPE DEFINITIONS ────────────────────────────────────────────────
 const MBTI_TYPES = {
   INTJ:{emoji:"♟️",name:"建筑师",desc:"你是富有想象力的战略家，拥有缜密的计划能力。你善于洞察事物的本质，用理性和远见规划未来。内心有强烈的求知欲和独立精神，对自己认定的目标坚定不移。"},
@@ -2624,8 +2648,12 @@ function renderChat() {
         setState({chatMsgs:[{role:'ai',text:getGreeting()}]});
       }
     }));
-    chatToolbar.appendChild(btn('📋 历史记录',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`},()=>setState({showHistory:true})));
-    chatToolbar.appendChild(btn('👤 个人档案',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`},()=>setState({page:'profile',returnTo:'chat'})));
+    const historyBtn = btn('历史记录',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`,display:'inline-flex',alignItems:'center',gap:'6px'},()=>setState({showHistory:true}));
+    historyBtn.prepend(uiIcon('history',15));
+    chatToolbar.appendChild(historyBtn);
+    const profileBtn = btn('个人档案',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`,display:'inline-flex',alignItems:'center',gap:'6px'},()=>setState({page:'profile',returnTo:'chat'}));
+    profileBtn.prepend(uiIcon('user',15));
+    chatToolbar.appendChild(profileBtn);
     aiWrap.appendChild(chatToolbar);
 
     const hasUserMessages = chatMsgs.some(m=>m.role==='user');
@@ -2694,7 +2722,7 @@ function renderChat() {
     inp.oninput = e=>{ state.chatInput=e.target.value; sb.style.opacity=(e.target.value.trim()&&!chatLoading)?'1':'0.5'; };
     inp.onkeydown = e=>{ if(e.key==='Enter') sendAI(); };
     // 语音按钮
-    const micBtn = h('button',{style:{width:'44px',height:'44px',borderRadius:'50%',border:`1.5px solid ${C.border}`,background:C.card,fontSize:'18px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0',cursor:'pointer',transition:'all .2s'}},'🎤');
+    const micBtn = h('button',{style:{width:'44px',height:'44px',borderRadius:'50%',border:`1.5px solid ${C.border}`,background:C.card,color:C.sub,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0',cursor:'pointer',transition:'all .2s'},'aria-label':'语音输入','type':'button'},uiIcon('mic',19));
     micBtn.title = '语音输入';
     micBtn.onclick = () => {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2705,7 +2733,7 @@ function renderChat() {
       recognition.interimResults = true;
       recognition.continuous = false;
       setState({chatListening:true});
-      micBtn.style.background = '#FEE2E2'; micBtn.style.borderColor = '#E07070'; micBtn.textContent = '🔴';
+      micBtn.style.background = '#FEE2E2'; micBtn.style.borderColor = '#E07070'; micBtn.style.color = '#C65D5D';
       inp.placeholder = '正在聆听…';
       recognition.onresult = (e) => {
         const text = Array.from(e.results).map(r=>r[0].transcript).join('');
@@ -2714,7 +2742,7 @@ function renderChat() {
       };
       recognition.onerror = () => {
         setState({chatListening:false});
-        micBtn.style.background = C.card; micBtn.style.borderColor = C.border; micBtn.textContent = '🎤';
+        micBtn.style.background = C.card; micBtn.style.borderColor = C.border; micBtn.style.color = C.sub;
         inp.placeholder = '说说你的心情…';
       };
       recognition.onend = () => {
@@ -4195,7 +4223,9 @@ function renderProfile() {
 
   const formCard = card({padding:'20px',marginBottom:'12px'});
   formCard.classList.add('profile-form-card');
-  formCard.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px'}},'👤 个人档案'));
+  const profileHeading = h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}});
+  profileHeading.append(uiIcon('user',18),document.createTextNode('个人档案'));
+  formCard.appendChild(profileHeading);
 
   const fields = [
     {key:'nickname',label:'昵称',placeholder:'给自己取个名字',type:'text'},
