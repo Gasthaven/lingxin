@@ -1181,15 +1181,15 @@ function getDailyContent() {
   const dayIdx = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
   const quote = getDailyQuote(now);
   const mindful = DAILY_MINDFULNESS[dayIdx % DAILY_MINDFULNESS.length];
-  // 渐变配色：7种，每天循环
+  // 7种低饱和浅色渐变轮换：与全站浅绿、暖纸色体系保持一致
   const gradients = [
-    {bg:'linear-gradient(135deg,#C8894A 0%,#E8B87A 100%)',shadow:'rgba(200,137,74,.2)'},
-    {bg:'linear-gradient(135deg,#4A7A68 0%,#7AB8A0 100%)',shadow:'rgba(74,122,104,.2)'},
-    {bg:'linear-gradient(135deg,#8870A8 0%,#B8A0D8 100%)',shadow:'rgba(136,112,168,.2)'},
-    {bg:'linear-gradient(135deg,#A06868 0%,#D09888 100%)',shadow:'rgba(160,104,104,.2)'},
-    {bg:'linear-gradient(135deg,#4A6A8A 0%,#7AAAC8 100%)',shadow:'rgba(74,106,138,.2)'},
-    {bg:'linear-gradient(135deg,#7A8A4A 0%,#AABA78 100%)',shadow:'rgba(122,138,74,.2)'},
-    {bg:'linear-gradient(135deg,#A87848 0%,#D8A878 100%)',shadow:'rgba(168,120,72,.2)'},
+    {bg:'linear-gradient(135deg,#F1EBDD 0%,#E8EEE3 100%)',shadow:'rgba(113,126,105,.08)',text:'#4D594F',muted:'#778277',line:'rgba(93,109,96,.18)'},
+    {bg:'linear-gradient(135deg,#E7EEE5 0%,#DDE9E0 100%)',shadow:'rgba(91,123,101,.08)',text:'#465A4C',muted:'#718174',line:'rgba(91,123,101,.18)'},
+    {bg:'linear-gradient(135deg,#EEEAF3 0%,#E1E3ED 100%)',shadow:'rgba(126,116,151,.09)',text:'#514E60',muted:'#777487',line:'rgba(126,116,151,.19)'},
+    {bg:'linear-gradient(135deg,#F1E7E4 0%,#E9E2E9 100%)',shadow:'rgba(145,116,120,.08)',text:'#5D5054',muted:'#85777B',line:'rgba(145,116,120,.18)'},
+    {bg:'linear-gradient(135deg,#E7EEF0 0%,#DDE8EA 100%)',shadow:'rgba(102,132,143,.08)',text:'#465960',muted:'#71838A',line:'rgba(102,132,143,.18)'},
+    {bg:'linear-gradient(135deg,#EEF0E3 0%,#E3EADB 100%)',shadow:'rgba(119,132,93,.08)',text:'#525B45',muted:'#7B846E',line:'rgba(119,132,93,.18)'},
+    {bg:'linear-gradient(135deg,#F2EADF 0%,#EDE4D9 100%)',shadow:'rgba(151,119,83,.08)',text:'#5C5145',muted:'#887B6C',line:'rgba(151,119,83,.18)'},
   ];
   const grad = gradients[dayIdx % gradients.length];
   return {quote, mindful, grad, dateStr: now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})};
@@ -2544,45 +2544,44 @@ function buildDailyCard() {
   const deco = h('div',{style:{
     position:'absolute',top:'-20px',right:'-20px',
     width:'120px',height:'120px',borderRadius:'50%',
-    background:'rgba(255,255,255,0.1)',pointerEvents:'none'
+    background:'rgba(255,255,255,0.38)',pointerEvents:'none'
   }});
   card2.appendChild(deco);
 
   // Date tag
   card2.appendChild(h('div',{style:{
     display:'inline-block',padding:'3px 10px',borderRadius:'20px',
-    background:'rgba(255,255,255,0.2)',color:'rgba(255,255,255,0.9)',
+    background:'rgba(255,255,255,0.58)',color:grad.muted,
     fontSize:'11px',fontWeight:'600',marginBottom:'14px',letterSpacing:'0.5px'
   }}, '🌅 ' + dateStr));
 
   // Quote
   card2.appendChild(h('div',{style:{
-    fontSize:'17px',fontWeight:'700',color:'#fff',
-    lineHeight:'1.7',marginBottom:'18px',
-    textShadow:'0 1px 4px rgba(0,0,0,0.15)'
+    fontSize:'17px',fontWeight:'700',color:grad.text,
+    lineHeight:'1.8',marginBottom:'18px'
   }}, '"' + quote + '"'));
 
   // Divider
   card2.appendChild(h('div',{style:{
-    height:'1px',background:'rgba(255,255,255,0.25)',marginBottom:'16px'
+    height:'1px',background:grad.line,marginBottom:'16px'
   }}));
 
   // Mindfulness practice
   const mindfulWrap = h('div',{style:{display:'flex',alignItems:'flex-start',gap:'12px'}});
   mindfulWrap.appendChild(h('div',{style:{
     flexShrink:'0',width:'36px',height:'36px',borderRadius:'10px',
-    background:'rgba(255,255,255,0.2)',
+    background:'rgba(255,255,255,0.58)',
     display:'flex',alignItems:'center',justifyContent:'center',fontSize:'18px'
   }},'🧘'));
   const mindfulText = h('div',null);
   mindfulText.appendChild(h('div',{style:{
-    fontSize:'12px',color:'rgba(255,255,255,0.7)',marginBottom:'2px',fontWeight:'600',letterSpacing:'0.5px'
+    fontSize:'12px',color:grad.muted,marginBottom:'2px',fontWeight:'600',letterSpacing:'0.5px'
   }},'今日正念练习'));
   mindfulText.appendChild(h('div',{style:{
-    fontSize:'13px',color:'rgba(255,255,255,0.95)',fontWeight:'700',marginBottom:'3px'
+    fontSize:'13px',color:grad.text,fontWeight:'700',marginBottom:'3px'
   }}, mindful.title));
   mindfulText.appendChild(h('div',{style:{
-    fontSize:'12px',color:'rgba(255,255,255,0.8)',lineHeight:'1.6'
+    fontSize:'12px',color:grad.muted,lineHeight:'1.75'
   }}, mindful.desc));
   mindfulWrap.appendChild(mindfulText);
   card2.appendChild(mindfulWrap);
@@ -3403,15 +3402,30 @@ function renderChat() {
       ? chatMsgs
       : chatMsgs.filter((message,index)=>!(index===0 && message.role==='ai'));
     visibleChatMsgs.forEach((m,messageIndex)=>{
-      const row = h('div',{style:{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',marginBottom:'16px',gap:'8px'}});
+      const isUserMessage = m.role==='user';
+      const row = h('div',{class:'chat-message-row'});
       if (messageIndex===0 && !chatMsgs.some(item=>item.role==='user')) row.classList.add('chat-first-greeting');
-      const bubbleRow = row; bubbleRow.classList.add(m.role==='user'?'bubble-in-right':'bubble-in-left');
-      if(m.role!=='user') { const aiAv = h('div',{class:'avatar',style:{background:G_BROWN,alignSelf:'flex-end'}}); aiAv.innerHTML = AI_AVATAR_SVG; row.appendChild(aiAv); }
-      const col = h('div',null);
-      col.appendChild(h('div',{class:`bubble ${m.role==='user'?'user':'ai'}`},m.text));
-      col.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'3px',textAlign:m.role==='user'?'right':'left'}},new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
-      row.appendChild(col);
-      if(m.role==='user') row.appendChild(h('div',{class:'avatar',style:{background:'#F0D8C0',alignSelf:'flex-end'}},'👤'));
+      row.classList.add(isUserMessage?'bubble-in-right':'bubble-in-left');
+
+      // 头像与气泡在同一行底部对齐；时间戳独立放在气泡下方
+      const messageLine = h('div',{class:'chat-message-line '+(isUserMessage?'user':'ai')});
+      const col = h('div',{class:'chat-message-col'});
+      col.appendChild(h('div',{class:`bubble ${isUserMessage?'user':'ai'}`},m.text));
+
+      if (isUserMessage) {
+        messageLine.appendChild(col);
+        messageLine.appendChild(h('div',{class:'avatar',style:{background:'#F0D8C0'}},'👤'));
+      } else {
+        const aiAv = h('div',{class:'avatar',style:{background:G_BROWN}});
+        aiAv.innerHTML = AI_AVATAR_SVG;
+        messageLine.appendChild(aiAv);
+        messageLine.appendChild(col);
+      }
+
+      row.appendChild(messageLine);
+      row.appendChild(h('div',{
+        class:'chat-message-time '+(isUserMessage?'user':'ai')
+      },new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
       msgsDiv.appendChild(row);
     });
     // 只在还没有流式内容时显示加载动画（避免流式时出现双头像）
@@ -5285,28 +5299,28 @@ function renderProfile() {
 function renderAbout() {
   const wrap = h('div',{class:'lx-page lx-page--about'});
   // ── Hero banner ──
-  const banner2 = h('div',{style:{
+  const banner2 = h('div',{class:'about-hero-banner',style:{
     borderRadius:'18px', overflow:'hidden', marginBottom:'24px',
-    background:'linear-gradient(135deg,#5BAEB0,#3E8E90,#2A6E72)',
+    background:'linear-gradient(125deg,#DDEBE5 0%,#D1E3DC 55%,#C8DED9 100%)',
     padding:'36px 36px', display:'flex', alignItems:'center', gap:'28px', position:'relative'
   }});
   // Decorative blobs
-  const blob1 = h('div',{style:{position:'absolute',top:'-30px',right:'-30px',width:'160px',height:'160px',borderRadius:'50%',background:'rgba(255,255,255,0.07)',pointerEvents:'none'}});
-  const blob2 = h('div',{style:{position:'absolute',bottom:'-40px',right:'120px',width:'120px',height:'120px',borderRadius:'50%',background:'rgba(255,255,255,0.05)',pointerEvents:'none'}});
+  const blob1 = h('div',{style:{position:'absolute',top:'-30px',right:'-30px',width:'160px',height:'160px',borderRadius:'50%',background:'rgba(255,255,255,0.24)',pointerEvents:'none'}});
+  const blob2 = h('div',{style:{position:'absolute',bottom:'-40px',right:'120px',width:'120px',height:'120px',borderRadius:'50%',background:'rgba(255,255,255,0.16)',pointerEvents:'none'}});
   banner2.appendChild(blob1); banner2.appendChild(blob2);
   // Icon block
-  const iconWrap = h('div',{style:{flexShrink:'0',width:'80px',height:'80px',borderRadius:'22px',background:'rgba(255,255,255,0.18)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(0,0,0,0.15)'}});
+  const iconWrap = h('div',{class:'about-hero-icon',style:{flexShrink:'0',width:'80px',height:'80px',borderRadius:'22px',background:'rgba(255,255,255,0.52)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 16px rgba(73,102,88,0.08)'}});
   iconWrap.innerHTML = '<img class="lx-brand-logo about-brand-logo" src="./assets/embedded/7602a8025b34.webp" alt="聆心 Logo">';
   banner2.appendChild(iconWrap);
   // Text block
-  const textBlock = h('div',{style:{flex:'1'}});
-  textBlock.appendChild(h('div',{style:{fontSize:'11px',color:'rgba(255,255,255,0.55)',letterSpacing:'3px',marginBottom:'6px',fontWeight:'600'}}, 'LINGXIN · 情绪陪伴'));
-  textBlock.appendChild(h('h2',{style:{color:'#fff',fontWeight:'900',fontSize:'28px',margin:'0 0 8px',letterSpacing:'-0.5px'}}, '聆心'));
-  textBlock.appendChild(h('p',{style:{color:'rgba(255,255,255,0.85)',fontSize:'14px',margin:'0 0 4px',lineHeight:'1.7'}}, '心灵同行，陪你慢慢变好'));
-  textBlock.appendChild(h('p',{style:{color:'rgba(255,255,255,0.65)',fontSize:'13px',margin:'0',lineHeight:'1.7'}}, '每一次倾诉，都是勇敢的选择'));
+  const textBlock = h('div',{class:'about-hero-copy',style:{flex:'1'}});
+  textBlock.appendChild(h('div',{class:'about-hero-eyebrow',style:{fontSize:'11px',color:'#718A7E',letterSpacing:'3px',marginBottom:'6px',fontWeight:'600'}}, 'LINGXIN · 情绪陪伴'));
+  textBlock.appendChild(h('h2',{class:'about-hero-title',style:{color:'#3E5A50',fontWeight:'900',fontSize:'28px',margin:'0 0 8px',letterSpacing:'-0.5px'}}, '聆心'));
+  textBlock.appendChild(h('p',{class:'about-hero-subtitle',style:{color:'#4E6B60',fontSize:'14px',margin:'0 0 4px',lineHeight:'1.8'}}, '心灵同行，陪你慢慢变好'));
+  textBlock.appendChild(h('p',{class:'about-hero-caption',style:{color:'#71867B',fontSize:'13px',margin:'0',lineHeight:'1.8'}}, '每一次倾诉，都是勇敢的选择'));
   banner2.appendChild(textBlock);
   // Tag pill
-  const pill = h('div',{style:{flexShrink:'0',padding:'8px 16px',borderRadius:'20px',background:'rgba(255,255,255,0.15)',border:'1px solid rgba(255,255,255,0.25)',color:'rgba(255,255,255,0.9)',fontSize:'12px',fontWeight:'600',backdropFilter:'blur(4px)',alignSelf:'flex-start'}});
+  const pill = h('div',{class:'about-hero-pill',style:{flexShrink:'0',padding:'8px 16px',borderRadius:'20px',background:'rgba(255,255,255,0.52)',border:'1px solid rgba(255,255,255,0.72)',color:'#587468',fontSize:'12px',fontWeight:'600',backdropFilter:'blur(4px)',alignSelf:'flex-start'}});
   pill.textContent = '🌿 非医疗 · 公益';
   banner2.appendChild(pill);
   wrap.appendChild(banner2);
@@ -5333,16 +5347,16 @@ function renderAbout() {
   }
   getStats().forEach((s,i)=>{
     const col = h('div',{style:{flex:'1',padding:'16px 8px',textAlign:'center',borderRight:i<2?`1px solid ${C.border}`:'none'}});
-    col.appendChild(h('div',{style:{fontSize:'22px',fontWeight:'800',color:C.brown}},s.n));
+    col.appendChild(h('div',{class:'about-stat-number',style:{fontSize:'22px',fontWeight:'800',color:C.green}},s.n));
     col.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},s.l));
     stats.appendChild(col);
   });
   inner.appendChild(stats);
 
   // Mission
-  const mission = h('div',{style:{background:C.brownL,borderRadius:'14px',padding:'16px',border:`1px solid ${C.border}`,marginBottom:'12px'}});
-  mission.appendChild(h('div',{style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'8px'}},iconEl('🌿',20),h('span',{style:{fontWeight:'700',color:C.brown}},'我们的使命')));
-  mission.appendChild(h('p',{style:{margin:'0',fontSize:'13px',color:C.txt,lineHeight:'1.8'}},'聆心致力于让每一位大学生都能方便地获得心理健康支持。我们相信，每一个人都值得被温柔对待，每一次倾诉都应该有人认真聆听。'));
+  const mission = h('div',{class:'about-mission-card',style:{background:C.greenL,borderRadius:'14px',padding:'20px 24px',border:`1px solid ${C.border}`,marginBottom:'12px'}});
+  mission.appendChild(h('div',{class:'about-mission-heading',style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'10px'}},iconEl('🌿',20),h('span',{style:{fontWeight:'700',color:C.green}},'我们的使命')));
+  mission.appendChild(h('p',{class:'about-mission-copy',style:{margin:'0',fontSize:'13px',color:C.txt,lineHeight:'2'}},'聆心致力于让每一位大学生都能方便地获得心理健康支持。我们相信，每一个人都值得被温柔对待，每一次倾诉都应该有人认真聆听。'));
   inner.appendChild(mission);
 
   // Info items
