@@ -3509,7 +3509,13 @@ function renderChat() {
     sb.title = '发送消息';
     sb.className='send-btn';
     if(!chatInput.trim()||chatLoading) sb.style.opacity='0.5';
-    inputRow.appendChild(inp); inputRow.appendChild(styleSel); inputRow.appendChild(micBtn); inputRow.appendChild(sb);
+    // 将语气选择器嵌入输入框本体，不额外占用输入行空间
+    const inputShell = h('div',{class:'chat-input-shell'});
+    inputShell.appendChild(inp);
+    inputShell.appendChild(styleSel);
+    inputRow.appendChild(inputShell);
+    inputRow.appendChild(micBtn);
+    inputRow.appendChild(sb);
     aiWrap.appendChild(inputRow);
     chatRight.appendChild(aiWrap);
     } // end else (showHistory)
