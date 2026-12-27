@@ -48,6 +48,9 @@ try {
   await page.waitForFunction(() => document.body.classList.contains('dark'));
   await page.locator('#dark-toggle-btn').click();
   await page.waitForFunction(() => !document.body.classList.contains('dark'));
+  // Leave the quiz sub-view so the app's normal mobile navigation is visible.
+  await page.locator('#sb-nav button').filter({hasText:'暖心窝'}).click();
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '暖心窝');
   await page.setViewportSize({width:390,height:844});
   const navDisplay = await page.locator('#mobile-nav').evaluate(element => getComputedStyle(element).display);
   assert(navDisplay !== 'none','Mobile bottom navigation is hidden at 390px.');
