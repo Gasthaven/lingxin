@@ -271,7 +271,7 @@ button:active,.nav-item:active,.mood-tag:active,.opt-btn:active{
 /* ── Responsive: mobile ── */
 @media(max-width:900px){
   
-  #main{overflow:hidden}
+  #main{}
   /* 非聊天页：内容区留出底部导航栏空间 */
   
   
