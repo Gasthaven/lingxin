@@ -3982,29 +3982,6 @@ function renderMood() {
   // ── 情绪趋势图（真实数据）──────────────────────────────────────
   const wc = card({padding:'18px',marginBottom:'12px'});
   wc.classList.add('mood-trend-card');
-  // Tab switcher: bar / line
-  const chartState = {mode: 'bar'};
-  const tabRow = h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'14px'}});
-  tabRow.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},'📊 情绪趋势图'));
-  const tabSwitch = h('div',{style:{display:'flex',gap:'4px',background:C.bg,borderRadius:'8px',padding:'3px'}});
-  ['柱状','折线'].forEach((lb,i)=>{
-    const tb = h('button',{style:{padding:'3px 10px',borderRadius:'6px',fontSize:'11px',fontWeight:'600',border:'none',background:i===0?C.card:'none',color:i===0?C.brown:C.sub,boxShadow:i===0?'0 1px 4px rgba(0,0,0,.08)':'none',cursor:'pointer'}},lb);
-    tb.onclick=()=>{
-      chartState.mode = i===0?'bar':'line';
-      // re-draw
-      drawChart();
-      // update tab styles
-      tabSwitch.querySelectorAll('button').forEach((b,bi)=>{
-        b.style.background = bi===i?C.card:'none';
-        b.style.color = bi===i?C.brown:C.sub;
-        b.style.boxShadow = bi===i?'0 1px 4px rgba(0,0,0,.08)':'none';
-      });
-    };
-    tabSwitch.appendChild(tb);
-  });
-  tabRow.appendChild(tabSwitch);
-  wc.appendChild(tabRow);
-
   // Build 7-day data from moodDiaries
   function getLast7Days() {
     const days = [];
@@ -4042,94 +4019,79 @@ function renderMood() {
 
     const days = getLast7Days();
     const hasData = days.some(d=>d.score!==null);
-    document.getElementById('chart-hint').style.display = hasData?'none':'block';
+    const hintEl = document.getElementById('chart-hint');
+    if(hintEl) hintEl.style.display = hasData?'none':'block';
 
-    const n = days.length;
-    const slotW = cW/(n-1);
-    const scoreToY = s => padT + cH - ((s-1)/4)*cH;
+    const slotW = cW/(days.length-1);
+    const scoreToY = score => padT + cH - ((score-1)/4)*cH;
 
-    // Score colors
-    const scoreColor = {5:'#C07878',4:'#D0A860',3:'#D8C060',2:'#C8A860',1:'#A0B060'};
+    // 五档情绪等级对应的水平参考线
+    [1,2,3,4,5].forEach(score=>{
+      const y = scoreToY(score);
+      ctx.beginPath();
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.moveTo(padL,y);
+      ctx.lineTo(padL+cW,y);
+      ctx.stroke();
+    });
 
-    if(chartState.mode === 'bar') {
-      // Draw horizontal grid lines
-      [1,2,3,4,5].forEach(s=>{
-        const y = scoreToY(s);
-        ctx.beginPath(); ctx.strokeStyle=C.border; ctx.lineWidth=1;
-        ctx.moveTo(padL,y); ctx.lineTo(padL+cW,y); ctx.stroke();
-      });
-      // Draw bars
-      const barW = Math.min(slotW*0.6, 32);
-      days.forEach((d,i)=>{
-        const x = padL + i*slotW;
-        if(d.score!==null) {
-          const barH = ((d.score-1)/4)*cH;
-          const y = padT+cH-barH;
-          // gradient fill
-          const grd = ctx.createLinearGradient(0,y,0,padT+cH);
-          grd.addColorStop(0, scoreColor[d.score]);
-          grd.addColorStop(1, scoreColor[d.score]+'44');
-          ctx.fillStyle = grd;
-          ctx.beginPath();
-          ctx.roundRect(x-barW/2, y, barW, barH, [4,4,0,0]);
-          ctx.fill();
-          // emoji on top
-          ctx.font='12px serif'; ctx.textAlign='center';
-          ctx.fillText(d.emoji, x, y-4);
-        }
-        // day label
-        ctx.fillStyle = C.sub; ctx.font='10px PingFang SC,sans-serif'; ctx.textAlign='center';
-        ctx.fillText(d.label, x, H-6);
-      });
-    } else {
-      // Line chart
-      // Grid
-      [1,2,3,4,5].forEach(s=>{
-        const y = scoreToY(s);
-        ctx.beginPath(); ctx.strokeStyle=C.border; ctx.lineWidth=1;
-        ctx.moveTo(padL,y); ctx.lineTo(padL+cW,y); ctx.stroke();
-      });
-      // Fill area
-      const filled = days.filter(d=>d.score!==null);
-      if(filled.length>1) {
+    // 仅绘制连续有记录的区段，避免跨越缺失日期制造误导性连线。
+    let segment = [];
+    const drawSegment = points => {
+      if(!points.length) return;
+      if(points.length > 1) {
         ctx.beginPath();
-        let started=false;
-        days.forEach((d,i)=>{
-          if(d.score===null) return;
-          const x=padL+i*slotW, y=scoreToY(d.score);
-          if(!started){ctx.moveTo(x,y);started=true;}else{ctx.lineTo(x,y);}
-        });
-        // close for fill
-        const lastFilled=days.reduce((a,d,i)=>d.score?i:a,-1);
-        const firstFilled=days.findIndex(d=>d.score);
-        ctx.lineTo(padL+lastFilled*slotW,padT+cH);
-        ctx.lineTo(padL+firstFilled*slotW,padT+cH);
+        ctx.moveTo(points[0].x, points[0].y);
+        points.slice(1).forEach(point=>ctx.lineTo(point.x,point.y));
+        ctx.lineTo(points[points.length-1].x,padT+cH);
+        ctx.lineTo(points[0].x,padT+cH);
         ctx.closePath();
-        ctx.fillStyle='rgba(176,123,58,0.12)'; ctx.fill();
-        // Line
-        ctx.beginPath(); started=false;
-        days.forEach((d,i)=>{
-          if(d.score===null) return;
-          const x=padL+i*slotW, y=scoreToY(d.score);
-          if(!started){ctx.moveTo(x,y);started=true;}else{ctx.lineTo(x,y);}
-        });
-        ctx.strokeStyle=C.brown; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.stroke();
+        ctx.fillStyle = 'rgba(176,123,58,0.12)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        points.slice(1).forEach(point=>ctx.lineTo(point.x,point.y));
+        ctx.strokeStyle = C.brown;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
       }
-      // Dots & emojis
-      days.forEach((d,i)=>{
-        const x=padL+i*slotW;
-        if(d.score!==null){
-          const y=scoreToY(d.score);
-          ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2);
-          ctx.fillStyle='#fff'; ctx.fill();
-          ctx.strokeStyle=C.brown; ctx.lineWidth=2; ctx.stroke();
-          ctx.font='11px serif'; ctx.textAlign='center';
-          ctx.fillText(d.emoji,x,y-10);
+    };
+
+    days.forEach((day,index)=>{
+      if(day.score!==null) {
+        segment.push({x:padL+index*slotW,y:scoreToY(day.score)});
+      } else if(segment.length) {
+        drawSegment(segment);
+        segment=[];
+      }
+
+      const x=padL+index*slotW;
+      if(day.score!==null) {
+        const y=scoreToY(day.score);
+        ctx.beginPath();
+        ctx.arc(x,y,5,0,Math.PI*2);
+        ctx.fillStyle='#fff';
+        ctx.fill();
+        ctx.strokeStyle=C.brown;
+        ctx.lineWidth=2;
+        ctx.stroke();
+
+        if(day.emoji) {
+          ctx.font='11px serif';
+          ctx.textAlign='center';
+          ctx.fillText(day.emoji,x,y-10);
         }
-        ctx.fillStyle=C.sub; ctx.font='10px PingFang SC,sans-serif'; ctx.textAlign='center';
-        ctx.fillText(d.label,x,H-6);
-      });
-    }
+      }
+      ctx.fillStyle=C.sub;
+      ctx.font='10px PingFang SC,sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(day.label,x,H-6);
+    });
+    if(segment.length) drawSegment(segment);
   }
 
   // Draw after mount
