@@ -2454,3 +2454,166 @@ body.dark .chat-input-row .chat-input-shell .style-sel{
     font-size:9px;
   }
 }
+
+
+/* ── 聊天消息：短句按内容自然收缩，长句再限制最大宽度换行 ── */
+.chat-message-row{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  margin-bottom:16px;
+}
+.chat-message-line{
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.chat-message-line.ai{justify-content:flex-start}
+.chat-message-line.user{justify-content:flex-end}
+.chat-message-col{
+  display:block;
+  flex:0 1 auto;
+  width:fit-content;
+  min-width:0;
+  max-width:min(70%,720px);
+}
+.chat-message-col .bubble{
+  display:block;
+  width:fit-content;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  white-space:pre-wrap;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+}
+.chat-message-time{
+  margin-top:5px;
+  color:var(--lx-faint);
+  font-size:10px;
+  line-height:1.4;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+}
+.chat-message-time.ai{
+  align-self:flex-start;
+  margin-left:46px;
+}
+.chat-message-time.user{
+  align-self:flex-end;
+  margin-right:46px;
+}
+@media(max-width:900px){
+  .chat-message-time.ai{margin-left:42px}
+  .chat-message-time.user{margin-right:42px}
+  .chat-message-col{max-width:70%}
+}
+
+/* ── 全站滚动条：浅灰绿、细圆角，悬停时适度增强 ── */
+:root{--scrollbar:#D7E0D5}
+body.dark{--scrollbar:#46594A}
+*{
+  scrollbar-width:thin;
+  scrollbar-color:#D7E0D5 transparent;
+}
+body.dark *{scrollbar-color:#46594A transparent}
+::-webkit-scrollbar,
+#sidebar .sb-nav::-webkit-scrollbar{
+  width:5px;
+  height:5px;
+}
+::-webkit-scrollbar-track,
+#sidebar .sb-nav::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb,
+#sidebar .sb-nav::-webkit-scrollbar-thumb{
+  background:#D7E0D5;
+  border:1px solid transparent;
+  background-clip:padding-box;
+  border-radius:999px;
+}
+::-webkit-scrollbar-thumb:hover,
+#sidebar .sb-nav::-webkit-scrollbar-thumb:hover{background:#B5C5B3}
+body.dark ::-webkit-scrollbar-thumb,
+body.dark #sidebar .sb-nav::-webkit-scrollbar-thumb{background:#46594A}
+body.dark ::-webkit-scrollbar-thumb:hover,
+body.dark #sidebar .sb-nav::-webkit-scrollbar-thumb:hover{background:#647A67}
+
+/* ── 关于聆心：轻柔青绿 Banner、鼠尾草绿数据、舒展的使命文案 ── */
+.lx-page--about .about-hero-banner{
+  background:linear-gradient(125deg,#DDEBE5 0%,#D1E3DC 55%,#C8DED9 100%)!important;
+  border:1px solid rgba(117,148,132,.16);
+  box-shadow:0 12px 28px rgba(79,111,94,.075);
+  flex-wrap:wrap;
+}
+.lx-page--about .about-hero-eyebrow{color:#718A7E!important}
+.lx-page--about .about-hero-title{color:#3E5A50!important}
+.lx-page--about .about-hero-subtitle{color:#4E6B60!important}
+.lx-page--about .about-hero-caption{color:#71867B!important}
+.lx-page--about .about-hero-pill{
+  color:#587468!important;
+  background:rgba(255,255,255,.52)!important;
+  border-color:rgba(255,255,255,.72)!important;
+  box-shadow:0 3px 10px rgba(70,104,85,.045);
+}
+.lx-page--about .about-hero-icon{
+  background:rgba(255,255,255,.52)!important;
+  box-shadow:0 4px 16px rgba(73,102,88,.08)!important;
+}
+.lx-page--about .about-stat-number{
+  color:var(--lx-sage-deep)!important;
+  font-size:24px!important;
+}
+.lx-page--about .about-mission-card{
+  padding:22px 26px!important;
+  background:linear-gradient(135deg,#EDF2E9 0%,#E7EEE6 100%)!important;
+  border-color:#DCE6D9!important;
+  border-radius:17px!important;
+}
+.lx-page--about .about-mission-heading span{color:var(--lx-sage-deep)!important}
+.lx-page--about .about-mission-copy{
+  color:var(--lx-ink)!important;
+  font-size:13px!important;
+  line-height:2!important;
+  letter-spacing:.015em;
+  max-width:980px;
+}
+body.dark .lx-page--about .about-hero-banner{
+  background:linear-gradient(125deg,#3D5047 0%,#354B45 55%,#344B4C 100%)!important;
+  border-color:rgba(174,198,180,.12);
+}
+body.dark .lx-page--about .about-hero-eyebrow{color:#B5C7BA!important}
+body.dark .lx-page--about .about-hero-title{color:#F0F3ED!important}
+body.dark .lx-page--about .about-hero-subtitle{color:#D7E3D9!important}
+body.dark .lx-page--about .about-hero-caption{color:#B5C7BA!important}
+body.dark .lx-page--about .about-hero-pill{
+  color:#E0EAE1!important;
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(255,255,255,.16)!important;
+}
+body.dark .lx-page--about .about-mission-card{
+  background:linear-gradient(135deg,#303E33 0%,#2B3932 100%)!important;
+  border-color:#435344!important;
+}
+body.dark .lx-page--about .about-mission-heading span{color:var(--lx-sage)!important}
+body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
+@media(max-width:600px){
+  .lx-page--about .about-hero-banner{
+    padding:24px 20px!important;
+    gap:16px!important;
+  }
+  .lx-page--about .about-hero-icon{
+    width:64px!important;height:64px!important;border-radius:18px!important;
+  }
+  .lx-page--about .about-hero-pill{margin-left:0}
+  .lx-page--about .about-mission-card{padding:19px 20px!important}
+}
+
+/* 今日治愈卡片采用浅色文字体系，紫色日主题不再成为视觉重块 */
+.daily-healing-card{
+  border:1px solid rgba(120,133,119,.12);
+}
