@@ -1937,3 +1937,123 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   stroke-width:2.2!important;
 }
 .send-btn:active{transform:scale(.92)!important}
+
+
+/* ── Lingxin: ambient motion layer ──
+   让界面有轻微呼吸感，而不是让每个元素都在抢注意力。 */
+@keyframes lxAmbientDrift {
+  0%,100% { background-position: 0% 50%, 100% 50%; }
+  50% { background-position: 8% 42%, 92% 58%; }
+}
+@keyframes lxFloat {
+  0%,100% { transform: translate3d(0,0,0) rotate(0deg); }
+  50% { transform: translate3d(0,-7px,0) rotate(1.2deg); }
+}
+@keyframes lxSoftPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(200,137,74,0); }
+  50% { box-shadow: 0 0 0 7px rgba(200,137,74,.055); }
+}
+@keyframes lxShimmer {
+  0% { transform: translateX(-130%) skewX(-16deg); opacity: 0; }
+  18% { opacity: .34; }
+  55%,100% { transform: translateX(230%) skewX(-16deg); opacity: 0; }
+}
+@keyframes lxBreath {
+  0%,100% { opacity: .42; transform: scale(.98); }
+  50% { opacity: .72; transform: scale(1.025); }
+}
+
+/* 页面底色有缓慢流动的暖色光晕，保持低对比度 */
+body {
+  background-image:
+    radial-gradient(ellipse at 8% 12%, rgba(200,137,74,.075), transparent 34%),
+    radial-gradient(ellipse at 92% 82%, rgba(74,122,104,.055), transparent 36%);
+  background-size: 125% 125%, 125% 125%;
+  animation: lxAmbientDrift 22s ease-in-out infinite;
+}
+body.dark {
+  background-image:
+    radial-gradient(ellipse at 8% 12%, rgba(200,137,74,.075), transparent 34%),
+    radial-gradient(ellipse at 92% 82%, rgba(74,122,104,.07), transparent 36%);
+}
+
+/* Banner 不再是一整块静止色块：增加柔和光影掠过 */
+.banner {
+  position: relative;
+  isolation: isolate;
+}
+.banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -55%;
+  bottom: -55%;
+  left: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent);
+  animation: lxShimmer 9s ease-in-out infinite;
+}
+.banner .icon {
+  transform-origin: 55% 65%;
+  animation: lxFloat 6s ease-in-out infinite;
+}
+
+/* 品牌标识有轻微呼吸，不做夸张跳动 */
+.sb-logo-icon {
+  animation: lxSoftPulse 5s ease-in-out infinite;
+}
+.ai-brand-logo, .lx-brand-logo {
+  transform-origin: center;
+  animation: lxBreath 5.5s ease-in-out infinite;
+}
+
+/* 卡片进入时更柔和；悬停反馈保留原有克制幅度 */
+.card {
+  animation: cardIn .42s cubic-bezier(.2,.7,.25,1) both;
+  will-change: transform;
+}
+.card:hover {
+  box-shadow: 0 9px 28px rgba(80,62,40,.095);
+}
+body.dark .card:hover {
+  box-shadow: 0 9px 28px rgba(0,0,0,.24);
+}
+
+/* 可交互元素给出更明确但轻量的悬停反馈 */
+.tb-btn, .back-btn, .mood-btn, .send-btn, .mobile-nav button {
+  transition:
+    transform .24s cubic-bezier(.2,.8,.2,1),
+    background-color .24s ease,
+    box-shadow .24s ease,
+    border-color .24s ease;
+}
+.tb-btn:hover, .send-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(160,104,48,.16);
+}
+.mood-btn:hover {
+  box-shadow: 0 7px 18px rgba(80,62,40,.08);
+}
+.mobile-nav button.active .mi {
+  animation: lxSoftPulse 3.8s ease-in-out infinite;
+}
+
+/* 聊天气泡、选项和卡片保持原有交互，只优化动效曲线 */
+.bubble-in-left, .bubble-in-right, .page-enter, .card-enter {
+  animation-timing-function: cubic-bezier(.2,.75,.25,1);
+}
+
+/* 尊重系统的减少动态效果偏好，也照顾低性能设备 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 900px) {
+  body { animation-duration: 28s; }
+  .banner::after { animation-duration: 12s; }
+}
