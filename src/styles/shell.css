@@ -559,3 +559,5 @@ body.dark #topbar{background:rgba(41,49,41,.92)}
   font-family:"Noto Serif SC","Songti SC","STSong",serif;
   font-size:20px;
   font-weight:700;
+  letter-spacing:.025em;
+}
