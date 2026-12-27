@@ -26,13 +26,9 @@ const { G_BROWN, G_GREEN, G_ROSE, G_PURPLE } = THEME_GRADIENTS;
 // ─── SHARED SVG ───────────────────────────────────────────────────────────────
 const AI_AVATAR_SVG = '<img class="lx-brand-logo ai-brand-logo" src="./assets/embedded/7602a8025b34.webp" alt="">';
 
-// ─── GRADIENT CONSTANTS ───────────────────────────────────────────────────────
-const G_BROWN = 'linear-gradient(135deg,#C8894A,#A06830)';
-const G_GREEN = 'linear-gradient(135deg,#4A7A68,#2E5A48)';
-const G_ROSE  = 'linear-gradient(135deg,#A06868,#7A4848)';
-const G_PURPLE = 'linear-gradient(135deg,#C8A0C0,#8870A8,#6858A0)';
+// Gradient tokens are provided by src/ui/theme.js.
 
-/* ── 聆心自定义水彩插画图标系统：由用户提供的插画集裁剪而成 ── */
+
 // ─── STATE ────────────────────────────────────────────────────────────────────
 const appStore = createAppStore(createInitialState({storage:localStorage, createChatSessionId}));
 const state = appStore.state;
