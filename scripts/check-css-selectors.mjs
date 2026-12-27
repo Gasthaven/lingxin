@@ -25,8 +25,8 @@ function findSelectorTokens(selector, marker) {
   const tokens = [];
   for (let index = 0; index < selector.length; index++) {
     if (selector[index] !== marker) continue;
-    const previous = selector[index - 1] || '';
-    if (/[A-Za-z0-9_-]/.test(previous)) continue;
+
+
     let end = index + 1;
     if (!/[A-Za-z_]/.test(selector[end] || '')) continue;
     end++;
