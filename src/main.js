@@ -3451,6 +3451,26 @@ function renderChat() {
     const inp = h('input',{class:'chat-input',placeholder:'说说你的心情…',value:chatInput});
     inp.oninput = e=>{ state.chatInput=e.target.value; sb.style.opacity=(e.target.value.trim()&&!chatLoading)?'1':'0.5'; };
     inp.onkeydown = e=>{ if(e.key==='Enter') sendAI(); };
+
+    // 语气切换放在输入框右侧、麦克风左侧，便于对话时随时调整
+    const styleSel = document.createElement('select');
+    styleSel.className = 'style-sel';
+    styleSel.setAttribute('aria-label','切换 AI 对话语气');
+    styleSel.title = '切换 AI 对话语气';
+    Object.entries(CHAT_STYLES).forEach(([k,v])=>{
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = v.icon+' '+v.label;
+      if (k===state.chatStyle) opt.selected = true;
+      styleSel.appendChild(opt);
+    });
+    styleSel.onchange = ()=>{
+      const next = styleSel.value;
+      try { localStorage.setItem('lx_style', next); } catch{}
+      const msgs = [...state.chatMsgs];
+      if (msgs.length===1 && msgs[0].role==='ai') msgs[0] = {role:'ai', text:CHAT_STYLES[next].greet};
+      setState({chatStyle:next, chatMsgs:msgs});
+    };
+
     // 语音按钮
     const micBtn = h('button',{style:{width:'44px',height:'44px',borderRadius:'50%',border:`1.5px solid ${C.border}`,background:C.card,color:C.sub,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0',cursor:'pointer',transition:'all .2s'},'aria-label':'语音输入','type':'button'},uiIcon('mic',19));
     micBtn.title = '语音输入';
@@ -3489,7 +3509,7 @@ function renderChat() {
     sb.title = '发送消息';
     sb.className='send-btn';
     if(!chatInput.trim()||chatLoading) sb.style.opacity='0.5';
-    inputRow.appendChild(inp); inputRow.appendChild(micBtn); inputRow.appendChild(sb);
+    inputRow.appendChild(inp); inputRow.appendChild(styleSel); inputRow.appendChild(micBtn); inputRow.appendChild(sb);
     aiWrap.appendChild(inputRow);
     chatRight.appendChild(aiWrap);
     } // end else (showHistory)
@@ -5505,33 +5525,6 @@ function render() {
   const dtLabel = document.getElementById('dark-label');
   if(dtBtn) dtBtn.classList.toggle('on', state.darkMode);
   if(dtLabel) dtLabel.textContent = state.darkMode ? '深色' : '浅色';
-
-  // ── 风格选择器（仅聊天页显示在顶栏）──
-  const tbRight = document.getElementById('tb-right');
-  if (tbRight) {
-    const existStyle = tbRight.querySelector('.style-sel');
-    if (existStyle) existStyle.remove();
-    if (state.page==='chat') {
-      const curStyle = CHAT_STYLES[state.chatStyle] || CHAT_STYLES.gentle;
-      const sel = document.createElement('select');
-      sel.className = 'style-sel';
-      sel.style.cssText = `padding:5px 8px;border-radius:8px;border:1.5px solid ${C.border};background:${C.card};color:${C.txt};font-size:12px;font-weight:600;cursor:pointer;outline:none;font-family:inherit;`;
-      Object.entries(CHAT_STYLES).forEach(([k,v])=>{
-        const opt = document.createElement('option');
-        opt.value = k; opt.textContent = v.icon+' '+v.label;
-        if (k===state.chatStyle) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      sel.onchange = ()=>{
-        const next = sel.value;
-        try { localStorage.setItem('lx_style', next); } catch{}
-        const msgs = [...state.chatMsgs];
-        if (msgs.length===1 && msgs[0].role==='ai') msgs[0] = {role:'ai', text:CHAT_STYLES[next].greet};
-        setState({chatStyle:next, chatMsgs:msgs});
-      };
-      tbRight.insertBefore(sel, dtBtn);
-    }
-  }
 
   // ── Content ──
   const content = document.getElementById('content');
