@@ -41,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify application state store
+        run: npm run test:state
+
       - name: Verify quiz catalogue and scoring
         run: npm run test:quiz
 
