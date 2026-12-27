@@ -2747,7 +2747,7 @@ function renderChat() {
       };
       recognition.onend = () => {
         setState({chatListening:false});
-        micBtn.style.background = C.card; micBtn.style.borderColor = C.border; micBtn.textContent = '🎤';
+        micBtn.style.background = C.card; micBtn.style.borderColor = C.border; micBtn.style.color = C.sub;
         inp.placeholder = '说说你的心情…';
         if (state.chatInput.trim()) { sendAI(); }
       };
