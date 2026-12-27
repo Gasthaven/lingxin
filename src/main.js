@@ -4601,7 +4601,47 @@ const TREE_STAGES = [
 ];
 
 function loadAchievements() {
-  try { return JSON.parse(localStorage.getItem('lx_ach')||'{}'); } catch{ return {}; }
+  try {
+    const ach=JSON.parse(localStorage.getItem('lx_ach')||'{}');
+    if(ach.badgeRulesVersion!==2) {
+      const events=Array.isArray(ach.events)?ach.events:[];
+      const profile=(()=>{try{return JSON.parse(localStorage.getItem('lx_profile')||'{}');}catch{return {};}})();
+      const quizNames=new Set((profile.testHistory||[]).map(x=>x.testName).filter(Boolean));
+      const quizCount=quizNames.size;
+      const moodStreak=getCurrentMoodStreak(events);
+      const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
+      const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
+      const breatheCount=events.filter(e=>e.type==='breathe').length;
+      const chatCount=events.filter(e=>e.type==='chat').length;
+      const valid={
+        quiz3:quizCount>=2,quiz10:quizCount>=4,
+        mood7:moodStreak>=7,mood30:moodStreak>=30,
+        nightowl:nightDays>=3,dawnbreak:dawnDays>=10,
+        knowledge5:false,knowledge20:false,
+        breathe10:breatheCount>=5,breathe30:breatheCount>=20,
+        chat20:chatCount>=30,chat100:chatCount>=120
+      };
+      // 旧版徽章只在历史记录能够证明达到新门槛时保留；旧版科普点击无法区分文章，故不直接继承。
+      ach.badges=(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]);
+      // 旧版积分曾按每次点击统一加分，改按可核验行为保守重算，避免旧规则造成成长树虚高。
+      const perDay={};
+      events.forEach(e=>{const day=e.date||'unknown';perDay[day]=perDay[day]||{chat:0,breathe:0,mood:0};if(perDay[day][e.type]!==undefined)perDay[day][e.type]++;});
+      const dailyPoints=Object.values(perDay).reduce((sum,d)=>sum+Math.min(5,d.chat)+Math.min(2,d.breathe)*2+(d.mood?2:0),0);
+      const verifiedQuizPoints=quizCount*4;
+      ach.points=dailyPoints+verifiedQuizPoints;
+      // 将可核验的旧测试记录迁移为去重事件，保留历史进度。
+      quizNames.forEach(name=>{
+        if(!events.some(e=>e.type==='quiz'&&e.key==='legacy:'+name)){
+          events.push({type:'quiz',key:'legacy:'+name,date:getLocalDayKey(),hour:12});
+        }
+      });
+      ach.events=events;
+      ach.moodStreak=moodStreak;
+      ach.badgeRulesVersion=2;
+      localStorage.setItem('lx_ach',JSON.stringify(ach));
+    }
+    return ach;
+  } catch{return {};}
 }
 function saveAchievements(ach) {
   try { localStorage.setItem('lx_ach', JSON.stringify(ach)); } catch{}
