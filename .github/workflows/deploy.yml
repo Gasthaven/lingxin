@@ -8,6 +8,7 @@ on:
     paths:
       - 'index.html'
       - 'src/**'
+      - 'scripts/**'
       - 'public/**'
       - 'package.json'
       - 'package-lock.json'
@@ -42,6 +43,9 @@ jobs:
 
       - name: Verify quiz catalogue and scoring
         run: npm run test:quiz
+
+      - name: Verify CSS cascade and theme tokens
+        run: npm run test:css
 
       - name: Build frontend
         run: npm run build
