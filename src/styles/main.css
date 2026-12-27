@@ -2057,3 +2057,122 @@ body.dark .card:hover {
   body { animation-duration: 28s; }
   .banner::after { animation-duration: 12s; }
 }
+
+/* ── 全站卡片交互统一：趣测馆 / 心理科普 / 心情馆 / 个人中心等 ── */
+:root {
+  --lx-card-lift: 4px;
+  --lx-card-shadow: 0 8px 22px rgba(80,62,40,.085);
+  --lx-card-shadow-active: 0 12px 30px rgba(80,62,40,.12);
+}
+body.dark {
+  --lx-card-shadow: 0 8px 22px rgba(0,0,0,.24);
+  --lx-card-shadow-active: 0 12px 30px rgba(0,0,0,.32);
+}
+
+/* 所有通过统一 card() 创建的卡片，连同各模块特色卡片 */
+.card,
+.quiz-feature-card,
+.knowledge-article-card,
+.profile-growth-tree-card,
+.profile-badges-card,
+.article-practice-card,
+.article-reflection-card,
+.article-sources-card {
+  transform: translateY(0);
+  transition:
+    transform .26s cubic-bezier(.2,.75,.25,1),
+    box-shadow .26s cubic-bezier(.2,.75,.25,1),
+    border-color .26s ease,
+    background-color .26s ease;
+  transform-origin: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* 趣测馆题目卡片、心理科普文章卡片的反馈稍明确 */
+.quiz-feature-card,
+.knowledge-article-card {
+  cursor: pointer;
+}
+.quiz-feature-card:hover,
+.knowledge-article-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--lx-card-shadow-active);
+  border-color: rgba(200,137,74,.34);
+}
+.card:hover,
+.profile-growth-tree-card:hover,
+.profile-badges-card:hover,
+.article-practice-card:hover,
+.article-reflection-card:hover,
+.article-sources-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lx-card-shadow);
+}
+
+/* 心情馆情绪选择与放松入口 */
+.mood-btn {
+  transition:
+    transform .24s cubic-bezier(.2,.75,.25,1),
+    box-shadow .24s ease,
+    border-color .24s ease,
+    background-color .24s ease;
+}
+.mood-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(80,62,40,.10);
+}
+body.dark .mood-btn:hover {
+  box-shadow: 0 8px 20px rgba(0,0,0,.28);
+}
+
+/* 键盘操作也能获得清晰反馈 */
+.card:focus-visible,
+.quiz-feature-card:focus-visible,
+.knowledge-article-card:focus-visible,
+[role="button"].card:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 3px;
+}
+
+/* 触屏没有 hover：按下时给轻微压感，不产生粘滞悬停 */
+@media (hover: none) {
+  .card:hover,
+  .quiz-feature-card:hover,
+  .knowledge-article-card:hover,
+  .profile-growth-tree-card:hover,
+  .profile-badges-card:hover,
+  .article-practice-card:hover,
+  .article-reflection-card:hover,
+  .article-sources-card:hover {
+    transform: none;
+    box-shadow: var(--shadow);
+  }
+  .card:active,
+  .quiz-feature-card:active,
+  .knowledge-article-card:active,
+  .profile-growth-tree-card:active,
+  .profile-badges-card:active {
+    transform: scale(.985);
+    box-shadow: var(--lx-card-shadow-active);
+  }
+  .mood-btn:active {
+    transform: scale(.96);
+  }
+}
+
+/* 减少动态效果偏好仍然优先 */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .quiz-feature-card,
+  .knowledge-article-card,
+  .profile-growth-tree-card,
+  .profile-badges-card,
+  .article-practice-card,
+  .article-reflection-card,
+  .article-sources-card,
+  .mood-btn {
+    transition: none !important;
+  }
+}
+
