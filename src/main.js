@@ -3347,7 +3347,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
   };
 }
 if (state.chatMsgs.length===1 && state.chatMsgs[0].role==='ai' && state.chatMsgs[0].text==='想聊聊吗？') {
-  state.chatMsgs[0].text = getGreeting();
+  updateState({chatMsgs:state.chatMsgs.map((message,index)=>index===0?{...message,text:getGreeting()}:message)});
 }
 render();
 
