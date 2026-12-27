@@ -126,7 +126,9 @@ function uiIcon(name, size=18) {
   const paths = {
     mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-    history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>'
+    history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
+    trash: '<path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
   };
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');
@@ -3296,11 +3298,12 @@ function renderChat() {
       histHead.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt}},'📋 历史对话'));
       const headBtns = h('div',{style:{display:'flex',gap:'8px',alignItems:'center'}});
       if(chatHistory.length>0) {
-        const clearBtn = btn('🗑 清空全部',{background:'none',border:'none',color:'#E07070',fontSize:'12px',cursor:'pointer',padding:'4px 8px',fontWeight:'600',fontFamily:'inherit'},()=>{
+        const clearBtn = btn('清空全部',{background:'none',border:'none',color:'#E07070',fontSize:'12px',cursor:'pointer',padding:'4px 8px',fontWeight:'600',fontFamily:'inherit',display:'inline-flex',alignItems:'center',gap:'5px'},()=>{
           if(!confirm('确定清空所有历史对话？')) return;
           localStorage.removeItem('lx_chat_history');
           setState({chatHistory:[]});
         });
+        clearBtn.prepend(uiIcon('trash',14));
         headBtns.appendChild(clearBtn);
       }
       headBtns.appendChild(btn('× 关闭',{background:'none',border:'none',color:C.sub,fontSize:'13px',cursor:'pointer',padding:'4px 8px',fontFamily:'inherit'},()=>setState({showHistory:false})));
@@ -3328,7 +3331,7 @@ function renderChat() {
           topRow.appendChild(h('div',{style:{fontSize:'12px',color:C.sub}},`对话 ${chatHistory.length-idx}`));
           const rightPart = h('div',{style:{display:'flex',alignItems:'center',gap:'10px'}});
           rightPart.appendChild(h('div',{style:{fontSize:'11px',color:C.light}},timeStr));
-          const delBtn = btn('删除',{background:'none',border:'none',color:'#E07070',fontSize:'11px',fontWeight:'600',cursor:'pointer',padding:'2px 8px',borderRadius:'6px',fontFamily:'inherit'},(e)=>{
+          const delBtn = btn('删除',{background:'none',border:'none',color:'#B87979',fontSize:'11px',fontWeight:'600',cursor:'pointer',padding:'2px 8px',borderRadius:'6px',fontFamily:'inherit',display:'inline-flex',alignItems:'center',gap:'4px'},(e)=>{
             e.stopPropagation();
             const newHist = state.chatHistory.filter((_,i)=>i!==realIdx);
             localStorage.setItem('lx_chat_history', JSON.stringify(newHist));
@@ -3336,6 +3339,7 @@ function renderChat() {
           });
           delBtn.onmouseenter = ()=>{ delBtn.style.background='#FEE2E2'; };
           delBtn.onmouseleave = ()=>{ delBtn.style.background='none'; };
+          delBtn.prepend(uiIcon('trash',13));
           rightPart.appendChild(delBtn);
           topRow.appendChild(rightPart);
           card2.appendChild(topRow);
@@ -3477,7 +3481,10 @@ function renderChat() {
       };
       recognition.start();
     };
-    const sb = btn('↑',{},()=>{ if(!state.chatInput.trim()||state.chatLoading) return; sendAI(); });
+    const sb = btn('',{},()=>{ if(!state.chatInput.trim()||state.chatLoading) return; sendAI(); });
+    sb.appendChild(uiIcon('send',19));
+    sb.setAttribute('aria-label','发送消息');
+    sb.title = '发送消息';
     sb.className='send-btn';
     if(!chatInput.trim()||chatLoading) sb.style.opacity='0.5';
     inputRow.appendChild(inp); inputRow.appendChild(micBtn); inputRow.appendChild(sb);
@@ -5114,13 +5121,16 @@ function renderProfile() {
   });
   formCard.appendChild(saveBtn);
 
-  formCard.appendChild(btn('🗑 删除档案',{width:'100%',padding:'12px',background:'none',color:'#E07070',border:'1.5px solid #E07070',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px'},()=>{
+  const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
     if(confirm('确定删除个人档案吗？测试记录将一并清除。')){
       state.userProfile = null;
       try{localStorage.removeItem('lx_profile');}catch{}
       render();
     }
   }));
+
+  deleteProfileBtn.prepend(uiIcon('trash',15));
+  formCard.appendChild(deleteProfileBtn);
 
   wrap.appendChild(formCard);
 
