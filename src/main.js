@@ -4713,7 +4713,7 @@ function buildGrowthTreeCard() {
   const nextStage = TREE_STAGES.find(s=>s.min>tree.pts) || {min:tree.pts+1};
   const prevStage = [...TREE_STAGES].reverse().find(s=>s.min<=tree.pts) || TREE_STAGES[0];
   const pct = Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100);
-  progWrap.appendChild(h('div',{style:{height:'100%',width:\`\${pct}%\`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
+  progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
   cardEl.appendChild(progWrap);
   cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
   return cardEl;
