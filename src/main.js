@@ -1121,6 +1121,24 @@ const DAILY_QUOTES = [
   "所谓向前，不一定是走得更快，也可以是终于不再违背自己的心。",
 ];
 
+// 每台设备拥有独立的稳定偏移量：同一天不同用户可能看到不同语录，
+// 同一设备当天刷新页面仍保持一致，跨天自动轮换。
+function getDailyQuote(now = new Date()) {
+  const dayIndex = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+  let seed = 0;
+  try {
+    const key = 'lx_quote_seed';
+    let stored = localStorage.getItem(key);
+    if (stored === null) {
+      stored = String(Math.floor(Math.random() * 1000000));
+      localStorage.setItem(key, stored);
+    }
+    seed = Number(stored) || 0;
+  } catch {}
+  const index = ((dayIndex + seed) % DAILY_QUOTES.length + DAILY_QUOTES.length) % DAILY_QUOTES.length;
+  return DAILY_QUOTES[index];
+}
+
 const DAILY_MINDFULNESS = [
   {title:"三次深呼吸",desc:"吸气4秒，屏息2秒，呼气6秒。重复三次，感受身体慢慢放松。"},
   {title:"五感落地练习",desc:"说出你看到的5样东西、听到的4种声音、触碰到的3样物品。把自己拉回当下。"},
