@@ -92,7 +92,7 @@ try {
       ['.article-source-link','.article-sources-card']
     ];
     const luminance = (color) => {
-      const values = color.match(/[\\d.]+/g);
+      const values = color.match(/[\d.]+/g);
       if (!values || values.length < 3) return null;
       const channels = values.slice(0,3).map(value => Number(value)/255).map(value => value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4);
       return 0.2126*channels[0] + 0.7152*channels[1] + 0.0722*channels[2];
