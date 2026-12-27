@@ -1,0 +1,263 @@
+// Profile view composition is isolated from the application bootstrap.
+export function createProfileRenderer(dependencies) {
+  const {
+    state, setState, render, saveProfile, updateProfile, localStorage,
+    h, card, btn, iconEl, uiIcon, C, G_BROWN,
+    BADGES, TREE_STAGES, loadAchievements, getBadgeProgress, getTreeStage,
+    buildGrowthStageIllustration
+  } = dependencies;
+
+function buildGrowthTreeCard() {
+  const tree = getTreeStage();
+  const cardEl = card({padding:'18px',marginBottom:'12px',textAlign:'center'});
+  cardEl.classList.add('profile-growth-tree-card');
+  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}},'🌳 我的成长树'));
+  cardEl.appendChild(buildGrowthStageIllustration(tree,82));
+  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
+  cardEl.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'12px'}},tree.hint));
+  const progWrap = h('div',{style:{height:'6px',background:C.border,borderRadius:'3px',overflow:'hidden',maxWidth:'280px',margin:'0 auto 4px'}});
+  const nextStage = TREE_STAGES.find(s=>s.min>tree.pts) || {min:tree.pts+1};
+  const prevStage = [...TREE_STAGES].reverse().find(s=>s.min<=tree.pts) || TREE_STAGES[0];
+  const pct = Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100);
+  progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
+  cardEl.appendChild(progWrap);
+  cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
+  return cardEl;
+}
+function buildBadgesCard() {
+  const ach = loadAchievements();
+  const earnedBadges = ach.badges || [];
+  const badgeCard = card({padding:'0',marginBottom:'12px',overflow:'hidden'});
+  badgeCard.classList.add('profile-badges-card');
+
+  const badgeHeader = h('div',{class:'profile-badges-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
+  badgeHeader.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0'}},'🏅'));
+  badgeHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'我的徽章'));
+  badgeHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},'已解锁 '+earnedBadges.length+' 枚'));
+  const badgeArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
+  badgeHeader.appendChild(badgeArrow);
+  badgeCard.appendChild(badgeHeader);
+
+  const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'none',borderTop:`1px solid ${C.border}`}});
+  badgeBody.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,margin:'10px 0 4px'}},'完成对应任务即可解锁，快来看看你还差多少吧'));
+  const badgeTiers = [
+    {label:'⭐ 基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
+    {label:'🌟 进阶徽章', items: BADGES.filter(b=>b.tier===2)},
+  ];
+  badgeTiers.forEach(tier => {
+    badgeBody.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'700',color:C.brown,margin:'10px 0 8px'}},tier.label));
+    const grid = h('div',{class:'profile-badges-grid',style:{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:'8px',marginBottom:'8px'}});
+    tier.items.forEach(b => {
+      const isEarned = earnedBadges.includes(b.id);
+      const prog = getBadgeProgress(b.id, ach);
+      const pct = Math.min(100, (prog.current/prog.target)*100);
+      const item = h('div',{style:{padding:'10px',borderRadius:'12px',background:isEarned?C.brownL:C.bg,border:`1.5px solid ${isEarned?C.brown:C.border}`,opacity:isEarned?'1':'0.75',transition:'all .2s'}});
+      const hdr = h('div',{style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'6px'}});
+      hdr.appendChild(iconEl(b.ic,30,{filter:isEarned?'none':'grayscale(.35)',opacity:isEarned?'1':'.72'}));
+      hdr.appendChild(h('span',{style:{fontSize:'12px',fontWeight:'700',color:isEarned?C.brown:C.sub,flex:'1'}},b.name));
+      if (isEarned) hdr.appendChild(h('span',{style:{fontSize:'10px',color:C.brown,fontWeight:'600'}},'✓'));
+      item.appendChild(hdr);
+      item.appendChild(h('div',{style:{fontSize:'10px',color:C.sub,lineHeight:'1.5',marginBottom:'6px'}},b.condition));
+      if (!isEarned) {
+        const progress = h('div',{style:{height:'4px',background:C.border,borderRadius:'2px',overflow:'hidden'}});
+        progress.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:C.brown,borderRadius:'2px',transition:'width .3s'}}));
+        item.appendChild(progress);
+        item.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'3px',textAlign:'right'}},`${prog.current}/${prog.target} ${prog.unit}`));
+      } else {
+        item.appendChild(h('div',{style:{fontSize:'10px',color:C.brown,fontWeight:'600',marginTop:'2px'}},'已解锁'));
+      }
+      grid.appendChild(item);
+    });
+    badgeBody.appendChild(grid);
+  });
+  badgeCard.appendChild(badgeBody);
+
+  // 默认收纳，用户可随时展开查看。
+  let badgeOpen = false;
+  badgeHeader.onclick = () => {
+    badgeOpen = !badgeOpen;
+    badgeBody.style.display = badgeOpen ? 'block' : 'none';
+    badgeArrow.style.transform = badgeOpen ? 'rotate(180deg)' : '';
+    badgeHeader.style.background = badgeOpen ? C.hoverBg : '';
+  };
+  badgeHeader.onmouseenter = () => { if(!badgeOpen) badgeHeader.style.background = C.hoverBg; };
+  badgeHeader.onmouseleave = () => { if(!badgeOpen) badgeHeader.style.background = ''; };
+  return badgeCard;
+}
+
+function renderProfile() {
+  const p = state.userProfile;
+  const wrap = h('div',{class:'lx-page lx-page--profile',style:{padding:'4px 0 20px'}});
+
+  // Back button when coming from another page
+  if (state.returnTo) {
+    const backRow = h('div',{style:{marginBottom:'12px'}});
+    backRow.appendChild(btn('← 返回',{padding:'6px 14px',borderRadius:'8px',border:'1px solid '+C.border,background:C.card,color:C.txt,fontSize:'13px',fontWeight:'600'},()=>{
+      setState({page:state.returnTo,returnTo:null});
+    }));
+    wrap.appendChild(backRow);
+  }
+
+  const profileIntro = h('div',{class:'profile-intro'});
+  profileIntro.appendChild(h('div',{class:'profile-eyebrow'},'YOUR PERSONAL SPACE'));
+  profileIntro.appendChild(h('h2',{class:'profile-page-title'},'个人中心'));
+  profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'整理你的个人档案，回看每一次自我探索与成长。'));
+  wrap.appendChild(profileIntro);
+
+  const growthSection = h('section',{class:'profile-growth-section'});
+  const growthHeading = h('div',{class:'profile-section-heading'});
+  growthHeading.appendChild(h('div',{class:'profile-eyebrow'},'YOUR GROWTH JOURNEY'));
+  growthHeading.appendChild(h('h3',{class:'profile-section-title'},'成长记录'));
+  growthHeading.appendChild(h('p',{class:'profile-section-subtitle'},'每一次探索、记录与倾听，都在成为更好的自己。'));
+  growthSection.appendChild(growthHeading);
+  const growthGrid = h('div',{class:'profile-growth-grid'});
+  growthGrid.appendChild(buildGrowthTreeCard());
+  growthGrid.appendChild(buildBadgesCard());
+  growthSection.appendChild(growthGrid);
+  wrap.appendChild(growthSection);
+
+  if (!p) {
+    const emptyCard = card({padding:'24px',textAlign:'center'});
+    emptyCard.classList.add('profile-empty-card');
+    emptyCard.appendChild(h('div',{style:{fontSize:'48px',marginBottom:'12px'}},'📋'));
+    emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'创建你的个人档案'));
+    emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。所有数据仅保存在本地，随时可以修改或删除。'));
+    emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
+      const initProfile = {nickname:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[],createdAt:new Date().toISOString()};
+      saveProfile(initProfile);
+      render();
+    }));
+    wrap.appendChild(emptyCard);
+    return wrap;
+  }
+
+  const formCard = card({padding:'20px',marginBottom:'12px'});
+  formCard.classList.add('profile-form-card');
+  const profileHeading = h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}});
+  profileHeading.append(uiIcon('user',18),document.createTextNode('个人档案'));
+  formCard.appendChild(profileHeading);
+
+  const fields = [
+    {key:'nickname',label:'昵称',placeholder:'给自己取个名字',type:'text'},
+    {key:'age',label:'年龄',placeholder:'18',type:'number'},
+    {key:'gender',label:'性别',type:'select',options:['男','女']},
+    {key:'grade',label:'年级',type:'select',options:['大一','大二','大三','大四','研一','研二','研三','博士','其他']},
+    {key:'major',label:'专业',placeholder:'计算机科学/心理学/...',type:'text'},
+    {key:'bio',label:'个性签名',placeholder:'一句话介绍自己（可选）',type:'text'},
+  ];
+
+  fields.forEach(f=>{
+    const row = h('div',{class:'profile-field',style:{marginBottom:'14px'}});
+    row.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},f.label));
+    let inp;
+    if(f.type === 'select' && f.options) {
+      // 下拉选择框
+      inp = h('select',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt,fontFamily:'inherit',cursor:'pointer'}});
+      // 添加默认空选项
+      const defaultOpt = h('option',{value:''},'请选择');
+      inp.appendChild(defaultOpt);
+      f.options.forEach(opt=>{
+        const option = h('option',{value:opt},opt);
+        if(p[f.key] === opt) option.selected = true;
+        inp.appendChild(option);
+      });
+      inp.onchange = e=>updateProfile({[f.key]:e.target.value});
+    } else {
+      // 普通输入框
+      inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
+      inp.onchange = e=>updateProfile({[f.key]:e.target.value.trim()});
+    }
+    row.appendChild(inp);
+    formCard.appendChild(row);
+  });
+
+  // Concerns multi-select
+  const concernRow = h('div',{class:'profile-concerns',style:{marginBottom:'14px'}});
+  concernRow.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},'关注议题（可多选）'));
+  const concernTags = ['学业压力','情感困扰','人际关系','家庭问题','焦虑管理','抑郁情绪','自我认知','睡眠问题','职业迷茫','个人成长'];
+  const tagRow = h('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}});
+  concernTags.forEach(tag=>{
+    const isActive = (p.concerns||[]).includes(tag);
+    const tb = btn(tag,{padding:'5px 12px',borderRadius:'14px',fontSize:'12px',fontWeight:'600',border:'1.5px solid '+(isActive?C.brown:C.border),background:isActive?C.brownL:C.card,color:isActive?C.brown:C.sub},()=>{
+      const cur = state.userProfile?.concerns || [];
+      const wasActive = cur.includes(tag);
+      const next = wasActive ? cur.filter(t=>t!==tag) : [...cur,tag];
+      updateProfile({concerns:next});
+      // 局部 DOM 更新，不触发全局重绘
+      const nowActive = next.includes(tag);
+      tb.style.border = '1.5px solid '+(nowActive?C.brown:C.border);
+      tb.style.background = nowActive?C.brownL:C.card;
+      tb.style.color = nowActive?C.brown:C.sub;
+    });
+    tagRow.appendChild(tb);
+  });
+  concernRow.appendChild(tagRow);
+  formCard.appendChild(concernRow);
+
+  const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
+    // 已经通过 onchange 实时保存，这里给视觉反馈
+    saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
+    saveBtn.style.opacity = '0.85';
+    setTimeout(()=>{
+      saveBtn.replaceChildren(uiIcon('save',18),document.createTextNode('保存档案'));
+      saveBtn.style.opacity='1';
+    },1500);
+  });
+  saveBtn.prepend(uiIcon('save',18));
+  formCard.appendChild(saveBtn);
+
+  const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
+    if(confirm('确定删除个人档案吗？测试记录将一并清除。')){
+      updateState({userProfile:null});
+      try{localStorage.removeItem('lx_profile');}catch{}
+      render();
+    }
+  });
+
+  deleteProfileBtn.prepend(uiIcon('trash',15));
+  formCard.appendChild(deleteProfileBtn);
+
+  wrap.appendChild(formCard);
+
+  // Test history: collapsible section, collapsed by default to keep the profile concise.
+  if(p.testHistory && p.testHistory.length>0){
+    const historyCard = card({padding:'0',marginTop:'18px',marginBottom:'8px',overflow:'hidden'});
+    historyCard.classList.add('profile-history-card');
+    const historyHeader = h('div',{class:'profile-history-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
+    historyHeader.appendChild(h('span',{style:{fontSize:'21px',flexShrink:'0'}},'📊'));
+    historyHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'测试历史'));
+    historyHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},p.testHistory.length+' 次测评'));
+    const historyArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
+    historyHeader.appendChild(historyArrow);
+    historyCard.appendChild(historyHeader);
+
+    const historyBody = h('div',{style:{display:'none',padding:'0 12px 8px',borderTop:`1px solid ${C.border}`}});
+    [...p.testHistory].reverse().forEach(t=>{
+      const tc = h('div',{style:{padding:'12px 4px',display:'flex',alignItems:'center',gap:'12px',borderBottom:`1px solid ${C.border}`}});
+      tc.appendChild(h('div',{style:{fontSize:'22px',flexShrink:'0'}},'📋'));
+      const info = h('div',{style:{flex:'1',minWidth:'0'}});
+      info.appendChild(h('div',{style:{fontWeight:'600',fontSize:'13px',color:C.txt}},t.testName));
+      info.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},t.resultTitle+' · '+(t.resultTag||'')));
+      info.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px'}},t.date));
+      tc.appendChild(info);
+      historyBody.appendChild(tc);
+    });
+    historyCard.appendChild(historyBody);
+
+    let historyOpen = false;
+    historyHeader.onclick = () => {
+      historyOpen = !historyOpen;
+      historyBody.style.display = historyOpen ? 'block' : 'none';
+      historyArrow.style.transform = historyOpen ? 'rotate(180deg)' : '';
+      historyHeader.style.background = historyOpen ? C.hoverBg : '';
+    };
+    historyHeader.onmouseenter = () => { if(!historyOpen) historyHeader.style.background = C.hoverBg; };
+    historyHeader.onmouseleave = () => { if(!historyOpen) historyHeader.style.background = ''; };
+    wrap.appendChild(historyCard);
+  }
+
+  return wrap;
+}
+
+  return {renderProfile};
+}
