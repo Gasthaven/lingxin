@@ -38,6 +38,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify quiz catalogue and scoring
+        run: npm run test:quiz
+
       - name: Build frontend
         run: npm run build
 
