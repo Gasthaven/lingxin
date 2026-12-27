@@ -580,13 +580,24 @@ button{color:inherit}
 }
 body.dark .nav-item.active{background:linear-gradient(120deg,#334337,#2D3B30)}
 .nav-item.active .nl{color:var(--green);font-weight:700}
+.nav-item{position:relative}
+.nav-item.active::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  width:4px;
+  height:24px;
+  border-radius:0 4px 4px 0;
+  background:var(--green);
+  transform:translateY(-50%);
+}
 .nav-item:first-child{
   min-height:52px;
   margin-bottom:12px;
-  background:#EEF2EA;
+  background:transparent;
 }
-body.dark .nav-item:first-child{background:#303D32}
-.nav-item:first-child .nl{color:var(--green);font-weight:700}
+body.dark .nav-item:first-child{background:transparent}
 .nav-item:first-child::after{
   content:"AI";
   margin-left:auto;
