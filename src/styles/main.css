@@ -2356,3 +2356,8 @@ body.dark .nav-item:first-child:not(.active){background:transparent}
   color:var(--lx-muted);
   font-weight:600;
 }
+
+
+/* 淡色 Banner 使用深色标题，保证文字对比度与阅读舒适度 */
+.banner.lx-banner h2{color:var(--lx-ink)}
+body.dark .banner.lx-banner h2{color:#F1F2EC}
