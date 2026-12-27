@@ -6,6 +6,7 @@ import { createChatSessionId, upsertChatSession } from './features/chat/history.
 import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange } from './features/quiz/scoring.js';
 import { createInitialState, createAppStore } from './state/store.js';
 import { iconEl, uiIcon } from './ui/icons.js';
+import { createThemeColors, THEME_GRADIENTS } from './ui/theme.js';
 import { h, card, banner, secTitle, btn } from './ui/dom.js';
 import { BADGES, TREE_STAGES, createAchievementService } from './features/achievements/service.js';
 import { buildGrowthStageIllustration } from './features/achievements/illustration.js';
@@ -19,27 +20,8 @@ const API_URL = "https://lingxin-server.onrender.com/api/chat";
 // 若后端切换为 SiliconFlow，请改为 deepseek-ai/DeepSeek-V3
 const MODEL   = "deepseek-chat";
 
-// ─── COLORS ───────────────────────────────────────────────────────────────────
-const LIGHT = {
-  bg:"#F5F2EE", card:"#fff", border:"#EDE9E3",
-  txt:"#2C2C2C", sub:"#888", light:"#bbb",
-  brown:"#B07B3A", brownL:"#F0E4CC",
-  green:"#3D6B5A", greenL:"#D4E8DF",
-  rose:"#8B5A5A",
-};
-const DARK = {
-  bg:"#1A1A1E", card:"#26262C", border:"#38383F",
-  txt:"#EFEFEF", sub:"#999", light:"#555",
-  brown:"#C8894A", brownL:"#2E2014",
-  green:"#4A8A70", greenL:"#1A2E28",
-  rose:"#A07070",
-};
-// C 是动态代理，render() 时自动跟随 darkMode
-const C = new Proxy({}, {
-  get(_, key) {
-    return (typeof state !== 'undefined' && state.darkMode ? DARK : LIGHT)[key];
-  }
-});
+const C = createThemeColors(() => state.darkMode);
+const { G_BROWN, G_GREEN, G_ROSE, G_PURPLE } = THEME_GRADIENTS;
 
 // ─── SHARED SVG ───────────────────────────────────────────────────────────────
 const AI_AVATAR_SVG = '<img class="lx-brand-logo ai-brand-logo" src="./assets/embedded/7602a8025b34.webp" alt="">';
