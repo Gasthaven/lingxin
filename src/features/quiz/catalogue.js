@@ -75,11 +75,7 @@ export const ALL_QUIZZES = [
   {
     id:'attachment',ic:"💕",title:"亲密关系模式探索",desc:"观察依恋焦虑与回避两个维度",
    questions:[],
-   results:[
-    {range:[0,7],title:"安全型依恋 🌟",tag:"安全感充足",desc:"你在亲密关系中有良好的安全感，能够信任伴侣，也能接受短暂的分离和彼此的独立空间。这是最健康的依恋模式。"},
-    {range:[8,15],title:"焦虑型依恋 🌊",tag:"渴望亲密，容易担忧",desc:"你渴望亲密和情感确认，容易因担心被遗弃而产生焦虑。增强自我价值感、培养独立的兴趣爱好，是改善这一模式的关键。"},
-    {range:[16,24],title:"回避型依恋 🌙",tag:"独立保护型",desc:"你倾向于独立和保持情感距离，这往往源于早期的自我保护机制。慢慢练习表达需求、允许自己依赖他人，关系会更滋养你。"},
-   ]},
+   results:[]},
   {
     id:'gad7',ic:"😰",title:"GAD-7 焦虑症状自评",desc:"过去两周焦虑症状筛查 · 不用于诊断",
    questions:[
@@ -484,7 +480,8 @@ export function validateQuizCatalogue() {
     });
     const results=Array.isArray(test.results)?test.results:[];
     const ranges=results.filter(item=>Array.isArray(item.range)).map(item=>item.range).sort((a,b)=>a[0]-b[0]);
-    if(ranges.length&&ranges.length===results.length){
+    const usesDimensionScoring=test.questions.some(question=>Boolean(question.dim));
+    if(!usesDimensionScoring&&ranges.length&&ranges.length===results.length){
       for(const range of ranges) if(range.length!==2||!range.every(Number.isFinite)||range[0]>range[1]) errors.push(test.title+': invalid result range');
       for(let i=1;i<ranges.length;i++) if(ranges[i][0]!==ranges[i-1][1]+1) errors.push(test.title+': result ranges have a gap or overlap');
       const bounds=getQuizScoreBounds(test.questions);
