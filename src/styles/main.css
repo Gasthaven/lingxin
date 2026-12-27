@@ -2204,3 +2204,23 @@ body.dark .mood-btn:hover {
   animation:none;
 }
 
+
+
+/* Chat assistant avatar: show the circular mark alone, without the brown oval/backplate. */
+.chat-shell .avatar{
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+.chat-shell .avatar .lx-brand-logo,
+.chat-shell .avatar .ai-brand-logo{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  animation:none!important;
+  transform:none!important;
+}
