@@ -5127,7 +5127,7 @@ function renderProfile() {
       try{localStorage.removeItem('lx_profile');}catch{}
       render();
     }
-  }));
+  });
 
   deleteProfileBtn.prepend(uiIcon('trash',15));
   formCard.appendChild(deleteProfileBtn);
