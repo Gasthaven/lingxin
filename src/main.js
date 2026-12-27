@@ -2450,10 +2450,6 @@ function saveCurrentChat(msgs) {
   }
 }
 
-const {renderKnowledge} = createKnowledgeRenderer({
-  h, card, btn, banner, secTitle, iconEl, C, state, setState,
-  TIPS, ARTS, buildDailyCard, trackAction, createArticleIllustration
-});
 
 function renderBreathing() {
   const {breathPhase, breathCycle} = state;
@@ -2772,6 +2768,12 @@ function notifyBadge(id) {
 }
 
 const {loadAchievements, saveAchievements, getLocalDayKey, getCurrentMoodStreak, trackAction, getBadgeProgress, getTreeStage} = createAchievementService({storage:localStorage, notifyBadge});
+
+const {renderKnowledge} = createKnowledgeRenderer({
+  h, card, btn, banner, secTitle, iconEl, C, state, setState,
+  TIPS, ARTS, buildDailyCard, trackAction, createArticleIllustration
+});
+
 
 // 成长树使用独立的阶段插画，不再通过通用 Emoji 图标映射取图。
 function renderMood() {
