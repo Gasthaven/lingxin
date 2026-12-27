@@ -78,33 +78,45 @@ try {
   await page.locator('#dark-toggle-btn').click();
   await page.waitForFunction(() => document.body.classList.contains('dark'));
   const articleContrast = await page.evaluate(() => {
-    const selectors = [
-      '.article-practice-card .article-module-eyebrow',
-      '.article-module-title',
-      '.article-practice-list li',
-      '.article-reflection-card .article-module-eyebrow',
-      '.article-reflection-item p',
-      '.article-takeaway .article-module-eyebrow',
-      '.article-takeaway p',
-      '.article-sources-card .article-module-eyebrow',
-      '.article-source-link'
+    const checks = [
+      ['.article-practice-card .article-module-eyebrow','.article-practice-card'],
+      ['.article-module-title','.article-practice-card'],
+      ['.article-practice-list li','.article-practice-card'],
+      ['.article-reflection-card .article-module-eyebrow','.article-reflection-card'],
+      ['.article-reflection-item p','.article-reflection-card'],
+      ['.article-takeaway .article-module-eyebrow','.article-takeaway'],
+      ['.article-takeaway p','.article-takeaway'],
+      ['.article-sources-card .article-module-eyebrow','.article-sources-card'],
+      ['.article-source-link','.article-sources-card']
     ];
-    return selectors.map(selector => {
+    const luminance = (color) => {
+      const values = color.match(/[\\d.]+/g);
+      if (!values || values.length < 3) return null;
+      const channels = values.slice(0,3).map(value => Number(value)/255).map(value => value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4);
+      return 0.2126*channels[0] + 0.7152*channels[1] + 0.0722*channels[2];
+    };
+    const contrast = (foreground,background) => {
+      const a=luminance(foreground), b=luminance(background);
+      if (a===null || b===null) return 0;
+      return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+    };
+    return checks.map(([selector,panelSelector]) => {
       const element = document.querySelector(selector);
-      if (!element) return {selector,missing:true};
+      const panel = document.querySelector(panelSelector);
+      if (!element || !panel) return {selector,missing:true};
       const style = getComputedStyle(element);
+      const panelStyle = getComputedStyle(panel);
       const rect = element.getBoundingClientRect();
       return {
         selector,
         color:style.color,
-        background:style.backgroundColor,
+        background:panelStyle.backgroundColor,
+        contrast:contrast(style.color,panelStyle.backgroundColor),
         visible:rect.width>0 && rect.height>0 && style.display!=='none' && style.visibility!=='hidden' && Number(style.opacity)>0
       };
     });
   });
-  assert(articleContrast.every(item => !item.missing && item.visible),'One or more article blocks are not visible in dark mode: ' + JSON.stringify(articleContrast));
-  const darkPaletteValid = articleContrast.every(item => item.color !== 'rgb(232, 238, 230)' || !['.article-module-title','.article-practice-list li','.article-reflection-item p'].includes(item.selector) || item.visible);
-  assert(darkPaletteValid,'Article dark palette validation failed.');
+  assert(articleContrast.every(item => !item.missing && item.visible && item.contrast>=4.5),'Article dark-mode text must be visible with at least 4.5:1 contrast: ' + JSON.stringify(articleContrast));
   await page.locator('#dark-toggle-btn').click();
   await page.waitForFunction(() => !document.body.classList.contains('dark'));
   await page.locator('#sb-nav button').filter({hasText:'暖心窝'}).click();
