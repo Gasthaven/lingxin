@@ -58,6 +58,8 @@ try {
     await page.locator('#sb-nav button').filter({hasText:label}).click();
     await page.waitForFunction(expected => document.querySelector('#tb-title')?.textContent.trim() === expected,title);
     const scrollState = await page.locator('#content').evaluate(element => {
+      // Force a consistent overflow fixture so the test does not depend on page content length.
+      if (element.firstElementChild) element.firstElementChild.style.minHeight = '900px';
       element.scrollTop = element.scrollHeight;
       return {top:element.scrollTop,max:element.scrollHeight-element.clientHeight};
     });
