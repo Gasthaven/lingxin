@@ -4124,7 +4124,7 @@ function createArticleIllustration(article, variant='hero') {
 }
 
 function renderArticleDetail(article, onBack) {
-  const wrap = h('div',{class:'lx-page lx-page--article-detail',style:{padding:'0',background:C.bg,minHeight:'100%'});
+  const wrap = h('div',{class:'lx-page lx-page--article-detail',style:{padding:'0',background:C.bg,minHeight:'100%'}});
   const inner = h('div',{class:'article-reading-column',style:{padding:'0 4px 24px'}});
   const header = card({padding:'20px',marginBottom:'16px'});
   header.classList.add('article-lead-card');
