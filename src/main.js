@@ -2009,7 +2009,7 @@ const ARTS = [
   },
   {
     "id": "social",
-    "visual": "doorway",
+    "visual": "network",
     "cat": "社交心理",
     "ic": "🗣️",
     "title": "内向、害羞与社交焦虑，不是同一回事",
@@ -2155,7 +2155,7 @@ const ARTS = [
   },
   {
     "id": "family",
-    "visual": "conversation",
+    "visual": "home",
     "cat": "家庭关系",
     "ic": "🏡",
     "title": "和父母发生冲突：如何在亲近中建立边界？",
@@ -2237,7 +2237,7 @@ const ARTS = [
   },
   {
     "id": "counseling",
-    "visual": "two_chairs",
+    "visual": "support",
     "cat": "心理健康常识",
     "ic": "🪑",
     "title": "什么时候可以去做心理咨询？",
@@ -2319,7 +2319,7 @@ const ARTS = [
   },
   {
     "id": "rumination",
-    "visual": "notebook",
+    "visual": "loop",
     "cat": "焦虑与思维",
     "ic": "🌀",
     "title": "脑子停不下来：反刍思维与真正解决问题有什么不同？",
@@ -4069,7 +4069,11 @@ function createArticleIllustration(article, variant='hero') {
     two_chairs:['#F2EDE7','#D8BDA9','#8D9C8B','#C7B5C9'],lamp:['#F1EEE7','#D9C9A9','#879589','#C99D83'],
     storm:['#EEEDE8','#AEBDB7','#7C9290','#D4AF8E'],mirror:['#F1EEE7','#D7C7B8','#91A294','#C5A2A8'],
     mask:['#F0EDE7','#D7C4B6','#899B91','#C7A5A4'],window:['#F0EEE7','#C7D0C5','#879A8C','#E4C991'],
-    walking:['#F0EEE4','#BED0B8','#829B80','#D8AF84']
+    walking:['#F0EEE4','#BED0B8','#829B80','#D8AF84'],
+    home:['#F1EEE6','#D7C5B2','#8C9B88','#D9B58F'],
+    network:['#F0EEE8','#C5D3CC','#7F9A91','#D6BBA0'],
+    support:['#F3EEE8','#D8C7B8','#8D9B91','#C8B4A4'],
+    loop:['#F0EEE8','#C8D2C8','#7F948B','#D8B99A']
   };
   const p=palettes[article.visual]||palettes.sprout;
   const add=(tag,attrs,parent=svg)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,String(v)));parent.appendChild(n);return n;};
@@ -4119,6 +4123,37 @@ function createArticleIllustration(article, variant='hero') {
     case 'walking':
       path('M60 246 Q180 112 300 220 Q400 100 520 205 Q610 142 690 230',p[1],10);path('M100 258 H640',p[2],4);circle(358,105,18,p[3]);
       path('M358 125 L342 177 L382 202 M346 163 L309 185 M350 176 L326 224 M380 202 L410 229',p[2],7);path('M341 143 L395 154',p[2],6);break;
+    case 'home':
+      path('M210 142 L360 52 L510 142',p[2],7);
+      rect(238,139,244,105,9,'#F8F5EE',p[2],5);
+      rect(276,166,52,48,7,p[1],p[2],3);rect(390,166,52,48,7,p[1],p[2],3);
+      rect(337,184,46,60,4,p[3],p[2],3);
+      path('M176 248 Q360 228 544 248',p[1],7);
+      circle(560,100,22,p[3]);path('M560 123 V196 M560 151 l-20 18 M560 151 l20 18',p[2],5);
+      break;
+    case 'network':
+      line(360,148,230,82,p[1],7);line(360,148,495,82,p[1],7);line(360,148,360,238,p[1],7);
+      circle(230,82,42,'#F8F5EE',p[2],5);circle(495,82,42,'#F8F5EE',p[2],5);circle(360,238,42,'#F8F5EE',p[2],5);
+      circle(230,72,10,p[3]);path('M204 105 Q230 82 256 105',p[2],4);
+      circle(495,72,10,p[3]);path('M469 105 Q495 82 521 105',p[2],4);
+      circle(360,228,10,p[3]);path('M334 261 Q360 238 386 261',p[2],4);
+      circle(360,148,30,p[3]);circle(360,148,11,'#F8F5EE');
+      break;
+    case 'support':
+      path('M190 220 Q190 150 250 150 H320 Q345 150 345 180 V230',p[2],5,'#E8E3DA');
+      path('M530 220 Q530 150 470 150 H400 Q375 150 375 180 V230',p[2],5,'#E8E3DA');
+      rect(325,190,70,44,12,p[1],p[2],4);
+      circle(265,102,25,p[3]);circle(455,102,25,p[3]);
+      path('M228 145 Q265 122 302 145 M418 145 Q455 122 492 145',p[2],6);
+      path('M325 168 Q360 140 395 168',p[3],5);
+      path('M190 240 H530',p[2],4);
+      break;
+    case 'loop':
+      path('M470 130 C530 60 600 155 548 212 C510 255 420 250 376 214 C315 164 328 78 392 64 C446 52 475 87 470 130',p[2],8);
+      path('M448 128 C430 97 385 114 390 155 C395 192 442 196 464 173',p[1],7);
+      circle(435,152,18,p[3]);circle(435,152,7,'#F8F5EE');
+      [0,1,2,3,4,5].forEach(i=>circle(265+i*22,70+(i%2)*12,3,p[2]).setAttribute('opacity','.55'));
+      break;
   }
   return svg;
 }
