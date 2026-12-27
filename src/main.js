@@ -1136,51 +1136,29 @@ const DAILY_MINDFULNESS = [
   {title:"给自己一个拥抱",desc:"双手交叉抱住自己的肩膀，轻轻按压，对自己说：你今天很不容易。"},
   {title:"数呼吸",desc:"闭上眼睛，从1数到10，每呼一次气数一个数，思绪跑了就重新从1开始。"},
   {title:"今日一小步",desc:"想一件你今天做到了的小事，哪怕很微小，承认它是真实的进步。"},
-  {title:"放下一个担忧",desc:"// 今日治愈：每位访客独立随机；同一访客当天固定，并尽量避开近期看过的语录
-let _dailyQuoteFallback = null;
-function getDailyQuote(now) {
-  const dateKey = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
-  const storageKey = 'lx_daily_quote_v2';
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-    if (saved && saved.date === dateKey && Number.isInteger(saved.index) && DAILY_QUOTES[saved.index]) {
-      return DAILY_QUOTES[saved.index];
-    }
-    const recent = saved && Array.isArray(saved.recent) ? saved.recent.filter(i => Number.isInteger(i) && i >= 0 && i < DAILY_QUOTES.length) : [];
-    const excluded = new Set(recent.slice(-24));
-    let candidates = DAILY_QUOTES.map((_, i) => i).filter(i => !excluded.has(i));
-    if (!candidates.length) candidates = DAILY_QUOTES.map((_, i) => i);
-    const index = candidates[Math.floor(Math.random() * candidates.length)];
-    localStorage.setItem(storageKey, JSON.stringify({date:dateKey,index,recent:[...recent,index].slice(-24)}));
-    return DAILY_QUOTES[index];
-  } catch {
-    if (!_dailyQuoteFallback || _dailyQuoteFallback.date !== dateKey) {
-      _dailyQuoteFallback = {date:dateKey,index:Math.floor(Math.random()*DAILY_QUOTES.length)};
-    }
-    return DAILY_QUOTES[_dailyQuoteFallback.index];
-  }
-}
+  {title:"放下一个担忧",desc:"选一个现在无法改变的担忧，在心里说：我暂时放下你，等我能处理时再来。"},
+  {title:"伸展脖颈",desc:"慢慢将头向左倾，停留10秒，换右边，再向前低头。感受颈部的舒展。"},
+  {title:"正念一口食物",desc:"吃下一口东西时，完全专注于它的味道、口感和温度，不看手机。"},
+  {title:"今日天气感受",desc:"感受今天的温度和光线，即使在室内，也想象一下外面的空气是什么感觉。"},
+  {title:"列出今日已完成",desc:"写下你今天已经做完的事，哪怕只有起床和吃饭，也写下来。"},
+  {title:"听一首喜欢的歌",desc:"只是听，不做其他事，让音乐带着你走完这三到五分钟。"},
+  {title:"双脚踩地",desc:"感受双脚踩在地面上的重量，提醒自己：我在这里，我是安全的。"},
+  {title:"回忆一个温暖瞬间",desc:"想一个曾经让你感到被关心的瞬间，停留在那个感受里片刻。"},
+  {title:"放慢说话速度",desc:"今天和人说话时，刻意放慢一点速度，感受这种从容。"},
+  {title:"关掉一个通知",desc:"找一个打扰你最多的App，把通知关掉，给自己一些安静的时间。"},
+  {title:"画一个圆",desc:"找纸笔，慢慢画一个圆，不求完美，只是专注于笔在纸上移动的感觉。"},
+  {title:"感谢身体",desc:"感谢你的双手、双脚和心脏，今天它们一直在默默支撑你。"},
+  {title:"一件期待的小事",desc:"想一件近期让你期待的小事，哪怕只是今晚的一顿饭，让它成为今天的动力。"},
+  {title:"闭目30秒",desc:"闭上眼睛，什么都不想，只是感受黑暗和安静，30秒后再睁开。"},
+  {title:"对镜子说句话",desc:"去镜子前，对自己说一句鼓励的话，认真说，不要敷衍。"},
+  {title:"整理一个小角落",desc:"整理桌上或包里的一个小角落，5分钟内完成，感受秩序带来的轻盈。"},
+];
 
 function getDailyContent() {
   const now = new Date();
   const dayIdx = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
   const quote = getDailyQuote(now);
   const mindful = DAILY_MINDFULNESS[dayIdx % DAILY_MINDFULNESS.length];
-  // 渐变配色：7种，每天循环
-  const gradients = [
-    {bg:'linear-gradient(135deg,#C8894A 0%,#E8B87A 100%)',shadow:'rgba(200,137,74,.2)'},
-    {bg:'linear-gradient(135deg,#4A7A68 0%,#7AB8A0 100%)',shadow:'rgba(74,122,104,.2)'},
-    {bg:'linear-gradient(135deg,#8870A8 0%,#B8A0D8 100%)',shadow:'rgba(136,112,168,.2)'},
-    {bg:'linear-gradient(135deg,#A06868 0%,#D09888 100%)',shadow:'rgba(160,104,104,.2)'},
-    {bg:'linear-gradient(135deg,#4A6A8A 0%,#7AAAC8 100%)',shadow:'rgba(74,106,138,.2)'},
-    {bg:'linear-gradient(135deg,#7A8A4A 0%,#AABA78 100%)',shadow:'rgba(122,138,74,.2)'},
-    {bg:'linear-gradient(135deg,#A87848 0%,#D8A878 100%)',shadow:'rgba(168,120,72,.2)'},
-  ];
-  const grad = gradients[dayIdx % gradients.length];
-  return {quote, mindful, grad, dateStr: now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})};
-}
-
-DFULNESS[dayIdx % DAILY_MINDFULNESS.length];
   // 渐变配色：7种，每天循环
   const gradients = [
     {bg:'linear-gradient(135deg,#C8894A 0%,#E8B87A 100%)',shadow:'rgba(200,137,74,.2)'},
