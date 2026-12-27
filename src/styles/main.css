@@ -1910,3 +1910,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .article-section-copy{font-size:14px;line-height:1.95}
   .article-takeaway p{font-size:16px}
 }
+
+
+/* ChatGPT-style send control: soft blue circle with a clear upward arrow. */
+.send-btn,
+.send-btn:hover,
+.send-btn:focus-visible{
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#58A8FF,#2878E8)!important;
+  color:#fff!important;
+  box-shadow:0 3px 10px rgba(45,126,224,.24)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.send-btn svg{
+  width:21px!important;
+  height:21px!important;
+  stroke:currentColor!important;
+  stroke-width:2.2!important;
+}
+.send-btn:active{transform:scale(.92)!important}
