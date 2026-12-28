@@ -926,7 +926,7 @@ function buildDailyCard() {
   const wrap = h('div',{style:{marginBottom:'24px'}});
 
   // Section title
-  wrap.appendChild(secTitle('ui:lightbulb','今日治愈'));
+  wrap.appendChild(secTitle('ui:heart','今日治愈'));
 
   // Main card
   const card2 = h('div',{class:'daily-healing-card',style:{
