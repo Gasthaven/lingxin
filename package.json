@@ -14,7 +14,7 @@
     "test:achievements": "node scripts/check-achievements.mjs",
     "test:agent": "node scripts/check-agent-dispatch.mjs",
     "test:chat-memory": "node scripts/check-chat-memory.mjs",
-    "test:server": "node scripts/check-server-security.mjs"
+    "test:server": "node scripts/check-server-security.mjs && node scripts/check-server-sse.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.0"
