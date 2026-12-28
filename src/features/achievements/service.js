@@ -27,7 +27,7 @@ export function createAchievementService({storage, notifyBadge}) {
 function loadAchievements() {
   try {
     const ach=JSON.parse(storage.getItem('lx_ach')||'{}');
-    if(ach.badgeRulesVersion!==3) {
+    if(ach.badgeRulesVersion!==4) {
       const events=Array.isArray(ach.events)?ach.events:[];
       const profile=(()=>{try{return JSON.parse(storage.getItem('lx_profile')||'{}');}catch{return {};}})();
       const profileQuizKeys=new Set((Array.isArray(profile.testHistory)?profile.testHistory:[]).map(x=>x?.testId||x?.testName).filter(Boolean));
@@ -58,7 +58,7 @@ function loadAchievements() {
       ach.points=dailyPoints+verifiedQuizPoints;
       ach.events=events;
       ach.moodStreak=moodStreak;
-      ach.badgeRulesVersion=3;
+      ach.badgeRulesVersion=4;
       storage.setItem('lx_ach',JSON.stringify(ach));
     }
     return ach;
@@ -136,7 +136,7 @@ function trackAction(type, key='') {
   Object.entries(checks).forEach(([id,ok])=>{
     if(ok&&!ach.badges.includes(id)){ach.badges.push(id);notifyBadge(id);}
   });
-  ach.badgeRulesVersion=3;
+  ach.badgeRulesVersion=4;
   saveAchievements(ach);
   return true;
 }
