@@ -33,6 +33,20 @@ export const LX_ICON_DATA = {
   "🧭": "./assets/embedded/18ff4adfcba2.webp",
   "🏠": "./assets/embedded/9b32a1ba9253.webp",
   "🦉": "./assets/embedded/67b0d4ab8cec.webp"
+
+  // 2026-12 watercolor illustrations: explicit semantic matches
+  "🫁": "./assets/embedded/breathing-lungs.webp",
+  "🌊": "./assets/embedded/pressure-waves.webp",
+  "😰": "./assets/embedded/emotional-cloud.webp",
+  "🧠": "./assets/embedded/neural-brain.webp",
+  "🧬": "./assets/embedded/neural-brain.webp",
+  "🔬": "./assets/embedded/neural-brain.webp",
+  "👥": "./assets/embedded/peer-support.webp",
+  "🤝": "./assets/embedded/peer-support.webp",
+  "🏆": "./assets/embedded/achievement-trophy.webp",
+  "⭐": "./assets/embedded/achievement-trophy.webp",
+  "🌳": "./assets/embedded/growth-tree.webp",
+  "🆘": "./assets/embedded/crisis-support.webp",
 };
 export function iconEl(icon, size=24, extraStyle={}) {
   const src = LX_ICON_DATA[icon];
