@@ -43,8 +43,8 @@
   
   .chat-msgs{padding:16px 13px 12px}
   .bubble{max-width:84%;font-size:13px;padding:12px 15px}
-  .mood-tags{padding:7px 12px 10px;gap:6px}
-  .mood-tag{font-size:10px;padding:7px 11px}
+  .mood-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 12px 11px;gap:8px 7px}
+  .mood-tag{width:100%;min-width:0;text-align:center;font-size:11px;line-height:1.35;padding:8px 4px}
   .chat-input-row{
     padding:10px 12px max(14px,env(safe-area-inset-bottom,14px));
     gap:7px;
@@ -882,21 +882,21 @@ body.dark .chat-input-row .chat-input-shell .style-sel{
     font-size:13px;
   }
   .chat-input-row .chat-input-shell .style-sel{
-    flex-basis:104px;
-    width:104px;
-    max-width:104px;
+    flex-basis:96px;
+    width:96px;
+    max-width:96px;
     height:30px;
-    padding:0 20px 0 6px;
-    font-size:10px;
+    padding:0 17px 0 7px;
+    font-size:12px;
   }
 }
 @media(max-width:380px){
   .chat-input-row .chat-input-shell .style-sel{
-    flex-basis:96px;
-    width:96px;
-    max-width:96px;
-    padding-right:17px;
-    font-size:9px;
+    flex-basis:88px;
+    width:88px;
+    max-width:88px;
+    padding-right:15px;
+    font-size:11px;
   }
 }
 
@@ -1066,46 +1066,3 @@ body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
 
 /* Compact, content-sized pending response bubble. */
 .chat-loading-bubble{max-width:fit-content!important}
-
-
-/* Mobile chat quick-mood prompts: a balanced 3 × 2 grid. */
-@media(max-width:900px){
-  .mood-tags{
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px 7px;
-    padding:8px 12px 11px;
-  }
-  .mood-tags .mood-tag{
-    width:100%;
-    min-width:0;
-    padding:8px 4px;
-    text-align:center;
-    font-size:11px;
-    line-height:1.35;
-  }
-  .mobile-nav button .mi .custom-lx-icon{
-    width:28px!important;
-    height:28px!important;
-  }
-}
-
-/* Give the voice-style selector less width without sacrificing legibility. */
-@media(max-width:520px){
-  .chat-input-row .chat-input-shell .style-sel{
-    flex:0 0 96px;
-    width:96px;
-    max-width:96px;
-    padding:0 17px 0 7px;
-    font-size:12px;
-  }
-}
-@media(max-width:380px){
-  .chat-input-row .chat-input-shell .style-sel{
-    flex-basis:88px;
-    width:88px;
-    max-width:88px;
-    padding-right:15px;
-    font-size:11px;
-  }
-}
