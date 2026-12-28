@@ -2975,7 +2975,7 @@ function renderMood() {
   // Relax
   moodJournalColumn.appendChild(h('div',{class:'mood-section-title',style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'10px'}},'放松练习'));
   const relaxGrid = h('div',{class:'mood-relax-grid',style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'16px'}});
-  [{ic:'🫁',title:'呼吸放松',sub:'跟随引导深呼吸',id:'breath'},{ic:'🌌',title:'冥想引导',sub:'平静内心的练习',id:'meditate'},{ic:'🌻',title:'感恩日记',sub:'记录三件好事',id:'gratitude'},{ic:'🎨',title:'涂鸦释放',sub:'用画笔表达情绪',id:'doodle'}].forEach(r=>{
+  [{ic:'🫁',title:'呼吸放松',sub:'跟随引导深呼吸',id:'breath'},{ic:'🌌',title:'冥想引导',sub:'平静内心的练习',id:'meditate'},{ic:'📝',title:'感恩日记',sub:'记录三件好事',id:'gratitude'},{ic:'🎨',title:'涂鸦释放',sub:'用画笔表达情绪',id:'doodle'}].forEach(r=>{
     const rc = card({padding:'16px',textAlign:'center',cursor:'pointer'});
     rc.onclick=()=>setState({activeRelax:r.id});
     rc.appendChild(iconEl(r.ic,46,{margin:'0 auto 6px'}));
