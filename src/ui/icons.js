@@ -75,6 +75,9 @@ export function iconEl(icon, size=24, extraStyle={}) {
 // 统一的线性界面图标：用于工具栏和操作控件，避免系统 Emoji 风格不一致。
 export function uiIcon(name, size=18) {
   const paths = {
+    'clipboard-list': '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/>',
+    sparkles: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14ZM5 2l.7 1.8L7.5 4.5l-1.8.7L5 7l-.7-1.8L2.5 4.5l1.8-.7L5 2Z"/>',
+    lightbulb: '<path d="M9 18h6m-5 4h4m-5-7.5a6 6 0 1 1 6 0c-.8.6-1 1.3-1 2.5h-4c0-1.2-.2-1.9-1-2.5Z"/>',
     mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
