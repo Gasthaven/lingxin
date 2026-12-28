@@ -13,6 +13,7 @@ import { buildGrowthStageIllustration } from './features/achievements/illustrati
 import { createArticleIllustration } from './features/knowledge/illustrations.js';
 import { createProfileRenderer } from './features/profile/render.js';
 import { createKnowledgeRenderer } from './features/knowledge/render.js';
+import { parseAgentDispatch } from './features/agent/dispatcher.js';
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // 后端代理地址（Render 线上部署）
@@ -1985,8 +1986,12 @@ const SKILL_REGISTRY = (() => {
 
 // ── 层1：意图识别 ── 轻量 250 token，返回结构化 actions 数组 ──────────
 async function agentDispatch(userText, history, signal) {
-  if (signal?.aborted) return null;
+  if (signal?.aborted || !userText?.trim()) return null;
   try {
+    const memorySummary = buildMemorySummary();
+    const memoryInstruction = memorySummary
+      ? memorySummary + '\n基于以上历史，请避免重复推荐已展示的技能，并结合趋势选择更合适的干预。'
+      : '本轮首次推荐。';
     const res = await fetch(API_URL, {
       signal,
       method: 'POST',
@@ -1998,59 +2003,32 @@ async function agentDispatch(userText, history, signal) {
         messages: [
           {
             role: 'system',
-            content: `你是聆心心理健康平台的临床智能调度器。基于心理学专业判断，分析用户的情绪状态和需求层次，从技能库中选出最匹配的干预方案。
-
-评估维度：
-- 情绪类型和潜在心理需求（表面情绪背后的核心心理需求）
-- 严重性（severity）：1-5级，5级为危机状态需立即关注
-- 用户当前处于认知、情绪、还是行为层面的困扰，选择对应层面的干预
-
-只返回纯JSON，不要任何额外文字或代码块符号：
-{"intent":"焦虑|抑郁|压力|失眠|愤怒|孤独|学业|感情|人际|自我认知|放松|积极|危机|中性","severity":1到5,"actions":["chat","技能key"]"}
-
+            content: `你是聆心的对话辅助调度器。根据用户当前表达识别主要需求和严重程度，并从技能库中选择最多2项有实际帮助的技能。
+只返回一个合法JSON对象，不要Markdown代码块或额外文字，结构必须严格为：
+{"intent":"焦虑","severity":2,"actions":["chat","breath"]}
+intent只能是：焦虑、抑郁、压力、失眠、愤怒、孤独、学业、感情、人际、自我认知、放松、积极、危机、中性。
+severity必须是1到5的整数；actions必须是字符串数组，且必须包含chat。
+技能库（只能使用以下key）：
+【心情馆】breath meditate gratitude doodle diary
+【趣测馆】quiz_mbti quiz_stress quiz_eq quiz_phq quiz_love quiz_gad7 quiz_sleep quiz_resilience quiz_ses quiz_bigfive quiz_holland quiz_16pf
+【知愈馆】tip_breath478 tip_grounding tip_sleep tip_morning art_sleep art_roommate art_emotion art_resilience art_adapt art_procrastinate art_breakup art_social art_burnout art_anger art_family art_lonely
+选择1-2个最匹配技能，不要输出技能库以外的key。若存在明确自伤/轻生风险，severity=5且actions只能是["chat"]；普通积极表达或没有明确需求时只返回["chat"]。
 【本轮对话记忆】
-${buildMemorySummary() ? buildMemorySummary() + '\n基于以上历史，请升级推荐（不要重复已推荐的技能），并综合趋势选择更深入的干预。' : '本轮首次推荐。'}
-
-技能库（按场景选1-2个最匹配的，chat必须包含）：
-【心情馆放松】breath(呼吸) meditate(冥想) gratitude(感恩日记) doodle(涂鸦) diary(心情日记)
-【趣测馆-热门】quiz_mbti(性格) quiz_stress(压力) quiz_eq(情绪能力自我观察) quiz_phq(PHQ-9抑郁)
-【趣测馆-全部】quiz_love(亲密关系模式探索) quiz_gad7(GAD-7焦虑症状) quiz_sleep(睡眠习惯自查) quiz_resilience(心理适应与恢复力) quiz_ses(自尊感受自评) quiz_bigfive(大五人格OCEAN) quiz_holland(霍兰德职业兴趣RIASEC) quiz_16pf(16维人格特质探索)
-【知愈馆-贴士】tip_breath478(呼吸法) tip_grounding(落地法) tip_sleep(睡前冥想) tip_morning(晨间正念)
-【知愈馆-科普】art_sleep(失眠机制) art_roommate(室友沟通) art_emotion(情绪系统) art_resilience(失败后站起来) art_adapt(大一适应) art_procrastinate(学习动力) art_breakup(失恋) art_social(社恐) art_burnout(倦怠) art_anger(愤怒) art_family(家庭冲突) art_lonely(孤独)
-
-选择原则：
-- 焦虑/紧张 → breath或tip_breath478 + quiz_gad7
-- 抑郁/低落/失去兴趣 → quiz_phq + meditate 或 art_emotion
-- 失眠/睡不着 → tip_sleep 或 art_sleep
-- 压力大/撑不住 → quiz_stress + breath 或 art_resilience
-- 情感/失恋/暗恋 → art_breakup 或 quiz_love
-- 室友/人际矛盾 → art_roommate 或 art_social
-- 孤独/被孤立 → art_lonely + meditate
-- 愤怒/情绪爆发 → art_anger + breath
-- 学业/拖延/挂科 → art_procrastinate + quiz_stress
-- 大一/适应困难 → art_adapt
-- 倦怠/什么都不想做 → art_burnout + diary
-- 想了解自己/自我认知 → quiz_bigfive 或 quiz_ses
-- 职业迷茫/不知道适合什么 → quiz_holland
-- 想深入了解性格 → quiz_mbti 或 quiz_16pf
-- 自尊心低/觉得自己不够好 → quiz_ses
-- 想放松 → doodle 或 gratitude
-- 父母矛盾 → art_family
-- 危机信号(不想活/轻生) → 只返回chat，severity=5
-- 积极/没啥事 → 只返回chat`
+${memoryInstruction}`
           },
-          ...history.slice(-4).map(m => ({ role: m.role==='ai'?'assistant':'user', content: m.text })),
-          { role: 'user', content: userText }
+          ...(Array.isArray(history) ? history.slice(-4) : []).filter(m => m && typeof m.text === 'string').map(m => ({
+            role: m.role === 'ai' ? 'assistant' : 'user',
+            content: m.text
+          })),
+          { role: 'user', content: userText.trim() }
         ]
       })
     });
     if (!res.ok) return null;
     const data = await res.json();
-    const raw = (data.choices?.[0]?.message?.content || '').trim();
-    const clean = raw.replace(/^```json\s*/i,'').replace(/^```/,'').replace(/```$/,'').trim();
-    return JSON.parse(clean);
-  } catch(e) {
-    console.warn('[聆心 Agent] dispatch失败，降级:', e.message);
+    return parseAgentDispatch(data.choices?.[0]?.message?.content, Object.keys(SKILL_REGISTRY));
+  } catch (e) {
+    if (e.name !== 'AbortError') console.warn('[聆心 Agent] dispatch失败，降级:', e.message);
     return null;
   }
 }
@@ -2131,9 +2109,9 @@ function appendAgentSkillCards(actions, msgsDiv, isRestore) {
   const registry = SKILL_REGISTRY;
 
   // 去重：过滤掉本轮对话已推荐过的技能（恢复模式下跳过去重）
-  const skillsToShow = (actions || [])
+  const skillsToShow = [...new Set(actions || [])]
     .filter(a => a !== 'chat' && registry[a] && (isRestore || !_agentShownSkills.has(a)))
-    .slice(0, 3);
+    .slice(0, 2);
   if (skillsToShow.length === 0) return;
 
   // 记入去重集合（恢复模式不重复记入）
@@ -2407,9 +2385,9 @@ async function sendAI(userMsg, aiCtx) {
         const msgsDiv = document.querySelector('.chat-msgs');
         if (msgsDiv) {
           const registry = SKILL_REGISTRY;
-          const shown = dispatch.actions.filter(a => a !== 'chat' && registry[a] && !_agentShownSkills.has(a));
+          const shown = [...new Set(dispatch.actions)].filter(a => a !== 'chat' && registry[a] && !_agentShownSkills.has(a));
           appendAgentSkillCards(dispatch.actions, msgsDiv);
-          agentMemoryRecord(dispatch, registry, shown);
+          if (shown.length) agentMemoryRecord(dispatch, registry, shown);
         }
       }, 80);
     }
