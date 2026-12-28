@@ -11,14 +11,14 @@ const knowledgeEvents = Array.from({length:10},(_,i)=>({
   type:'knowledge', key:`article-${i+1}`, date:`2026-12-${String(i+1).padStart(2,'0')}`, hour:12
 }));
 const storage = new MemoryStorage({
-  lx_ach: JSON.stringify({badgeRulesVersion:2,events:knowledgeEvents,badges:[],points:10}),
+  lx_ach: JSON.stringify({badgeRulesVersion:4,events:knowledgeEvents,badges:[],points:10}),
   lx_profile: JSON.stringify({})
 });
 const notifications = [];
 const service = createAchievementService({storage,notifyBadge:id=>notifications.push(id)});
 
 let ach = service.loadAchievements();
-assert.equal(ach.badgeRulesVersion,3,'migration must persist the current badge rules version');
+assert.equal(ach.badgeRulesVersion,4,'migration must persist the current badge rules version');
 assert.ok(ach.badges.includes('knowledge5'),'five or more distinct verified articles must unlock knowledge5 during migration');
 assert.ok(!ach.badges.includes('knowledge20'),'ten articles must not unlock the twelve-article tier');
 assert.equal(service.getBadgeProgress('knowledge5',ach).current,10,'progress must count distinct article IDs');
