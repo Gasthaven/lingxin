@@ -1651,9 +1651,9 @@ function renderQuiz() {
     }
   }
 
-  wrap.appendChild(secTitle('🔥','热门测试'));
+  wrap.appendChild(secTitle('🎭','热门测试'));
   wrap.appendChild(buildQuizGrid());
-  wrap.appendChild(secTitle('📋','全部测试'));
+  wrap.appendChild(secTitle('📚','全部测试'));
   ALL_QUIZZES.forEach(q=>{
     const el = card({padding:'14px 16px',display:'flex',alignItems:'center',gap:'14px',marginBottom:'8px',cursor:'pointer'});
     el.classList.add('quiz-list-card');
@@ -1923,11 +1923,11 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'mood',activeRelax:'breath', returnTo:'chat'}) },
     meditate:  { icon:'🌌', label:'冥想引导',     desc:'5分钟正念冥想',        module:'心情馆',
                  action:()=>setState({page:'mood',activeRelax:'meditate', returnTo:'chat'}) },
-    gratitude: { icon:'🌻', label:'感恩日记',     desc:'记录三件好事',         module:'心情馆',
+    gratitude: { icon:'🌸', label:'感恩日记',     desc:'记录三件好事',         module:'心情馆',
                  action:()=>setState({page:'mood',activeRelax:'gratitude', returnTo:'chat'}) },
     doodle:    { icon:'🎨', label:'涂鸦释放',     desc:'用画笔表达情绪',       module:'心情馆',
                  action:()=>setState({page:'mood',activeRelax:'doodle', returnTo:'chat'}) },
-    diary:     { icon:'📓', label:'心情日记',     desc:'记录今天的心情',       module:'心情馆',
+    diary:     { icon:'📝', label:'心情日记',     desc:'记录今天的心情',       module:'心情馆',
                  action:()=>setState({page:'mood',activeRelax:null, returnTo:'chat'}) },
 
     // ── 趣测馆：热门测试（QUIZZES）──
@@ -1975,13 +1975,13 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'knowledge',kDetail:ARTS[1], returnTo:'chat'}) },
     art_emotion: { icon:'🌊', label:'认识情绪调节系统', desc:'读懂情绪神经机制',    module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[2], returnTo:'chat'}) },
-    art_resilience:{ icon:'💪', label:'失败后如何站起来', desc:'心理弹性的科学',   module:'知愈馆',
+    art_resilience:{ icon:'🌱', label:'失败后如何站起来', desc:'心理弹性的科学',   module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[3], returnTo:'chat'}) },
-    art_adapt:   { icon:'🎓', label:'大一入学焦虑很正常', desc:'平稳度过适应期',   module:'知愈馆',
+    art_adapt:   { icon:'🌿', label:'大一入学焦虑很正常', desc:'平稳度过适应期',   module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[4], returnTo:'chat'}) },
     art_procrastinate:{ icon:'📚', label:'越来越不会学习？', desc:'学习动力背后的心理', module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[5], returnTo:'chat'}) },
-    art_breakup: { icon:'💛', label:'失恋后我能做什么', desc:'科学地走出分手痛苦',  module:'知愈馆',
+    art_breakup: { icon:'💕', label:'失恋后我能做什么', desc:'科学地走出分手痛苦',  module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[6], returnTo:'chat'}) },
     art_social:  { icon:'👥', label:'社恐了怎么办',   desc:'内向、害羞与社交焦虑', module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[7], returnTo:'chat'}) },
@@ -1991,7 +1991,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'knowledge',kDetail:ARTS[9], returnTo:'chat'}) },
     art_family:  { icon:'🏠', label:'和父母吵架了怎么办', desc:'家庭冲突的应对',   module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[10], returnTo:'chat'}) },
-    art_lonely:  { icon:'🫂', label:'为什么会感到孤独', desc:'孤独感背后的心理机制', module:'知愈馆',
+    art_lonely:  { icon:'👥', label:'为什么会感到孤独', desc:'孤独感背后的心理机制', module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS.find(a=>a.title.includes('孤独'))||ARTS[0], returnTo:'chat'}) },
   };
 })();
@@ -2185,7 +2185,7 @@ function appendAgentSkillCards(actions, msgsDiv, isRestore) {
       const ico = document.createElement('div');
       ico.style.cssText = `width:34px;height:34px;border-radius:10px;background:${ms.light};
         display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;`;
-      ico.textContent = sk.icon;
+      ico.appendChild(iconEl(sk.icon,28));
 
       // 文字
       const info = document.createElement('div');
@@ -3234,7 +3234,7 @@ function render() {
     NAV_ITEMS.forEach(it=>{
       const b = document.createElement('button');
       if(state.page===it.id) b.className='active';
-      const mi3=document.createElement('span');mi3.className='mi';mi3.appendChild(iconEl(it.ic,24));mi3.style.filter=state.page===it.id?'none':'grayscale(60%) opacity(.7)';
+      const mi3=document.createElement('span');mi3.className='mi';mi3.appendChild(iconEl(it.ic,28));mi3.style.filter=state.page===it.id?'none':'grayscale(60%) opacity(.7)';
       const ml3=document.createElement('span');ml3.className='ml';ml3.textContent=it.lb;
       b.appendChild(mi3);b.appendChild(ml3);
       if(state.page===it.id){const dot=document.createElement('div');dot.className='mdot';b.appendChild(dot);}
