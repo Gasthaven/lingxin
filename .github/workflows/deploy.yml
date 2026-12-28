@@ -71,10 +71,26 @@ jobs:
           test -d dist/assets
           echo "Production build completed successfully."
 
-      - name: Install Chromium for browser regression
-        run: |
-          npm install --no-save --package-lock=false playwright@1.66.1
-          npx playwright install --with-deps chromium
+      # Browser binaries are cached separately from npm dependencies.
+      # Bump this cache key whenever the pinned Playwright version changes.
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.66.1
+
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-chromium-1.66.1
+
+      # GitHub-hosted runners are fresh VMs, so system libraries still need setup.
+      # The large Chromium download runs only when the browser cache is cold.
+      - name: Install Playwright system dependencies
+        run: npx playwright install-deps chromium
+
+      - name: Download Chromium (cache miss only)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
 
       - name: Run desktop and mobile browser smoke tests
         run: npm run test:e2e
