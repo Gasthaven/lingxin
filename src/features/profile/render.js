@@ -95,6 +95,8 @@ function buildBadgesCard() {
 
 function renderProfile() {
   const p = state.userProfile;
+  // 表单使用独立草稿；只有点击“保存档案”才写入持久化存储。
+  let draft = p ? {...p, concerns:[...(p.concerns||[])], testHistory:[...(p.testHistory||[])]} : null;
   const wrap = h('div',{class:'lx-page lx-page--profile',style:{padding:'4px 0 20px'}});
 
   // Back button when coming from another page
@@ -132,7 +134,7 @@ function renderProfile() {
     emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。你可以随时修改或删除档案。'));
     emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
       const initProfile = {nickname:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[],createdAt:new Date().toISOString()};
-      saveProfile(initProfile);
+      setState({userProfile:initProfile});
       render();
     }));
     wrap.appendChild(emptyCard);
@@ -169,11 +171,11 @@ function renderProfile() {
         if(p[f.key] === opt) option.selected = true;
         inp.appendChild(option);
       });
-      inp.onchange = e=>updateProfile({[f.key]:e.target.value});
+      inp.onchange = e=>{ draft[f.key]=e.target.value; };
     } else {
       // 普通输入框
       inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
-      inp.onchange = e=>updateProfile({[f.key]:e.target.value.trim()});
+      inp.onchange = e=>{ draft[f.key]=e.target.value.trim(); };
     }
     row.appendChild(inp);
     formCard.appendChild(row);
@@ -187,10 +189,10 @@ function renderProfile() {
   concernTags.forEach(tag=>{
     const isActive = (p.concerns||[]).includes(tag);
     const tb = btn(tag,{padding:'5px 12px',borderRadius:'14px',fontSize:'12px',fontWeight:'600',border:'1.5px solid '+(isActive?C.brown:C.border),background:isActive?C.brownL:C.card,color:isActive?C.brown:C.sub},()=>{
-      const cur = state.userProfile?.concerns || [];
+      const cur = draft.concerns || [];
       const wasActive = cur.includes(tag);
       const next = wasActive ? cur.filter(t=>t!==tag) : [...cur,tag];
-      updateProfile({concerns:next});
+      draft.concerns = next;
       // 局部 DOM 更新，不触发全局重绘
       const nowActive = next.includes(tag);
       tb.style.border = '1.5px solid '+(nowActive?C.brown:C.border);
@@ -203,7 +205,8 @@ function renderProfile() {
   formCard.appendChild(concernRow);
 
   const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
-    // 已经通过 onchange 实时保存，这里给视觉反馈
+    // 统一提交草稿，避免填写过程中的自动保存。
+    saveProfile({...draft, concerns:[...(draft.concerns||[])], testHistory:[...(draft.testHistory||[])]});
     saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
     saveBtn.style.opacity = '0.85';
     setTimeout(()=>{
@@ -213,6 +216,14 @@ function renderProfile() {
   });
   saveBtn.prepend(uiIcon('save',18));
   formCard.appendChild(saveBtn);
+
+  const cancelSaveBtn = btn('取消保存',{width:'100%',padding:'12px',background:'none',color:C.sub,border:'1px solid '+C.border,borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px'},()=>{
+    if (!p) {
+      setState({userProfile:null});
+    }
+    render();
+  });
+  formCard.appendChild(cancelSaveBtn);
 
   const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
     if(confirm('确定删除个人档案吗？测试记录将一并清除。')){
