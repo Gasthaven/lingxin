@@ -1064,6 +1064,5 @@ body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
 }
 
 
-/* Avatar-free chat loading alignment */
-.chat-loading-row .chat-message-line{justify-content:flex-start}
+/* Compact, content-sized pending response bubble. */
 .chat-loading-bubble{max-width:fit-content!important}
