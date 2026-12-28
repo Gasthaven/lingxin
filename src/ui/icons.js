@@ -87,7 +87,15 @@ export function uiIcon(name, size=18) {
     trash: '<path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>',
     send: '<path d="M12 19V5m-7 7 7-7 7 7"/>',
     save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8V3"/>',
-    check: '<path d="m5 12 4 4L19 6"/>'
+    check: '<path d="m5 12 4 4L19 6"/>',
+    archive: '<path d="M3 7h18v13H3z"/><path d="M2 4h20v3H2zM9 11h6"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m8 14 4-4 3 3 5-6"/>',
+    'mood-1': '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><path d="M8 17c1.1-1.6 2.4-2.4 4-2.4s2.9.8 4 2.4"/>',
+    'mood-2': '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><path d="M8.5 16.5c1-.9 2.2-1.4 3.5-1.4s2.5.5 3.5 1.4"/>',
+    'mood-3': '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><path d="M8.5 16h7"/>',
+    'mood-4': '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><path d="M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>',
+    'mood-5': '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r=".7" fill="currentColor" stroke="none"/><path d="M8 14.5c1.1 1.8 2.4 2.7 4 2.7s2.9-.9 4-2.7"/>',
   };
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');
