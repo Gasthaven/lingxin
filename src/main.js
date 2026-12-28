@@ -1669,7 +1669,7 @@ function renderQuiz() {
 function renderChat() {
   const {chatMsgs, chatInput, chatLoading} = state;
 
-  const wrap = h('div',{style:{display:'flex',flex:'1',minHeight:'0'}});
+  const wrap = h('div',{class:'lx-chat-page',style:{display:'flex',flex:'1',minHeight:'0'}});
 
   // 聊天区占满整个内容宽度（移除空白的左侧栏，历史记录改为弹层式切换）
   const chatRight = h('div',{class:'chat-right lx-chat-workspace'});
