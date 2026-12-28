@@ -1066,3 +1066,14 @@ body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
 
 /* Compact, content-sized pending response bubble. */
 .chat-loading-bubble{max-width:fit-content!important}
+
+/* Chat composer meets the mobile tab bar without a dead spacer. */
+@media(max-width:900px){
+  #content:has(.lx-chat-page){
+    padding-bottom:0!important;
+    scroll-padding-bottom:0;
+  }
+  .lx-chat-page .chat-input-row{
+    padding-bottom:0!important;
+  }
+}
