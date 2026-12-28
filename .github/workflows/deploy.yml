@@ -48,6 +48,9 @@ jobs:
       - name: Verify quiz catalogue and scoring
         run: npm run test:quiz
 
+      - name: Verify achievement rules and notifications
+        run: npm run test:achievements
+
       - name: Verify Agent dispatcher output
         run: npm run test:agent
 
