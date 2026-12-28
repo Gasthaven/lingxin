@@ -47,6 +47,9 @@ jobs:
       - name: Verify quiz catalogue and scoring
         run: npm run test:quiz
 
+      - name: Verify Agent dispatcher output
+        run: npm run test:agent
+
       - name: Verify CSS cascade and theme tokens
         run: npm run test:css
 
