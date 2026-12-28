@@ -3104,8 +3104,6 @@ function renderAbout() {
   const infoCard = card({overflow:'hidden',marginBottom:'12px'});
   [
     {ic:'👥',lb:'团队介绍',sub:'我们是一群热爱心理健康事业的大学生开发者，用技术传递温暖'},
-    {ic:'📧',lb:'联系方式 · 邮箱',sub:'hual54462@gmail.com'},
-    {ic:'📞',lb:'联系方式 · 电话',sub:'19712252959'},
     {ic:'✨',lb:'特别鸣谢',sub:'感谢每一位关注、使用和支持聆心的人。'},
   ].forEach((it,i,arr)=>{
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i<arr.length-1?`1px solid ${C.border}`:'none'}});
