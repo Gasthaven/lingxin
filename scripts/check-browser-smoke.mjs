@@ -139,7 +139,7 @@ try {
     await route.fulfill({
       status:200,
       contentType:'text/event-stream',
-      body:'data: {"choices":[{"delta":{"content":"收到，我在。"}}]}\\n\\ndata: [DONE]\\n\\n'
+      body:'data: {"choices":[{"delta":{"content":"收到，我在。"}}]}\n\ndata: [DONE]\n\n'
     });
   });
   await page.locator('.chat-input').fill('检查加载提示');
