@@ -7,7 +7,7 @@ export const BADGES = [
   {id:'breathe10',   ic:'🫁', name:'呼吸练习者', desc:'完成5次呼吸练习',       tier:1, condition:'完整完成5次呼吸练习'},
   {id:'chat20',      ic:'💬', name:'倾诉达人',   desc:'发送30条聊天消息',      tier:1, condition:'累计发送30条聊天消息'},
   // 进阶徽章：鼓励长期、持续且多样化的使用
-  {id:'quiz10',      ic:'🏆', name:'深度探索者', desc:'完成全部4种心理测试',   tier:2, condition:'完成全部4种不同的心理测试'},
+  {id:'quiz10',      ic:'🏆', name:'深度探索者', desc:'完成4种不同的心理测试', tier:2, condition:'完成4种不同的心理测试'},
   {id:'mood30',      ic:'🌳', name:'心灵守护者', desc:'连续30天记录心情',      tier:2, condition:'连续30天记录心情'},
   {id:'dawnbreak',   ic:'🌅', name:'晨光使者',   desc:'在10个不同清晨使用聊天',tier:2, condition:'在06:00—08:00时段，至少10个不同日期发送消息'},
   {id:'knowledge20', ic:'📖', name:'知识智者',   desc:'阅读12篇不同的心理科普',tier:2, condition:'阅读12篇不同的心理科普文章'},

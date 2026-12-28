@@ -8,6 +8,7 @@ export function createKnowledgeRenderer(dependencies) {
 function renderArticleDetail(article, onBack) {
   const wrap = h('div',{class:'lx-page lx-page--article-detail',style:{padding:'0',background:C.bg,minHeight:'100%'}});
   const inner = h('div',{class:'article-reading-column',style:{padding:'0 4px 24px'}});
+  if (typeof onBack === 'function') inner.appendChild(btn('← 返回知愈馆',{background:'none',border:'none',color:C.brown,fontSize:'13px',fontWeight:'600',padding:'8px 0',marginBottom:'8px'},onBack));
   const header = card({padding:'20px',marginBottom:'16px'});
   header.classList.add('article-lead-card');
   header.appendChild(h('div',{style:{fontSize:'11px',color:C.brown,fontWeight:'700',marginBottom:'8px',letterSpacing:'.08em'}},article.cat));
@@ -61,12 +62,27 @@ function renderArticleDetail(article, onBack) {
   const note=h('div',{class:'article-editorial-note'});
   note.appendChild(h('span',null,'说明'));
   note.appendChild(h('p',null,'本文用于心理健康知识普及与自我理解，不替代专业评估、诊断或治疗。每个人的经历和处境不同，练习不必强迫完成；当困扰持续影响生活时，寻求专业支持是值得的选择。'));
-  inner.appendChild(note);wrap.appendChild(inner);return wrap;
+  inner.appendChild(note);
+  wrap.appendChild(inner);
+  // 只有真正滚动到文章末尾才计入阅读，打开卡片本身不再解锁阅读徽章。
+  const viewport = document.getElementById('content');
+  if (article.id && viewport) {
+    const markRead = () => {
+      if (!viewport.contains(wrap)) { viewport.removeEventListener('scroll',markRead); return; }
+      if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 24) {
+        trackAction('knowledge',article.id);
+        viewport.removeEventListener('scroll',markRead);
+      }
+    };
+    viewport.addEventListener('scroll',markRead,{passive:true});
+    requestAnimationFrame(markRead);
+  }
+  return wrap;
 }
 
 function renderKnowledge() {
   const {kDetail, kShowAll} = state;
-  if(kDetail) return renderArticleDetail(kDetail, ()=>setState({kDetail:null}));
+  if(kDetail) return renderArticleDetail(kDetail, ()=>setState({kDetail:null,page:state.returnTo||state.page,returnTo:null}));
 
   const wrap = h('div',{class:'lx-page lx-page--knowledge',style:{padding:'4px 0 20px'}});
   wrap.appendChild(banner('g-green','KNOWLEDGE · 知愈馆','知识治愈心灵',['小贴士 · 心理科普 · 正念练习','让专业知识守护你的每一天'],'📚'));
@@ -94,7 +110,7 @@ function renderKnowledge() {
   (kShowAll?ARTS:ARTS.slice(0,2)).forEach(a=>{
     const el=card({padding:'14px 16px',marginBottom:'8px',display:'flex',gap:'12px',cursor:'pointer'});
     el.classList.add('knowledge-article-card');
-    el.onclick=()=>{trackAction('knowledge',a.id);setState({kDetail:a});};
+    el.onclick=()=>setState({kDetail:a});
     const visual=h('div',{class:'knowledge-article-art'});
     visual.appendChild(createArticleIllustration(a,'thumb'));el.appendChild(visual);
     const info=h('div',{class:'knowledge-article-info'});

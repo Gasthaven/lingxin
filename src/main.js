@@ -110,6 +110,7 @@ function buildMemoryContext() {
     const tests = p.testHistory.map(t => {
       let line = `${t.date} ${t.testName}：${t.resultTitle}`;
       if (t.resultTag) line += `（${t.resultTag}）`;
+      if (t.safetyFlag) line += '；安全提醒：PHQ-9第9题报告了死亡或自伤想法，后续对话应优先确认当下安全并鼓励寻求现实支持。';
       if (t.resultDesc) line += `\n  结果描述：${t.resultDesc.slice(0,120)}`;
       return line;
     }).join('\n');
@@ -1271,7 +1272,8 @@ function renderQuizResultFooter() {
   const fbBtn = btn('💬 告诉 AI 我的结果',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',marginTop:'10px'},()=>{
     const result = state.quizResult || {};
     const dimensions = result.dimScores ? '；维度得分：'+Object.entries(result.dimScores).map(([k,v])=>k+' '+v).join('、') : '';
-    const summary = (state.quizActive ? state.quizActive.title : '心理测评')+'结果：'+(result.title||'已完成')+'；'+(result.tag||'')+'；'+(result.desc||'')+dimensions+'。请将其作为用户自我报告的信息参考，不要据此作诊断。';
+    const safetyContext = result.safetyFlag ? '；重要安全信息：用户在PHQ-9第9题报告过去两周出现过死亡或伤害自己的想法，请优先确认其当前安全，鼓励联系可信任的人及专业支持' : '';
+    const summary = (state.quizActive ? state.quizActive.title : '心理测评')+'结果：'+(result.title||'已完成')+'；'+(result.tag||'')+'；'+(result.desc||'')+dimensions+safetyContext+'。请将其作为用户自我报告的信息参考，不要据此作诊断。';
     agentSkillCompleted(state.quizActive ? state.quizActive.title : '心理测评', summary);
   });
   foot.appendChild(fbBtn);
@@ -1363,7 +1365,7 @@ function renderQuiz() {
     res.appendChild(h('p',{style:{color:'rgba(255,255,255,.9)',lineHeight:'1.8',fontSize:'14px',margin:'0'}},quizResult.desc));
     wrap.appendChild(res);
 
-    if (quizActive?.title?.includes('PHQ-9') && Number(quizAns?.[8]||0) > 0) {
+    if (quizResult.safetyFlag === true || (quizActive?.id === 'phq' && Number(quizAns?.[8]||0) > 0)) {
       const safety = card({padding:'16px',marginBottom:'14px',border:'1px solid #D99A75',background:'#FFF7F1'});
       safety.appendChild(h('div',{style:{fontWeight:'800',fontSize:'14px',color:'#8A442B',marginBottom:'7px'}},'关于第9题：请把你的安全放在第一位'));
       safety.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.txt,margin:'0 0 8px'}},'你表示过去两周出现过死亡或伤害自己的想法。无论总分是多少，这一回答都值得被认真对待。请尽快告诉一位可信任的人，并联系学校心理中心或专业医疗人员，进行面对面的进一步评估。'));
@@ -1570,6 +1572,7 @@ function renderQuiz() {
             else r.tag = (r.tag ? r.tag+' · ' : '')+'本次得分：'+total+'/'+maxScore;
           }
           if (r) {
+            if (quizActive.id === 'phq') r.safetyFlag = Number(quizAns?.[8] || 0) > 0;
             trackAction('quiz',quizActive.id);
             setState({quizResult:r});
           }
@@ -1586,6 +1589,7 @@ function renderQuiz() {
               date:new Date().toLocaleDateString('zh-CN'),
               testId:quizActive.id,
               testName:quizActive.title,
+              safetyFlag:r.safetyFlag === true,
               resultTitle:resultSummary,
               resultTag:r.tag||'',
               resultDesc:r.desc||'',
@@ -2254,7 +2258,8 @@ async function sendAI(userMsg, aiCtx) {
   setState({chatMsgs:newMsgs, chatInput:'', chatLoading:true});
 
   const presetReply = localReply(t);
-  const crisisSignal = /(想自杀|要自杀|自杀念头|不想活了|不想活|想死|轻生|结束生命|结束自己的生命|自残|自伤|伤害自己|割腕|寻死|suicid(?:e|al)|self[- ]?harm)/i.test(t);
+  const crisisPattern = /(想自杀|要自杀|自杀念头|不想活了|不想活|想死|轻生|结束生命|结束自己的生命|自残|自伤|伤害自己|割腕|寻死|suicid(?:e|al)|self[- ]?harm)/i;
+  const crisisSignal = crisisPattern.test(t) || crisisPattern.test(aiCtx || '') || /PHQ-9第9题.*(死亡|自伤)|安全提醒.*自伤/.test(aiCtx || '');
 
   // 当前消息单独传入调度器，历史中只保留此前消息，避免重复计算。
   const dispatchPromise = crisisSignal ? Promise.resolve({intent:'危机',severity:5,actions:['chat']}) : agentDispatch(t,newMsgs.slice(0,-1).slice(-4),signal);
