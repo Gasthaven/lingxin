@@ -53,6 +53,8 @@ jobs:
 
       - name: Verify Agent dispatcher output
         run: npm run test:agent
+      - name: Verify chat memory isolation and first-contact behavior
+        run: npm run test:chat-memory
 
       - name: Verify backend request safeguards
         run: npm run test:server
