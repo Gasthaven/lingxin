@@ -32,7 +32,7 @@ export const LX_ICON_DATA = {
   "🎨": "./assets/embedded/d922dfa82e9b.webp",
   "🧭": "./assets/embedded/18ff4adfcba2.webp",
   "🏠": "./assets/embedded/9b32a1ba9253.webp",
-  "🦉": "./assets/embedded/67b0d4ab8cec.webp"
+  "🦉": "./assets/embedded/67b0d4ab8cec.webp",
 
   // 2026-12 watercolor illustrations: explicit semantic matches
   "🫁": "./assets/embedded/breathing-lungs.webp",
