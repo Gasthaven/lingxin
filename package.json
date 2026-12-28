@@ -13,6 +13,7 @@
     "test:state": "node scripts/check-state-store.mjs",
     "test:achievements": "node scripts/check-achievements.mjs",
     "test:agent": "node scripts/check-agent-dispatch.mjs",
+    "test:chat-memory": "node scripts/check-chat-memory.mjs",
     "test:server": "node scripts/check-server-security.mjs"
   },
   "devDependencies": {
