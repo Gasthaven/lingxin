@@ -1931,7 +1931,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'mood',activeRelax:null, returnTo:'chat'}) },
 
     // ── 趣测馆：热门测试（QUIZZES）──
-    quiz_mbti: { icon:'quiz-mbti-watercolor', label:'MBTI 风格偏好探索', desc:'观察四组偏好倾向（非官方测评）',    module:'趣测馆',
+    quiz_mbti: { icon:'🎭', label:'MBTI 风格偏好探索', desc:'观察四组偏好倾向（非官方测评）',    module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='mbti'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},
     quiz_stress:{ icon:'🌊', label:'近期压力与身心状态自查', desc:'自编问卷，仅作状态观察',     module:'趣测馆',
                  action:()=>{ const q=QUIZZES.find(x=>x.id==='stress'); if(q) setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,page:'quiz',returnTo:'chat'}); }},

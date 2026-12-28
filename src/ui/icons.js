@@ -35,7 +35,6 @@ export const LX_ICON_DATA = {
   "🦉": "./assets/embedded/67b0d4ab8cec.webp",
 
   // 2026-12 watercolor illustrations: explicit semantic matches
-  "quiz-mbti-watercolor": "./assets/illustrations/quiz-mbti-watercolor.webp",
   "quiz-emotional-ability-watercolor": "./assets/illustrations/quiz-emotional-ability-watercolor.webp",
   "🫁": "./assets/embedded/breathing-lungs.webp",
   "🌊": "./assets/embedded/pressure-waves.webp",

@@ -462,22 +462,3 @@ body.dark #onboarding{background:var(--bg)}
    Warm editorial palette, clearer navigation hierarchy, calmer chat workspace
    ========================================================================== */
 
-
-/* Onboarding: reuse the two quiz illustrations shown in the quiz cards. */
-.ob-icon-wrap.ob-quiz-illustration-pair{
-  width:194px;
-  height:110px;
-  gap:6px;
-  margin-bottom:32px;
-  background:transparent!important;
-  box-shadow:none!important;
-  border-radius:0;
-}
-.ob-icon-wrap.ob-quiz-illustration-pair .ob-pair-art{
-  display:block;
-  width:94px!important;
-  height:94px!important;
-  object-fit:contain;
-  border-radius:12px;
-  mix-blend-mode:multiply;
-}
