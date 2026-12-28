@@ -1,59 +1,38 @@
 export const LX_ICON_DATA = {
+  // 自我探索：面具与镜像
   "🎭": "./assets/embedded/49a5f9176d51.webp",
-  "🌈": "./assets/embedded/49a5f9176d51.webp",
-  "💬": "./assets/embedded/6cfc912acd98.webp",
+  "🪞": "./assets/embedded/0825b396645f.webp",
+
+  // 对话与关系：只保留真正呈现对话/情感连接的图
+  "💬": "./assets/embedded/02c16d2589e8.webp",
   "💕": "./assets/embedded/6cfc912acd98.webp",
-  "💌": "./assets/embedded/6cfc912acd98.webp",
+
+  // 阅读与书写
   "📚": "./assets/embedded/1425e4aea572.webp",
   "📖": "./assets/embedded/1425e4aea572.webp",
-  "🎓": "./assets/embedded/1425e4aea572.webp",
-  "📋": "./assets/embedded/1425e4aea572.webp",
-  "🌸": "./assets/embedded/9566edf5e6e3.webp",
-  "🌻": "./assets/embedded/9566edf5e6e3.webp",
-  "💚": "./assets/embedded/9566edf5e6e3.webp",
-  "💛": "./assets/embedded/9566edf5e6e3.webp",
+  "📝": "./assets/embedded/dc20cfca3753.webp",
+
+  // 自然、生长与情绪意象
   "🌿": "./assets/embedded/0345d62ebfca.webp",
-  "🫁": "./assets/embedded/94649d4b3f64.webp",
-  "🌊": "./assets/embedded/94649d4b3f64.webp",
+  "🌸": "./assets/embedded/5db48c2d48b6.webp",
+  "🌱": "./assets/embedded/05abf03c69dd.webp",
+  "🪴": "./assets/embedded/05abf03c69dd.webp",
+  "🌧️": "./assets/embedded/128042af05e0.webp",
+
+  // 呼吸、昼夜与放松
+  "🌬️": "./assets/embedded/94649d4b3f64.webp",
   "🌙": "./assets/embedded/31ed7caf5aa5.webp",
   "🌌": "./assets/embedded/31ed7caf5aa5.webp",
+  "😴": "./assets/embedded/31ed7caf5aa5.webp",
   "☀️": "./assets/embedded/2c5b6c5f853c.webp",
   "🌅": "./assets/embedded/2c5b6c5f853c.webp",
-  "🎨": "./assets/embedded/d922dfa82e9b.webp",
-  "🧩": "./assets/embedded/d922dfa82e9b.webp",
-  "🪞": "./assets/embedded/0825b396645f.webp",
-  "🧠": "./assets/embedded/67b0d4ab8cec.webp",
-  "🔬": "./assets/embedded/0825b396645f.webp",
-  "🤝": "./assets/embedded/02c16d2589e8.webp",
-  "👥": "./assets/embedded/02c16d2589e8.webp",
-  "🫂": "./assets/embedded/02c16d2589e8.webp",
-  "💪": "./assets/embedded/2c5b6c5f853c.webp",
-  "🏆": "./assets/embedded/18ff4adfcba2.webp",
-  "⭐": "./assets/embedded/18ff4adfcba2.webp",
-  "🧭": "./assets/embedded/18ff4adfcba2.webp",
-  "🧬": "./assets/embedded/0345d62ebfca.webp",
-  "🌱": "./assets/embedded/05abf03c69dd.webp",
-  "🌳": "./assets/embedded/5db48c2d48b6.webp",
-  "🪴": "./assets/embedded/05abf03c69dd.webp",
-  "🌰": "./assets/embedded/05abf03c69dd.webp",
-  "😴": "./assets/embedded/31ed7caf5aa5.webp",
-  "😰": "./assets/embedded/c8d50d44b74e.webp",
-  "😤": "./assets/embedded/c8d50d44b74e.webp",
-  "🌧️": "./assets/embedded/128042af05e0.webp",
-  "🌬️": "./assets/embedded/94649d4b3f64.webp",
-  "🏠": "./assets/embedded/9b32a1ba9253.webp",
-  "🔒": "./assets/embedded/9b32a1ba9253.webp",
-  "🆘": "./assets/embedded/9b32a1ba9253.webp",
-  "📟": "./assets/embedded/18ff4adfcba2.webp",
-  "📧": "./assets/embedded/dc20cfca3753.webp",
-  "📞": "./assets/embedded/dc20cfca3753.webp",
-  "✨": "./assets/embedded/5db48c2d48b6.webp",
-  "🦉": "./assets/embedded/67b0d4ab8cec.webp",
   "🧘": "./assets/embedded/f905a2077ab9.webp",
-  "🕯️": "./assets/embedded/f905a2077ab9.webp",
-  "🔥": "./assets/embedded/2c5b6c5f853c.webp",
-  "💡": "./assets/embedded/18ff4adfcba2.webp",
-  "⏸️": "./assets/embedded/f905a2077ab9.webp"
+
+  // 创作、方向与居所
+  "🎨": "./assets/embedded/d922dfa82e9b.webp",
+  "🧭": "./assets/embedded/18ff4adfcba2.webp",
+  "🏠": "./assets/embedded/9b32a1ba9253.webp",
+  "🦉": "./assets/embedded/67b0d4ab8cec.webp"
 };
 export function iconEl(icon, size=24, extraStyle={}) {
   const src = LX_ICON_DATA[icon];
