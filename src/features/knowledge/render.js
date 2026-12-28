@@ -87,7 +87,7 @@ function renderKnowledge() {
   wrap.appendChild(banner('g-green','KNOWLEDGE · 知愈馆','知识治愈心灵',['小贴士 · 心理科普 · 正念练习','让专业知识守护你的每一天'],'📚'));
   wrap.appendChild(buildDailyCard());
 
-  wrap.appendChild(secTitle('💡','今日小贴士'));
+  wrap.appendChild(secTitle('ui:lightbulb','今日小贴士'));
   const tipScroll = h('div',{class:'knowledge-tip-grid'});
   TIPS.forEach(t=>{
     const c = h('div',{class:'knowledge-tip-card',style:{flexShrink:'0',width:'128px',background:C.card,borderRadius:'14px',padding:'14px',border:`1px solid ${C.border}`,cursor:'pointer'}});
