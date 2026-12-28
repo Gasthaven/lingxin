@@ -226,7 +226,7 @@
   font-family:"Noto Serif SC","Songti SC",serif;
   font-size:18px!important;
 }
-.mood-section-title,.mood-diary-heading{
+.mood-section-title{
   color:var(--lx-ink)!important;
   font-family:"Noto Serif SC","Songti SC",serif;
   font-size:20px!important;
@@ -244,7 +244,6 @@
 }
 .mood-relax-grid .card:hover{transform:translateY(-3px)}
 .mood-relax-grid .custom-lx-icon{width:50px!important;height:50px!important;margin-bottom:10px!important}
-.mood-diary-heading{margin:32px 0 14px!important}
 .mood-diary-card{
   padding:18px 21px!important;
   margin-bottom:10px!important;
