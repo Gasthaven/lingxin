@@ -987,15 +987,15 @@ body.dark .chat-input-row .chat-input-shell .style-sel{
 }
 .chat-message-time.ai{
   align-self:flex-start;
-  margin-left:46px;
+  margin-left:0;
 }
 .chat-message-time.user{
   align-self:flex-end;
-  margin-right:46px;
+  margin-right:0;
 }
 @media(max-width:900px){
-  .chat-message-time.ai{margin-left:42px}
-  .chat-message-time.user{margin-right:42px}
+  .chat-message-time.ai{margin-left:0}
+  .chat-message-time.user{margin-right:0}
   .chat-message-col{max-width:70%}
 }
 
@@ -1104,9 +1104,6 @@ body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
 }
 
 
-/* Avatar-free chat alignment */
-.chat-message-time.ai{align-self:flex-start;margin-left:0}
-.chat-message-time.user{align-self:flex-end;margin-right:0}
+/* Avatar-free chat loading alignment */
 .chat-loading-row .chat-message-line{justify-content:flex-start}
 .chat-loading-bubble{max-width:fit-content!important}
-@media(max-width:900px){.chat-message-time.ai{margin-left:0}.chat-message-time.user{margin-right:0}.chat-message-col{max-width:76%}}
