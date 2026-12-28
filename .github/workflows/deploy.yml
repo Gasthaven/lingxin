@@ -8,6 +8,7 @@ on:
     paths:
       - 'index.html'
       - 'src/**'
+      - 'server/**'
       - 'scripts/**'
       - 'public/**'
       - 'package.json'
@@ -49,6 +50,9 @@ jobs:
 
       - name: Verify Agent dispatcher output
         run: npm run test:agent
+
+      - name: Verify backend request safeguards
+        run: npm run test:server
 
       - name: Verify CSS cascade and theme tokens
         run: npm run test:css

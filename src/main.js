@@ -89,6 +89,7 @@ function updateProfile(patch) {
 // ─── 综合记忆上下文：汇聚用户所有数据，让 AI 拥有完整记忆 ──────────────────
 function buildMemoryContext() {
   const sections = [];
+  const ach = loadAchievements();
 
   // ── 1. 基础档案 ──
   const p = state.userProfile;
@@ -133,7 +134,7 @@ function buildMemoryContext() {
     const trend = scores.length >= 2
       ? (scores[0] > scores[scores.length-1] ? '下降趋势' : scores[0] < scores[scores.length-1] ? '上升趋势' : '平稳')
       : '数据不足';
-    const moodStreak = (loadAchievements().moodStreak) || 0;
+    const moodStreak = ach.moodStreak || 0;
     sections.push(`【情绪记录】（最近${recent.length}天，平均心情${avg}/5，趋势：${trend}，连续记录${moodStreak}天）\n${lines}`);
   }
 
@@ -161,17 +162,16 @@ function buildMemoryContext() {
   }
 
   // ── 6. 成长成就 ──
-  const ach = loadAchievements();
   const achParts = [];
   if (ach.points) achParts.push(`成长积分：${ach.points}`);
-  const tree = getTreeStage();
+  const tree = TREE_STAGES.reduce((current, stage) => ach.points >= stage.min ? stage : current, TREE_STAGES[0]);
   achParts.push(`成长阶段：${tree.label}（${tree.hint}）`);
   if (ach.badges && ach.badges.length) {
     const badgeNames = ach.badges.map(id => (BADGES.find(b=>b.id===id)||{}).name).filter(Boolean);
     if (badgeNames.length) achParts.push(`已获徽章：${badgeNames.join('、')}`);
   }
   // 知识阅读统计
-  const knowledgeCount = (ach.events||[]).filter(e=>e.type==='knowledge').length;
+  const knowledgeCount = new Set((ach.events||[]).filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
   if (knowledgeCount > 0) achParts.push(`已阅读科普文章：${knowledgeCount}篇`);
   // 呼吸练习统计
   const breatheCount = (ach.events||[]).filter(e=>e.type==='breathe').length;
@@ -180,7 +180,7 @@ function buildMemoryContext() {
 
   if (!sections.length) return '';
   return '\n\n══════ 用户记忆档案（AI 应主动参考以下信息进行个性化回应）══════\n\n' +
-    sections.join('\n\n') +
+    sections.join('\n\n').slice(0, 12000) +
     '\n\n══════ 记忆使用指引 ══════\n' +
     '1. 你拥有以上用户的完整记忆。在对话中，应自然地参考这些信息，让对方感受到你记得他/她。\n' +
     '2. 如果对方提到的话题与过去的测试结果、情绪记录、日记内容相关，主动关联并提及。\n' +
@@ -851,7 +851,7 @@ let _lastTopic = null;
 let _turnCount = 0;
 let _chatAbortController = null; // 取消进行中的请求
 
-function localReply(userText, conversationMsgs) {
+function localReply(userText) {
   const t = userText.trim();
   const lower = t.toLowerCase();
   _turnCount++;
@@ -1575,8 +1575,8 @@ function renderQuiz() {
           }
           // Auto-save result and answer-level score summary to profile.
           if (r && quizActive) {
-            const prof = state.userProfile || {};
-            if (!Array.isArray(prof.testHistory)) prof.testHistory = [];
+            const prof = {...(state.userProfile || {})};
+            prof.testHistory = Array.isArray(prof.testHistory) ? [...prof.testHistory] : [];
             let resultSummary = r.title || '';
             if (r.type === 'mbti') resultSummary = r.mbtiType+' · '+(MBTI_TYPES[r.mbtiType]?.name||'');
             else if (r.type === 'holland') resultSummary = '兴趣代码：'+Object.entries(r.dimScores).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k).join('');
@@ -1693,7 +1693,12 @@ function renderChat() {
           const card2 = card({padding:'14px 16px',marginBottom:'10px',cursor:'pointer'});
           card2.style.animationDelay = `${idx*0.04}s`;
           card2.classList.add('card-enter');
-          card2.onclick = () => setState({chatMsgs:session.msgs || [],chatSessionId:session.id || createChatSessionId(),showHistory:false})
+          card2.onclick = () => {
+            if (_chatAbortController) { _chatAbortController.abort(); _chatAbortController = null; }
+            _lastTopic = null; _turnCount = 0; _agentShownSkills = new Set();
+            _agentMemory = {intents:[],severities:[],shownLabels:[],completedSkills:[]};
+            setState({chatMsgs:session.msgs || [],chatSessionId:session.id || createChatSessionId(),showHistory:false,chatLoading:false});
+          }
           const firstMsg = session.msgs.find(m=>m.role==='user');
           const preview = firstMsg ? firstMsg.text.slice(0,40)+(firstMsg.text.length>40?'…':'') : '（空对话）';
           const timeStr = session.time || '';
@@ -2056,14 +2061,18 @@ function agentMemoryRecord(dispatch, registry, shownKeys) {
   if (!dispatch) return;
   if (dispatch.intent) _agentMemory.intents.push(dispatch.intent);
   if (dispatch.severity) _agentMemory.severities.push(dispatch.severity);
-  shownKeys.forEach(k => {
-    if (registry[k]) _agentMemory.shownLabels.push(registry[k].label);
-  });
+  (shownKeys || []).forEach(k => { if (registry[k]) _agentMemory.shownLabels.push(registry[k].label); });
+  _agentMemory.intents = _agentMemory.intents.slice(-20);
+  _agentMemory.severities = _agentMemory.severities.slice(-20);
+  _agentMemory.shownLabels = [...new Set(_agentMemory.shownLabels)].slice(-30);
+  _agentMemory.completedSkills = [...new Set(_agentMemory.completedSkills)].slice(-20);
 }
 
 // 用户完成某个技能后调用
 function agentSkillCompleted(skillLabel, resultSummary) {
   _agentMemory.completedSkills.push(skillLabel);
+  _agentMemory.completedSkills=[...new Set(_agentMemory.completedSkills)].slice(-20);
+  cancelBreathingTimers();
   _agentShownSkills.delete(
     Object.entries(SKILL_REGISTRY).find(([,v])=>v.label===skillLabel)?.[0] || ''
   );
@@ -2089,9 +2098,9 @@ function buildMemorySummary() {
   }
   if (_agentMemory.severities.length > 0) {
     const avg = (_agentMemory.severities.reduce((a,b)=>a+b,0)/_agentMemory.severities.length).toFixed(1);
-    const trend = _agentMemory.severities.length >= 2
-      ? (_agentMemory.severities.at(-1) > _agentMemory.severities[0] ? '上升' : '下降')
-      : '稳定';
+    const first = _agentMemory.severities[0];
+    const last = _agentMemory.severities.at(-1);
+    const trend = _agentMemory.severities.length < 2 || last === first ? '稳定' : last > first ? '上升' : '下降';
     parts.push(`严重度均值${avg}，趋势${trend}`);
   }
   if (_agentMemory.shownLabels.length > 0) {
@@ -2244,10 +2253,11 @@ async function sendAI(userMsg, aiCtx) {
   saveCurrentChat(newMsgs);
   setState({chatMsgs:newMsgs, chatInput:'', chatLoading:true});
 
-  const presetReply = localReply(t, newMsgs);
+  const presetReply = localReply(t);
+  const crisisSignal = /(想自杀|要自杀|自杀念头|不想活了|不想活|想死|轻生|结束生命|结束自己的生命|自残|自伤|伤害自己|割腕|寻死|suicid(?:e|al)|self[- ]?harm)/i.test(t);
 
-  // 并行：意图识别
-  const dispatchPromise = agentDispatch(t, state.chatMsgs.slice(-4), signal);
+  // 当前消息单独传入调度器，历史中只保留此前消息，避免重复计算。
+  const dispatchPromise = crisisSignal ? Promise.resolve({intent:'危机',severity:5,actions:['chat']}) : agentDispatch(t,newMsgs.slice(0,-1).slice(-4),signal);
 
   try {
     // 先插入一条空的 AI 消息，流式追加内容
@@ -2267,7 +2277,7 @@ async function sendAI(userMsg, aiCtx) {
         messages: [
           {
             role: 'system',
-            content: '你是「聆心」，一位具备专业心理学背景的AI心理顾问。你的核心身份是受过系统心理学训练的专业人士（具备CBT认知行为疗法、正念认知疗法、积极心理学、情绪聚焦疗法EFT、接纳承诺疗法ACT等专业知识），同时保持温暖、可接近的对话风格。\n\n' +
+            content: '你是「聆心」，一个温暖、可靠的AI情绪陪伴助手，不是真人心理咨询师，也不声称接受过专业训练。你可以提供通俗的心理健康知识、倾听与一般性自助建议，但不能诊断、替代专业评估或治疗。\n\n' +
               (CHAT_STYLES[state.chatStyle]?.prompt || CHAT_STYLES.gentle.prompt) + '\n\n' +
               '核心专业原则：\n' +
               '- 运用心理学理论和概念自然地融入回应（如认知重构、行为激活、情绪调节策略、正念技术），但用通俗语言表达，不堆砌术语\n' +
@@ -2291,7 +2301,7 @@ async function sendAI(userMsg, aiCtx) {
               '- 参考历史对话避免重复给出相同的建议，体现"我记得你上次说过…"的连续性。\n' +
               '- 看到感恩日记内容时，可以将其作为积极心理学介入的素材，强化已有的正向关注。\n' +
               '- 个性化但不生硬：不要像读报告一样罗列数据，而是将记忆自然地编织进对话中。\n\n' +
-              '底线：不做医疗诊断；若用户提到自我伤害，温柔但明确告知拨打12356或联系学校心理中心。\n\n' +
+              '安全底线：不做医疗诊断。若用户表达自伤或轻生风险，先认真回应并确认其眼前安全，鼓励立即联系可信任的人、不要独处并远离可能造成伤害的物品；在中国大陆可拨打全国统一心理援助热线12356，存在迫在眉睫的人身危险时联系当地急救或警方。不要只给出泛泛的放松建议。\n\n' +
               '【格式禁令 - 必须严格遵守】\n' +
               '绝对禁止在回复中出现任何括号内的说明、策略注释或内心独白，例如：\n' +
               '禁止："你还好吗（先共情）这件事确实很难（引导深入）"\n' +
@@ -2370,30 +2380,32 @@ async function sendAI(userMsg, aiCtx) {
       }
     }
 
+    // Flush trailing UTF-8 bytes and the final unterminated SSE data line.
+    buffer += decoder.decode();
+    for (const tailLine of buffer.split('\n')) {
+      const tail = tailLine.trim();
+      if (!tail.startsWith('data: ') || tail === 'data: [DONE]') continue;
+      try { const json = JSON.parse(tail.slice(6)); const delta = json.choices?.[0]?.delta?.content || ''; if (delta) accumulated += delta; } catch {}
+    }
+
     // 流结束，最终清理并 setState
     if (state.chatSessionId !== requestSessionId) return;
-    const finalReply = cleanReply(accumulated) || presetReply;
-    const finalMsgs = [...newMsgs, {role:'ai', text: finalReply}];
+    let finalReply = cleanReply(accumulated) || presetReply;
+    let finalMsgs = [...newMsgs, {role:'ai', text: finalReply}];
     setState({chatMsgs:finalMsgs, chatLoading:false});
     saveCurrentChat(finalMsgs);
 
     // 渲染技能卡片
     const dispatch = await dispatchPromise;
     if (state.chatSessionId !== requestSessionId) return;
-    if (dispatch && Array.isArray(dispatch.actions) && dispatch.actions.length > 1) {
-      setTimeout(() => {
-        const msgsDiv = document.querySelector('.chat-msgs');
-        if (msgsDiv) {
-          const registry = SKILL_REGISTRY;
-          const shown = [...new Set(dispatch.actions)].filter(a => a !== 'chat' && registry[a] && !_agentShownSkills.has(a));
-          appendAgentSkillCards(dispatch.actions, msgsDiv);
-          if (shown.length) agentMemoryRecord(dispatch, registry, shown);
-        }
-      }, 80);
+    const registry = SKILL_REGISTRY;
+    const shown = dispatch && Array.isArray(dispatch.actions) ? [...new Set(dispatch.actions)].filter(a=>a!=='chat'&&registry[a]&&!_agentShownSkills.has(a)).slice(0,2) : [];
+    agentMemoryRecord(dispatch,registry,shown);
+    if (crisisSignal || dispatch?.severity>=5) {
+      const safetyText='如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人陪在身边。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。';
+      if(!finalReply.includes('12356')){finalReply+='\n\n'+safetyText;finalMsgs=[...newMsgs,{role:'ai',text:finalReply}];setState({chatMsgs:finalMsgs,chatLoading:false});saveCurrentChat(finalMsgs);}
     }
-    if (dispatch?.severity >= 5) {
-      console.warn('[聆心 Agent] 危机信号，severity:', dispatch.severity);
-    }
+    if(shown.length)setTimeout(()=>{if(state.chatSessionId!==requestSessionId)return;const msgsDiv=document.querySelector('.chat-msgs');if(msgsDiv)appendAgentSkillCards(dispatch.actions,msgsDiv);},80);
 
   } catch(err) {
     if (state.chatSessionId !== requestSessionId) return;
@@ -2409,8 +2421,12 @@ async function sendAI(userMsg, aiCtx) {
     let errHint = '';
     if (isNetwork) errHint = '（网络连接失败，请检查网络后重试）';
     else if (isHttpErr) errHint = err.message.includes('429') ? '（请求太频繁，请稍后重试）' : '（服务暂时不可用，请稍后重试）';
-    const reply = isNetwork || isHttpErr ? presetReply + '\n\n' + errHint : presetReply;
-    const finalMsgs = [...newMsgs, {role:'ai', text:reply}];
+    const fallbackDispatch=await dispatchPromise;
+    if(state.chatSessionId!==requestSessionId)return;
+    agentMemoryRecord(fallbackDispatch,SKILL_REGISTRY,[]);
+    const safetyText=(crisisSignal||fallbackDispatch?.severity>=5)?'\n\n如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。':'';
+    const reply=(isNetwork||isHttpErr?presetReply+'\n\n'+errHint:presetReply)+safetyText;
+    const finalMsgs=[...newMsgs,{role:'ai',text:reply}];
     setState({chatMsgs:finalMsgs, chatLoading:false});
     saveCurrentChat(finalMsgs);
   }
@@ -2452,7 +2468,7 @@ function renderBreathing() {
     body.appendChild(done);
   }
   if(!breathPhase) body.appendChild(btn('开始练习',{padding:'14px 40px',background:G_GREEN,color:'#fff',border:'none',borderRadius:'24px',fontSize:'15px',fontWeight:'700'},startBreathing));
-  else if(breathPhase!=='done') body.appendChild(btn('停止',{padding:'12px 32px',background:C.card,color:C.txt,border:`1px solid ${C.border}`,borderRadius:'24px',fontSize:'14px',fontWeight:'600'},()=>setState({breathPhase:null,breathCycle:0})));
+  else if(breathPhase!=='done') body.appendChild(btn('停止',{padding:'12px 32px',background:C.card,color:C.txt,border:`1px solid ${C.border}`,borderRadius:'24px',fontSize:'14px',fontWeight:'600'},()=>{cancelBreathingTimers();setState({breathPhase:null,breathCycle:0});}));
   else {
     body.appendChild(btn('再练一次',{padding:'14px 40px',background:G_GREEN,color:'#fff',border:'none',borderRadius:'24px',fontSize:'15px',fontWeight:'700'},startBreathing));
     // ── 闭环反馈 ──
@@ -2467,8 +2483,9 @@ function renderBreathing() {
 }
 
 let breathTimers = [];
+function cancelBreathingTimers(){breathTimers.forEach(clearTimeout);breathTimers=[];}
 function startBreathing() {
-  breathTimers.forEach(clearTimeout); breathTimers=[];
+  cancelBreathingTimers();
   let c=0;
   function run() {
     if(c>=4){ trackAction('breathe'); setState({breathPhase:'done'}); return; }
@@ -2802,11 +2819,9 @@ function renderMood() {
     const now = new Date();
     const timeStr = now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
     if (todayEntry) {
-      todayEntry.mood = selMood;
-      todayEntry.note = state.moodNote.trim();
-      todayEntry.time = timeStr;
-      localStorage.setItem('lx_d',JSON.stringify(state.moodDiaries));
-      setState({moodSaved:true,moodNote:''});
+      const updatedDiaries=state.moodDiaries.map(entry=>entry.id===todayEntry.id?{...entry,mood:selMood,note:state.moodNote.trim(),time:timeStr}:entry);
+      localStorage.setItem('lx_d',JSON.stringify(updatedDiaries));
+      setState({moodDiaries:updatedDiaries,moodSaved:true,moodNote:''});
     } else {
       const e={id:Date.now(),mood:selMood,note:state.moodNote.trim(),date:todayStr,time:timeStr};
       const u=[e,...state.moodDiaries].slice(0,60);
@@ -3125,7 +3140,7 @@ const NAV_ITEMS = [
 
 function navTo(id) {
   if (state.quizActive && !state.quizResult) saveQuizDraft();
-  breathTimers.forEach(clearTimeout); breathTimers=[];
+  cancelBreathingTimers();
   if (state.page !== id) {
     // All top-level modules share #content as their scroll viewport.
     // Clear the previous module's position before rendering the next one.
@@ -3133,7 +3148,7 @@ function navTo(id) {
     if (content) content.scrollTop = 0;
     _returnScroll = null;
   }
-  setState({page:id,quizActive:null,quizResult:null,kDetail:null,activeRelax:null,returnTo:null});
+  setState({page:id,quizActive:null,quizResult:null,kDetail:null,activeRelax:null,returnTo:null,breathPhase:null,breathCycle:0});
 }
 
 // 子页面返回时的滚动位置记忆：{page, scroll}

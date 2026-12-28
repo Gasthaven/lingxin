@@ -27,11 +27,13 @@ export function createAchievementService({storage, notifyBadge}) {
 function loadAchievements() {
   try {
     const ach=JSON.parse(storage.getItem('lx_ach')||'{}');
-    if(ach.badgeRulesVersion!==2) {
+    if(ach.badgeRulesVersion!==3) {
       const events=Array.isArray(ach.events)?ach.events:[];
       const profile=(()=>{try{return JSON.parse(storage.getItem('lx_profile')||'{}');}catch{return {};}})();
-      const quizNames=new Set((profile.testHistory||[]).map(x=>x.testName).filter(Boolean));
-      const quizCount=quizNames.size;
+      const profileQuizKeys=new Set((Array.isArray(profile.testHistory)?profile.testHistory:[]).map(x=>x?.testId||x?.testName).filter(Boolean));
+      for(let i=events.length-1;i>=0;i--)if(events[i]?.type==='quiz'&&String(events[i].key||'').startsWith('legacy:'))events.splice(i,1);
+      profileQuizKeys.forEach(key=>{if(!events.some(e=>e.type==='quiz'&&e.key===key))events.push({type:'quiz',key,date:getLocalDayKey(),hour:12});});
+      const quizCount=new Set([...profileQuizKeys,...events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)]).size;
       const moodStreak=getCurrentMoodStreak(events);
       const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
       const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
@@ -53,15 +55,9 @@ function loadAchievements() {
       const dailyPoints=Object.values(perDay).reduce((sum,d)=>sum+Math.min(5,d.chat)+Math.min(2,d.breathe)*2+(d.mood?2:0),0);
       const verifiedQuizPoints=quizCount*4;
       ach.points=dailyPoints+verifiedQuizPoints;
-      // 将可核验的旧测试记录迁移为去重事件，保留历史进度。
-      quizNames.forEach(name=>{
-        if(!events.some(e=>e.type==='quiz'&&e.key==='legacy:'+name)){
-          events.push({type:'quiz',key:'legacy:'+name,date:getLocalDayKey(),hour:12});
-        }
-      });
       ach.events=events;
       ach.moodStreak=moodStreak;
-      ach.badgeRulesVersion=2;
+      ach.badgeRulesVersion=3;
       storage.setItem('lx_ach',JSON.stringify(ach));
     }
     return ach;
@@ -111,6 +107,7 @@ function trackAction(type, key='') {
   const event={type,date:today,hour:now.getHours()};
   if(key) event.key=key;
   ach.events.push(event);
+  if(ach.events.length>2000)ach.events.splice(0,ach.events.length-2000);
 
   // 成长积分按行为价值分配；聊天每日最多计5分，避免刷屏。
   const todayChatCount=todayEvents.filter(e=>e.type==='chat').length;

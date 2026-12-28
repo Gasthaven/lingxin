@@ -16,12 +16,12 @@ function buildGrowthTreeCard() {
   cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
   cardEl.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'12px'}},tree.hint));
   const progWrap = h('div',{style:{height:'6px',background:C.border,borderRadius:'3px',overflow:'hidden',maxWidth:'280px',margin:'0 auto 4px'}});
-  const nextStage = TREE_STAGES.find(s=>s.min>tree.pts) || {min:tree.pts+1};
+  const nextStage = TREE_STAGES.find(s=>s.min>tree.pts);
   const prevStage = [...TREE_STAGES].reverse().find(s=>s.min<=tree.pts) || TREE_STAGES[0];
-  const pct = Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100);
+  const pct = nextStage ? Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100) : 100;
   progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
   cardEl.appendChild(progWrap);
-  cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},'🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点'));
+  cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},nextStage ? '🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点' : '🌿 关怀值 '+tree.pts+' · 已达到最高阶段'));
   return cardEl;
 }
 function buildBadgesCard() {
@@ -121,7 +121,7 @@ function renderProfile() {
     emptyCard.classList.add('profile-empty-card');
     emptyCard.appendChild(h('div',{style:{fontSize:'48px',marginBottom:'12px'}},'📋'));
     emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'创建你的个人档案'));
-    emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。所有数据仅保存在本地，随时可以修改或删除。'));
+    emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。你可以随时修改或删除档案。'));
     emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
       const initProfile = {nickname:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[],createdAt:new Date().toISOString()};
       saveProfile(initProfile);
@@ -208,7 +208,7 @@ function renderProfile() {
 
   const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
     if(confirm('确定删除个人档案吗？测试记录将一并清除。')){
-      updateState({userProfile:null});
+      setState({userProfile:null});
       try{localStorage.removeItem('lx_profile');}catch{}
       render();
     }
