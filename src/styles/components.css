@@ -250,7 +250,6 @@
   margin-bottom:10px!important;
   border-radius:17px;
 }
-.mood-diary-card:hover{transform:none}
 
 .profile-intro{margin:0 0 26px}
 .profile-eyebrow{
@@ -465,7 +464,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mood-diary-count{font-size:11px;color:var(--lx-muted);white-space:nowrap}
 .mood-diary-arrow{color:var(--lx-muted);transition:transform .25s;flex-shrink:0}
 .mood-diary-list{padding:14px 16px 6px;border-top:1px solid var(--lx-line)}
-.mood-diary-card{padding:18px 21px!important;margin-bottom:10px!important;border-radius:15px;background:var(--lx-paper)}
 .mood-diary-card:last-child{margin-bottom:0!important}
 .mood-diary-card:hover{transform:none}
 .mood-diary-card>svg{flex:0 0 22px;margin-top:2px}
