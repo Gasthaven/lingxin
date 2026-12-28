@@ -926,7 +926,7 @@ function buildDailyCard() {
   const wrap = h('div',{style:{marginBottom:'24px'}});
 
   // Section title
-  wrap.appendChild(secTitle('🌅','今日治愈'));
+  wrap.appendChild(secTitle('ui:lightbulb','今日治愈'));
 
   // Main card
   const card2 = h('div',{class:'daily-healing-card',style:{
@@ -1651,9 +1651,9 @@ function renderQuiz() {
     }
   }
 
-  wrap.appendChild(secTitle('🎭','热门测试'));
+  wrap.appendChild(secTitle('ui:sparkles','热门测试'));
   wrap.appendChild(buildQuizGrid());
-  wrap.appendChild(secTitle('📚','全部测试'));
+  wrap.appendChild(secTitle('ui:clipboard-list','全部测试'));
   ALL_QUIZZES.forEach(q=>{
     const el = card({padding:'14px 16px',display:'flex',alignItems:'center',gap:'14px',marginBottom:'8px',cursor:'pointer'});
     el.classList.add('quiz-list-card');
