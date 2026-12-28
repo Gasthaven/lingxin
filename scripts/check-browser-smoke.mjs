@@ -82,6 +82,31 @@ try {
   }
   console.log('Top-level module scroll reset passed.');
 
+  // Verify the mood trend canvas redraws at the real container width and device pixel ratio.
+  await page.locator('#sb-nav button').filter({hasText:'心情馆'}).click();
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '心情馆');
+  await page.locator('#trend-canvas').waitFor({state:'visible'});
+  const assertTrendCanvasResolution = async (label) => {
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('#trend-canvas');
+      if (!canvas) return false;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      return Math.abs(canvas.width - Math.round(rect.width * dpr)) <= 1 &&
+        Math.abs(canvas.height - Math.round(rect.width / 3 * dpr)) <= 1;
+    });
+    const metrics = await page.locator('#trend-canvas').evaluate(canvas => ({
+      width:canvas.width,height:canvas.height,cssWidth:canvas.getBoundingClientRect().width,
+      dpr:window.devicePixelRatio || 1
+    }));
+    assert(metrics.width > 0 && metrics.height > 0,label + ' trend chart has invalid backing dimensions.');
+  };
+  await assertTrendCanvasResolution('Desktop');
+  await page.setViewportSize({width:390,height:844});
+  await assertTrendCanvasResolution('Mobile');
+  await page.setViewportSize({width:1365,height:620});
+  console.log('Responsive high-DPI mood trend chart passed.');
+
 
   // Open an article containing practice, reflection, takeaway and sources blocks.
   await page.locator('#sb-nav button').filter({hasText:'知愈馆'}).click();
