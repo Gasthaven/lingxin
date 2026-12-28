@@ -43,11 +43,12 @@ function loadAchievements() {
         quiz3:quizCount>=2,quiz10:quizCount>=4,
         mood7:moodStreak>=7,mood30:moodStreak>=30,
         nightowl:nightDays>=3,dawnbreak:dawnDays>=10,
-        knowledge5:false,knowledge20:false,
+        knowledge5:new Set(events.filter(e=>e.type==='knowledge'&&e.key&&!String(e.key).startsWith('legacy:')).map(e=>e.key)).size>=5,
+        knowledge20:new Set(events.filter(e=>e.type==='knowledge'&&e.key&&!String(e.key).startsWith('legacy:')).map(e=>e.key)).size>=12,
         breathe10:breatheCount>=5,breathe30:breatheCount>=20,
         chat20:chatCount>=30,chat100:chatCount>=120
       };
-      // 旧版徽章只在历史记录能够证明达到新门槛时保留；旧版科普点击无法区分文章，故不直接继承。
+      // 科普事件带有文章 ID，可核验不同文章数量；仅忽略无文章 ID 或 legacy 标记的旧事件。
       ach.badges=(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]);
       // 旧版积分曾按每次点击统一加分，改按可核验行为保守重算，避免旧规则造成成长树虚高。
       const perDay={};
@@ -135,7 +136,7 @@ function trackAction(type, key='') {
   Object.entries(checks).forEach(([id,ok])=>{
     if(ok&&!ach.badges.includes(id)){ach.badges.push(id);notifyBadge(id);}
   });
-  ach.badgeRulesVersion=2;
+  ach.badgeRulesVersion=3;
   saveAchievements(ach);
   return true;
 }
