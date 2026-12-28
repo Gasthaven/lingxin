@@ -42,13 +42,13 @@ export const MBTI_DIM_MAP = [
 
 // ─── QUIZ DATA ────────────────────────────────────────────────────────────────
 export const QUIZZES = [
-  {id:"mbti",ic:"🌈",title:"MBTI 风格偏好探索",count:"60题",time:"约20分钟",color:"#E8A030",free:true,
+  {id:"mbti",ic:"quiz-mbti-watercolor",title:"MBTI 风格偏好探索",count:"60题",time:"约20分钟",color:"#E8A030",free:true,
    get questions(){ return MBTI_FULL_QUESTIONS; },
    results:[]},
   {id:"stress",ic:"🌊",title:"压力自测",count:"12题",time:"约5分钟",color:"#4A8A70",free:true,
    questions:[],
    results:[]},
-  {id:"eq",ic:"💛",title:"情绪能力自我观察",count:"12题",time:"约6分钟",color:"#E88820",free:true,
+  {id:"eq",ic:"quiz-emotional-ability-watercolor",title:"情绪能力自我观察",count:"12题",time:"约6分钟",color:"#E88820",free:true,
    questions:[],
    results:[]},
   {id:"phq",ic:"🌧️",title:"PHQ-9 抑郁症状自评",count:"9题",time:"约5分钟",color:"#4A8870",free:true,
