@@ -35,7 +35,7 @@ try {
   assert(response && response.ok(),'Application entry did not return HTTP 200.');
   await page.locator('#sb-nav .nav-item').first().waitFor({timeout:10000});
   await page.locator('#content > *').first().waitFor({timeout:10000});
-  const routes = [['暖心窝','暖心窝'],['趣测馆','趣测馆'],['知愈馆','知愈馆'],['心情馆','心情馆'],['个人中心','个人档案'],['关于聆心','关于我们']];
+  const routes = [['暖心窝','暖心窝'],['趣测馆','趣测馆'],['知愈馆','知愈馆'],['心情馆','心情馆'],['个人中心','个人档案'],['关于我们','关于我们']];
   for (const [label,title] of routes) {
     await page.locator('#sb-nav button').filter({hasText:label}).click();
     await page.waitForFunction(expected => document.querySelector('#tb-title')?.textContent.trim() === expected,title);
@@ -51,7 +51,7 @@ try {
     ['知愈馆','知愈馆'],
     ['心情馆','心情馆'],
     ['个人中心','个人档案'],
-    ['关于聆心','关于我们']
+    ['关于我们','关于我们']
   ];
   for (let index = 0; index < scrollRoutes.length; index++) {
     const [label,title] = scrollRoutes[index];
