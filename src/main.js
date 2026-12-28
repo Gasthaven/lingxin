@@ -3328,9 +3328,9 @@ function render() {
   if(sceneChanged) pageEl.classList.add('page-enter');
   content.appendChild(pageEl);
 
-  // 打开知愈馆文章时从顶部开始阅读，避免继承列表页的滚动位置。
-  // 列表页原有滚动位置已保存在 _returnScroll，返回时仍会恢复。
-  if (state.page === 'knowledge' && state.kDetail && !prevHasSub && nowHasSub) {
+  // 进入任何子页面都从顶部开始，避免继承父页面（例如心情馆）的滚动位置。
+  // 父页面位置已保存在 _returnScroll，返回时会在下方恢复。
+  if (!prevHasSub && nowHasSub) {
     content.scrollTop = 0;
   }
 
