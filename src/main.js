@@ -1987,7 +1987,7 @@ const SKILL_REGISTRY = (() => {
                  action:()=>setState({page:'knowledge',kDetail:ARTS[7], returnTo:'chat'}) },
     art_burnout: { icon:'🌱', label:'你不是废物，只是倦怠了', desc:'识别与走出倦怠', module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[8], returnTo:'chat'}) },
-    art_anger:   { icon:'😤', label:'愤怒来了怎么办',  desc:'健康地释放与转化',    module:'知愈馆',
+    art_anger:   { icon:'🌊', label:'愤怒来了怎么办',  desc:'健康地释放与转化',    module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[9], returnTo:'chat'}) },
     art_family:  { icon:'🏠', label:'和父母吵架了怎么办', desc:'家庭冲突的应对',   module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:ARTS[10], returnTo:'chat'}) },
