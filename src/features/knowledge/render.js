@@ -5,10 +5,9 @@ export function createKnowledgeRenderer(dependencies) {
     TIPS, ARTS, buildDailyCard, trackAction, createArticleIllustration
   } = dependencies;
 
-function renderArticleDetail(article, onBack) {
+function renderArticleDetail(article) {
   const wrap = h('div',{class:'lx-page lx-page--article-detail',style:{padding:'0',background:C.bg,minHeight:'100%'}});
   const inner = h('div',{class:'article-reading-column',style:{padding:'0 4px 24px'}});
-  if (typeof onBack === 'function') inner.appendChild(btn('← 返回知愈馆',{background:'none',border:'none',color:C.brown,fontSize:'13px',fontWeight:'600',padding:'8px 0',marginBottom:'8px'},onBack));
   const header = card({padding:'20px',marginBottom:'16px'});
   header.classList.add('article-lead-card');
   header.appendChild(h('div',{style:{fontSize:'11px',color:C.brown,fontWeight:'700',marginBottom:'8px',letterSpacing:'.08em'}},article.cat));
@@ -82,7 +81,7 @@ function renderArticleDetail(article, onBack) {
 
 function renderKnowledge() {
   const {kDetail, kShowAll} = state;
-  if(kDetail) return renderArticleDetail(kDetail, ()=>setState({kDetail:null,page:state.returnTo||state.page,returnTo:null}));
+  if(kDetail) return renderArticleDetail(kDetail);
 
   const wrap = h('div',{class:'lx-page lx-page--knowledge',style:{padding:'4px 0 20px'}});
   wrap.appendChild(banner('g-green','KNOWLEDGE · 知愈馆','知识治愈心灵',['小贴士 · 心理科普 · 正念练习','让专业知识守护你的每一天'],'📚'));
