@@ -43,6 +43,16 @@ try {
   }
   console.log('Desktop navigation passed.');
 
+  // Growth-tree header and metadata illustrations must retain their authored 20px/12px sizes.
+  await page.locator('#sb-nav button').filter({hasText:'个人中心'}).click();
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '个人档案');
+  const growthIcons = await page.locator('.profile-growth-tree-card .custom-lx-icon').evaluateAll(elements => elements.map(element => {
+    const rect = element.getBoundingClientRect();
+    return {width:rect.width,height:rect.height};
+  }));
+  assert(growthIcons.length === 2 && growthIcons.every(icon => icon.width <= 24 && icon.height <= 24), 'Growth-tree decorative icons were unexpectedly enlarged: ' + JSON.stringify(growthIcons));
+  console.log('Growth-tree icon sizing passed.');
+
   // A single #content element is reused by all top-level modules.
   // Force each module to its real scroll bottom, then make sure the next opens at the top.
   await page.setViewportSize({width:1365,height:620});
