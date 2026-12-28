@@ -82,6 +82,21 @@ try {
   }
   console.log('Top-level module scroll reset passed.');
 
+  // Entering a mood subpage must start at the top even when the mood dashboard was scrolled to its bottom.
+  await page.locator('#sb-nav button').filter({hasText:'心情馆'}).click();
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '心情馆');
+  const moodScroll = await page.locator('#content').evaluate(element => {
+    if (element.firstElementChild) element.firstElementChild.style.minHeight = '1100px';
+    element.scrollTop = element.scrollHeight;
+    return {top:element.scrollTop,max:element.scrollHeight-element.clientHeight};
+  });
+  assert(moodScroll.max > 0 && moodScroll.top > 0,'Mood page did not reach its scroll bottom for the subpage regression test.');
+  await page.locator('.mood-relax-grid .card').filter({hasText:'涂鸦释放'}).click({force:true});
+  await page.locator('#doodle-canvas').waitFor({state:'visible'});
+  const doodleTop = await page.locator('#content').evaluate(element => element.scrollTop);
+  assert(doodleTop <= 1,'Doodle subpage inherited the mood dashboard scroll position: ' + doodleTop);
+  console.log('Mood-to-doodle subpage scroll reset passed.');
+
   // Open an article containing practice, reflection, takeaway and sources blocks.
   await page.locator('#sb-nav button').filter({hasText:'知愈馆'}).click();
   await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '知愈馆');
