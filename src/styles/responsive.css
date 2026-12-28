@@ -154,10 +154,7 @@
   font-family:"Noto Serif SC","Songti SC",serif;
   
 }
-.profile-growth-tree-card .custom-lx-icon{
-  width:108px!important;
-  height:108px!important;
-}
+/* Keep the small title and metadata illustrations at their intended inline sizes. */
 
 .profile-badges-header{min-height:58px}
 .profile-badges-header:hover{background:var(--lx-paper)}
