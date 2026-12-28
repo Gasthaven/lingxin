@@ -1777,7 +1777,21 @@ function renderChat() {
       // 消息区不显示头像，仅通过左右位置区分双方。
       const messageLine = h('div',{class:'chat-message-line '+(isUserMessage?'user':'ai')});
       const col = h('div',{class:'chat-message-col'});
-      col.appendChild(h('div',{class:`bubble ${isUserMessage?'user':'ai'}`},m.text));
+      const bubble = h('div',{class:`bubble ${isUserMessage?'user':'ai'}`});
+      const isPendingResponse = chatLoading && !isUserMessage && messageIndex === visibleChatMsgs.length - 1 && !String(m.text || '').trim();
+      if (isPendingResponse) {
+        bubble.classList.add('chat-loading-bubble');
+        bubble.style.display = 'inline-flex';
+        bubble.style.alignItems = 'center';
+        bubble.style.gap = '8px';
+        bubble.appendChild(h('span',{style:{fontSize:'13px',color:C.sub}},'正在用心组织回应'));
+        const dotsWrap = h('span',{style:{display:'inline-flex',alignItems:'center',gap:'3px'},'aria-hidden':'true'});
+        [0,1,2].forEach(i=>dotsWrap.appendChild(h('span',{class:'dot-anim',style:{animationDelay:`${i*0.2}s`}})));
+        bubble.appendChild(dotsWrap);
+      } else {
+        bubble.textContent = m.text || '';
+      }
+      col.appendChild(bubble);
       messageLine.appendChild(col);
 
       row.appendChild(messageLine);
@@ -1786,21 +1800,7 @@ function renderChat() {
       },new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
       msgsDiv.appendChild(row);
     });
-    // 加载状态与消息正文使用相同的无头像排版。
-    const lastMsg = chatMsgs[chatMsgs.length - 1];
-    const isStreaming = lastMsg && lastMsg.role === 'ai';
-    if(chatLoading && !isStreaming) {
-      const row = h('div',{class:'chat-message-row chat-loading-row'});
-      const messageLine = h('div',{class:'chat-message-line ai'});
-      const loadBubble = h('div',{class:'bubble ai chat-loading-bubble',style:{display:'flex',alignItems:'center',gap:'8px',minWidth:'auto'}});
-      loadBubble.appendChild(h('span',{style:{fontSize:'13px',color:C.sub}},'正在用心倾听'));
-      const dotsWrap = h('span',{style:{display:'inline-flex',alignItems:'center',gap:'2px'}});
-      [0,1,2].forEach(i=>{ const d=h('span',{class:'dot-anim',style:{animationDelay:`${i*0.2}s`}}); dotsWrap.appendChild(d); });
-      loadBubble.appendChild(dotsWrap);
-      messageLine.appendChild(loadBubble);
-      row.appendChild(messageLine);
-      msgsDiv.appendChild(row);
-    }
+    // 空的 AI 占位消息已在上方显示加载提示，避免出现空白气泡或重复提示。
     aiWrap.appendChild(msgsDiv);
     setTimeout(()=>{ msgsDiv.scrollTo({top:msgsDiv.scrollHeight,behavior:"smooth"}); },10);
 
