@@ -133,6 +133,22 @@ try {
   await page.waitForFunction(() => !document.body.classList.contains('dark'));
   await page.locator('#sb-nav button').filter({hasText:'暖心窝'}).click();
   await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '暖心窝');
+  // Simulate a cold/slow AI response and verify the pending assistant bubble is informative.
+  await page.route('https://lingxin-server.onrender.com/api/chat', async route => {
+    await delay(1400);
+    await route.fulfill({
+      status:200,
+      contentType:'text/event-stream',
+      body:'data: {"choices":[{"delta":{"content":"收到，我在。"}}]}\\n\\ndata: [DONE]\\n\\n'
+    });
+  });
+  await page.locator('.chat-input').fill('检查加载提示');
+  await page.locator('.send-btn').click();
+  await page.locator('.chat-loading-bubble').waitFor({state:'visible'});
+  assert((await page.locator('.chat-loading-bubble').innerText()).includes('正在用心组织回应'),'Pending AI response must show a friendly loading message.');
+  await page.locator('.bubble.ai').filter({hasText:'收到，我在。'}).waitFor({timeout:5000});
+  await page.unroute('https://lingxin-server.onrender.com/api/chat');
+  console.log('AI response loading indicator passed.');
   await page.locator('#sb-nav button').filter({hasText:'趣测馆'}).click();
   const firstQuiz = page.locator('.quiz-grid .card').first();
   await firstQuiz.waitFor({timeout:10000});
