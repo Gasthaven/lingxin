@@ -1102,3 +1102,11 @@ body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
 .daily-healing-card{
   border:1px solid rgba(120,133,119,.12);
 }
+
+
+/* Avatar-free chat alignment */
+.chat-message-time.ai{align-self:flex-start;margin-left:0}
+.chat-message-time.user{align-self:flex-end;margin-right:0}
+.chat-loading-row .chat-message-line{justify-content:flex-start}
+.chat-loading-bubble{max-width:fit-content!important}
+@media(max-width:900px){.chat-message-time.ai{margin-left:0}.chat-message-time.user{margin-right:0}.chat-message-col{max-width:76%}}
