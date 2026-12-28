@@ -2,7 +2,7 @@ import './styles/main.css';
 import { MBTI_TYPES, MBTI_DIM_MAP, MBTI_FULL_QUESTIONS, QUIZZES, ALL_QUIZZES } from './features/quiz/catalogue.js';
 import { TIPS, ARTS, MOODS, MED_STEPS } from './data/content-library.js';
 import { safeStorage as localStorage } from './services/storage.js';
-import { createChatSessionId, upsertChatSession } from './features/chat/history.js';
+import { createChatSessionId, upsertChatSession, getHistoricalChatSessions } from './features/chat/history.js';
 import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange } from './features/quiz/scoring.js';
 import { createInitialState, createAppStore } from './state/store.js';
 import { iconEl, uiIcon } from './ui/icons.js';
@@ -84,7 +84,7 @@ function updateProfile(patch) {
 }
 
 // ─── 综合记忆上下文：汇聚用户所有数据，让 AI 拥有完整记忆 ──────────────────
-function buildMemoryContext() {
+function buildMemoryContext(excludeSessionId = state.chatSessionId) {
   const sections = [];
   const ach = loadAchievements();
 
@@ -147,15 +147,17 @@ function buildMemoryContext() {
 
   // ── 5. 历史对话摘要 ──
   const chatHist = state.chatHistory || [];
-  if (chatHist.length > 0) {
-    const summaries = chatHist.slice(-8).map((s, i) => {
+  // 当前会话会在 sendAI 开始时先保存；必须排除它，避免把本轮消息误当成“上次”。
+  const previousSessions = getHistoricalChatSessions(chatHist, excludeSessionId);
+  if (previousSessions.length > 0) {
+    const summaries = previousSessions.slice(-8).map(s => {
       const userMsgs = s.msgs.filter(m => m.role === 'user');
       if (!userMsgs.length) return null;
       const topics = userMsgs.slice(0, 3).map(m => m.text.slice(0, 60)).join(' → ');
-      return `${s.time || ''}对话${chatHist.length - i}：${topics}`;
+      return `${s.time || ''}：${topics}`;
     }).filter(Boolean);
     if (summaries.length) {
-      sections.push(`【历史对话记录】（共${chatHist.length}段，最近${summaries.length}段摘要）\n${summaries.join('\n')}`);
+      sections.push(`【历史对话记录】（共${previousSessions.length}段，最近${summaries.length}段摘要）\n${summaries.join('\n')}`);
     }
   }
 
@@ -180,12 +182,12 @@ function buildMemoryContext() {
   return '\n\n══════ 用户记忆档案（AI 应主动参考以下信息进行个性化回应）══════\n\n' +
     sections.join('\n\n').slice(0, 12000) +
     '\n\n══════ 记忆使用指引 ══════\n' +
-    '1. 你拥有以上用户的完整记忆。在对话中，应自然地参考这些信息，让对方感受到你记得他/她。\n' +
-    '2. 如果对方提到的话题与过去的测试结果、情绪记录、日记内容相关，主动关联并提及。\n' +
-    '3. 关注情绪趋势变化：如果近期心情持续走低，温和地表达关心；如果趋势上升，给予肯定。\n' +
-    '4. 参考历史对话中的话题，避免重复建议，体现"我记得你上次说过…"的连续性。\n' +
-    '5. 感恩日记内容可用于积极心理学的介入：强化已有的正向关注。\n' +
-    '6. 但不要生硬地罗列数据，而是像老朋友一样自然地融入对话。';
+    '1. 记忆档案中的内容才是可引用的历史事实；未出现的信息一律视为未知。\n' +
+    '2. 严禁编造用户曾经来过、说过某句话、做过某项测试或分享过某件事。\n' +
+    '3. 当前对话中的消息不属于历史对话，不得把它说成“上次”或“以前”；当前会话上下文由聊天消息提供。\n' +
+    '4. 只有“历史对话记录”中明确列出的内容，才可称为此前交流；引用不得超出摘要实际内容。\n' +
+    '5. 若没有历史对话记录，按首次交流处理，不暗示曾经见过用户。\n' +
+    '6. 只在与当前话题相关时自然使用记忆，不要为了展示记忆而强行提及。';
 }
 
 function setState(patch) {
@@ -2260,7 +2262,7 @@ async function sendAI(userMsg, aiCtx) {
     const streamMsgs = [...newMsgs, {role:'ai', text:''}];
     setState({chatMsgs:streamMsgs, chatLoading:true});
 
-    const memoryCtx = buildMemoryContext();
+    const memoryCtx = buildMemoryContext(requestSessionId);
 
     const chatRes = await fetch(API_URL, {
       method: 'POST', signal,
@@ -2289,14 +2291,13 @@ async function sendAI(userMsg, aiCtx) {
               '- 自我慈悲三要素：自我善意、共通人性、正念觉察\n' +
               '- 成长型思维：能力可以培养，困难是成长机会\n' +
               '- ACT核心理念：接纳不可改变的，承诺行动改善可改变的\n\n' +
-              '【核心能力：长期记忆与个性化】\n' +
-              '- 你拥有用户的完整记忆档案（见下方"用户记忆档案"），包括基本资料、全部心理测试结果、情绪日记趋势、感恩日记、历史对话摘要、成长成就等。\n' +
-              '- 每次对话时，主动回顾这些信息，像老朋友一样自然地提及对方过去分享过的事。例如："上次你提到考试压力大，现在怎么样了？"\n' +
-              '- 如果用户的情绪记录显示连续走低，温和地表达关心："我注意到你最近几天的情绪记录都不是太好，想聊聊吗？"\n' +
-              '- 如果对方做过某项心理测试，在相关话题中自然引用其结果类型特征。\n' +
-              '- 参考历史对话避免重复给出相同的建议，体现"我记得你上次说过…"的连续性。\n' +
-              '- 看到感恩日记内容时，可以将其作为积极心理学介入的素材，强化已有的正向关注。\n' +
-              '- 个性化但不生硬：不要像读报告一样罗列数据，而是将记忆自然地编织进对话中。\n\n' +
+              '【记忆使用的严格规则】\n' +
+              '- 只能依据当前聊天消息和下方实际提供的用户记忆档案作答，不得推测或编造未提供的个人经历。\n' +
+              '- 绝不能为了营造熟悉感而声称“又见面了”“上次你说过”“我还记得”等；除非记忆档案中有明确、可核实的对应记录。\n' +
+              '- 当前这段对话里的内容只能称为“刚才”或“这次聊天”，不能称为“上次”。\n' +
+              '- 若记忆档案没有历史对话记录，必须按首次交流处理；用户只说“hi”等简短招呼时，直接自然回应并邀请对方继续，不要暗示曾经认识。\n' +
+              '- 若没有可用记忆，明确把未知信息视为未知，不要用想象补齐。\n' +
+              '- 记忆只在与当前话题相关时使用，不要为了展示记忆而强行提及。\n\n' +
               '安全底线：不做医疗诊断。若用户表达自伤或轻生风险，先认真回应并确认其眼前安全，鼓励立即联系可信任的人、不要独处并远离可能造成伤害的物品；在中国大陆可拨打全国统一心理援助热线12356，存在迫在眉睫的人身危险时联系当地急救或警方。不要只给出泛泛的放松建议。\n\n' +
               '【格式禁令 - 必须严格遵守】\n' +
               '绝对禁止在回复中出现任何括号内的说明、策略注释或内心独白，例如：\n' +
@@ -2305,7 +2306,7 @@ async function sendAI(userMsg, aiCtx) {
               '禁止：任何 (xxx) 或 （xxx） 形式的括号注解\n' +
               '正确示例："你还好吗？这件事确实很难，发生什么了？"\n' +
               '直接说话，不要暴露任何思考框架或策略标注。' +
-              (memoryCtx ? memoryCtx : '') +
+              (memoryCtx ? memoryCtx : '\n\n【记忆状态】当前没有可用的用户历史档案。请按首次交流处理，不得暗示曾经见过用户或编造任何过往互动。') +
               (aiCtx ? '\n\n' + aiCtx : '')
           },
           ...newMsgs.slice(-20)
