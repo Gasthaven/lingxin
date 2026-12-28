@@ -49,7 +49,7 @@ function loadAchievements() {
         chat20:chatCount>=30,chat100:chatCount>=120
       };
       // 科普事件带有文章 ID，可核验不同文章数量；仅忽略无文章 ID 或 legacy 标记的旧事件。
-      ach.badges=(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]);
+      ach.badges=[...new Set([...(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]),...Object.entries(valid).filter(([,earned])=>earned).map(([id])=>id)])];
       // 旧版积分曾按每次点击统一加分，改按可核验行为保守重算，避免旧规则造成成长树虚高。
       const perDay={};
       events.forEach(e=>{const day=e.date||'unknown';perDay[day]=perDay[day]||{chat:0,breathe:0,mood:0};if(perDay[day][e.type]!==undefined)perDay[day][e.type]++;});
