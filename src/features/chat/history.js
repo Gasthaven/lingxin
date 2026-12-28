@@ -14,3 +14,10 @@ export function upsertChatSession(history,sessionId,messages,now=new Date()) {
   if(index>=0)items[index]=session;else items.push(session);
   return items.slice(-30);
 }
+
+
+// Return only completed/other sessions; the active session is already present in chat messages.
+export function getHistoricalChatSessions(history, currentSessionId) {
+  if (!Array.isArray(history)) return [];
+  return history.filter(session => session && String(session.id) !== String(currentSessionId));
+}
