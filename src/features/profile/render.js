@@ -11,7 +11,10 @@ function buildGrowthTreeCard() {
   const tree = getTreeStage();
   const cardEl = card({padding:'18px',marginBottom:'12px',textAlign:'center'});
   cardEl.classList.add('profile-growth-tree-card');
-  cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}},'🌳 我的成长树'));
+  const treeTitle = h('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',gap:'7px',fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'12px'}});
+  treeTitle.appendChild(iconEl('🌳',20));
+  treeTitle.appendChild(h('span',null,'我的成长树'));
+  cardEl.appendChild(treeTitle);
   cardEl.appendChild(buildGrowthStageIllustration(tree,82));
   cardEl.appendChild(h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.brown,marginBottom:'4px'}},tree.label));
   cardEl.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'12px'}},tree.hint));
@@ -21,7 +24,10 @@ function buildGrowthTreeCard() {
   const pct = nextStage ? Math.min(100, ((tree.pts-prevStage.min)/(nextStage.min-prevStage.min))*100) : 100;
   progWrap.appendChild(h('div',{style:{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,#C8894A,#A06830)',borderRadius:'3px',transition:'width .5s'}}));
   cardEl.appendChild(progWrap);
-  cardEl.appendChild(h('div',{style:{fontSize:'10px',color:C.light}},nextStage ? '🌿 关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点' : '🌿 关怀值 '+tree.pts+' · 已达到最高阶段'));
+  const treeMeta = h('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',gap:'4px',fontSize:'10px',color:C.light}});
+  treeMeta.appendChild(iconEl('🌿',12));
+  treeMeta.appendChild(document.createTextNode(nextStage ? '关怀值 '+tree.pts+' · 下一阶段还需 '+(nextStage.min-tree.pts)+' 点' : '关怀值 '+tree.pts+' · 已达到最高阶段'));
+  cardEl.appendChild(treeMeta);
   return cardEl;
 }
 function buildBadgesCard() {
@@ -31,18 +37,20 @@ function buildBadgesCard() {
   badgeCard.classList.add('profile-badges-card');
 
   const badgeHeader = h('div',{class:'profile-badges-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
-  badgeHeader.appendChild(h('span',{style:{fontSize:'22px',flexShrink:'0'}},'🏅'));
+  badgeHeader.appendChild(iconEl('🏆',22));
   badgeHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'我的徽章'));
   badgeHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},'已解锁 '+earnedBadges.length+' 枚'));
-  const badgeArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
+  const badgeArrow = uiIcon('chevron-down',16);
+  badgeArrow.style.transition = 'transform .25s';
+  badgeArrow.style.color = C.sub;
   badgeHeader.appendChild(badgeArrow);
   badgeCard.appendChild(badgeHeader);
 
   const badgeBody = h('div',{style:{padding:'0 16px 16px',display:'none',borderTop:`1px solid ${C.border}`}});
   badgeBody.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,margin:'10px 0 4px'}},'完成对应任务即可解锁，快来看看你还差多少吧'));
   const badgeTiers = [
-    {label:'⭐ 基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
-    {label:'🌟 进阶徽章', items: BADGES.filter(b=>b.tier===2)},
+    {label:'基础徽章', items: BADGES.filter(b=>!b.tier || b.tier===1)},
+    {label:'进阶徽章', items: BADGES.filter(b=>b.tier===2)},
   ];
   badgeTiers.forEach(tier => {
     badgeBody.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'700',color:C.brown,margin:'10px 0 8px'}},tier.label));
@@ -119,7 +127,7 @@ function renderProfile() {
   if (!p) {
     const emptyCard = card({padding:'24px',textAlign:'center'});
     emptyCard.classList.add('profile-empty-card');
-    emptyCard.appendChild(h('div',{style:{fontSize:'48px',marginBottom:'12px'}},'📋'));
+    emptyCard.appendChild(iconEl('📋',48,{margin:'0 auto 12px'}));
     emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'创建你的个人档案'));
     emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。你可以随时修改或删除档案。'));
     emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
@@ -224,7 +232,7 @@ function renderProfile() {
     const historyCard = card({padding:'0',marginTop:'18px',marginBottom:'8px',overflow:'hidden'});
     historyCard.classList.add('profile-history-card');
     const historyHeader = h('div',{class:'profile-history-header',style:{display:'flex',alignItems:'center',gap:'10px',padding:'14px 16px',cursor:'pointer',userSelect:'none',transition:'background .15s'}});
-    historyHeader.appendChild(h('span',{style:{fontSize:'21px',flexShrink:'0'}},'📊'));
+    historyHeader.appendChild(uiIcon('chart',21));
     historyHeader.appendChild(h('span',{style:{fontWeight:'700',fontSize:'14px',color:C.txt,flex:'1'}},'测试历史'));
     historyHeader.appendChild(h('span',{style:{fontSize:'11px',color:C.sub,whiteSpace:'nowrap'}},p.testHistory.length+' 次测评'));
     const historyArrow = h('span',{style:{fontSize:'13px',color:C.sub,transition:'transform .25s',flexShrink:'0'}},'▼');
@@ -234,7 +242,7 @@ function renderProfile() {
     const historyBody = h('div',{style:{display:'none',padding:'0 12px 8px',borderTop:`1px solid ${C.border}`}});
     [...p.testHistory].reverse().forEach(t=>{
       const tc = h('div',{style:{padding:'12px 4px',display:'flex',alignItems:'center',gap:'12px',borderBottom:`1px solid ${C.border}`}});
-      tc.appendChild(h('div',{style:{fontSize:'22px',flexShrink:'0'}},'📋'));
+      tc.appendChild(iconEl('📋',22));
       const info = h('div',{style:{flex:'1',minWidth:'0'}});
       info.appendChild(h('div',{style:{fontWeight:'600',fontSize:'13px',color:C.txt}},t.testName));
       info.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},t.resultTitle+' · '+(t.resultTag||'')));
