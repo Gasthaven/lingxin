@@ -455,3 +455,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .mood-dashboard-grid{grid-template-columns:1fr 1.15fr}
   .banner.lx-banner{padding:30px}
 }
+
+/* Mood diary archive */
+.mood-diary-archive{border:1px solid var(--lx-line);border-radius:17px}
+.mood-diary-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:64px;padding:14px 18px;border:0;background:transparent;color:var(--lx-ink);text-align:left;cursor:pointer;transition:background .18s}
+.mood-diary-toggle:hover{background:var(--lx-paper)}
+.mood-diary-toggle:focus-visible{outline:3px solid rgba(111,139,114,.3);outline-offset:-3px}
+.mood-diary-title{font-size:14px;font-weight:700;flex:1}
+.mood-diary-count{font-size:11px;color:var(--lx-muted);white-space:nowrap}
+.mood-diary-arrow{color:var(--lx-muted);transition:transform .25s;flex-shrink:0}
+.mood-diary-list{padding:14px 16px 6px;border-top:1px solid var(--lx-line)}
+.mood-diary-card{padding:18px 21px!important;margin-bottom:10px!important;border-radius:15px;background:var(--lx-paper)}
+.mood-diary-card:last-child{margin-bottom:0!important}
+.mood-diary-card:hover{transform:none}
+.mood-diary-card>svg{flex:0 0 22px;margin-top:2px}
