@@ -1,4 +1,4 @@
-import { iconEl } from './icons.js';
+import { iconEl, uiIcon } from './icons.js';
 
 export function h(tag, attrs, ...children) {
   const el = document.createElement(tag);
@@ -43,7 +43,8 @@ export function banner(bgClass, label, title, lines, icon) {
   );
 }
 export function secTitle(icon, text, extra) {
-  const el = h('div', {class:'sec-title'}, iconEl(icon,21), text);
+  const marker = typeof icon === 'string' && icon.startsWith('ui:') ? uiIcon(icon.slice(3),21) : iconEl(icon,21);
+  const el = h('div', {class:'sec-title'}, marker, text);
   if (extra) el.appendChild(extra);
   return el;
 }
