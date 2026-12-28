@@ -402,7 +402,7 @@ function getDailyContent() {
   const quote = getDailyQuote(now);
   const mindful = DAILY_MINDFULNESS[dayIdx % DAILY_MINDFULNESS.length];
   // 7种低饱和浅色渐变轮换：与全站浅绿、暖纸色体系保持一致
-  const gradients = [
+  const lightGradients = [
     {bg:'linear-gradient(135deg,#F1EBDD 0%,#E8EEE3 100%)',shadow:'rgba(113,126,105,.08)',text:'#4D594F',muted:'#778277',line:'rgba(93,109,96,.18)'},
     {bg:'linear-gradient(135deg,#E7EEE5 0%,#DDE9E0 100%)',shadow:'rgba(91,123,101,.08)',text:'#465A4C',muted:'#718174',line:'rgba(91,123,101,.18)'},
     {bg:'linear-gradient(135deg,#EEEAF3 0%,#E1E3ED 100%)',shadow:'rgba(126,116,151,.09)',text:'#514E60',muted:'#777487',line:'rgba(126,116,151,.19)'},
@@ -411,6 +411,16 @@ function getDailyContent() {
     {bg:'linear-gradient(135deg,#EEF0E3 0%,#E3EADB 100%)',shadow:'rgba(119,132,93,.08)',text:'#525B45',muted:'#7B846E',line:'rgba(119,132,93,.18)'},
     {bg:'linear-gradient(135deg,#F2EADF 0%,#EDE4D9 100%)',shadow:'rgba(151,119,83,.08)',text:'#5C5145',muted:'#887B6C',line:'rgba(151,119,83,.18)'},
   ];
+  const darkGradients = [
+    {bg:'linear-gradient(135deg,#35372E 0%,#2E382F 100%)',shadow:'rgba(0,0,0,.20)',text:'#E8ECDD',muted:'#BBC8B6',line:'rgba(225,235,220,.18)'},
+    {bg:'linear-gradient(135deg,#2D3A31 0%,#29372F 100%)',shadow:'rgba(0,0,0,.22)',text:'#E5EFE5',muted:'#B6C9B8',line:'rgba(220,238,222,.18)'},
+    {bg:'linear-gradient(135deg,#383341 0%,#303642 100%)',shadow:'rgba(0,0,0,.22)',text:'#ECE6F1',muted:'#C8BED3',line:'rgba(230,220,242,.18)'},
+    {bg:'linear-gradient(135deg,#3B302F 0%,#352F38 100%)',shadow:'rgba(0,0,0,.22)',text:'#F0E4E2',muted:'#D0B8B9',line:'rgba(242,220,220,.18)'},
+    {bg:'linear-gradient(135deg,#2D383D 0%,#29373A 100%)',shadow:'rgba(0,0,0,.22)',text:'#E5EEF0',muted:'#B9C9CE',line:'rgba(220,238,242,.18)'},
+    {bg:'linear-gradient(135deg,#37392E 0%,#30382D 100%)',shadow:'rgba(0,0,0,.22)',text:'#EAEDDF',muted:'#C2C9AD',line:'rgba(230,238,215,.18)'},
+    {bg:'linear-gradient(135deg,#3B342A 0%,#373128 100%)',shadow:'rgba(0,0,0,.22)',text:'#F0E8DB',muted:'#D0BFA8',line:'rgba(242,230,210,.18)'},
+  ];
+  const gradients = document.body.classList.contains('dark') ? darkGradients : lightGradients;
   const grad = gradients[dayIdx % gradients.length];
   return {quote, mindful, grad, dateStr: now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})};
 }
@@ -1365,10 +1375,10 @@ function renderQuiz() {
     wrap.appendChild(res);
 
     if (quizResult.safetyFlag === true || (quizActive?.id === 'phq' && Number(quizAns?.[8]||0) > 0)) {
-      const safety = card({padding:'16px',marginBottom:'14px',border:'1px solid #D99A75',background:'#FFF7F1'});
-      safety.appendChild(h('div',{style:{fontWeight:'800',fontSize:'14px',color:'#8A442B',marginBottom:'7px'}},'关于第9题：请把你的安全放在第一位'));
-      safety.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.txt,margin:'0 0 8px'}},'你表示过去两周出现过死亡或伤害自己的想法。无论总分是多少，这一回答都值得被认真对待。请尽快告诉一位可信任的人，并联系学校心理中心或专业医疗人员，进行面对面的进一步评估。'));
-      safety.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.7',color:C.sub,margin:0}},'如果你此刻有立即伤害自己的打算、已经采取行动，或无法确保自身安全，请不要独处，立即前往最近的急诊或联系当地紧急救援服务。'));
+      const safety = card({padding:'16px',marginBottom:'14px',border:`1px solid ${C.safetyBorder}`,background:C.safetyBg});
+      safety.appendChild(h('div',{style:{fontWeight:'800',fontSize:'14px',color:C.safetyTitle,marginBottom:'7px'}},'关于第9题：请把你的安全放在第一位'));
+      safety.appendChild(h('p',{style:{fontSize:'13px',lineHeight:'1.8',color:C.safetyText,margin:'0 0 8px'}},'你表示过去两周出现过死亡或伤害自己的想法。无论总分是多少，这一回答都值得被认真对待。请尽快告诉一位可信任的人，并联系学校心理中心或专业医疗人员，进行面对面的进一步评估。'));
+      safety.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.7',color:C.safetySub,margin:0}},'如果你此刻有立即伤害自己的打算、已经采取行动，或无法确保自身安全，请不要独处，立即前往最近的急诊或联系当地紧急救援服务。'));
       wrap.appendChild(safety);
     }
 
@@ -1521,7 +1531,7 @@ function renderQuiz() {
     const row = h('div',{style:{display:'flex',gap:'10px'}});
     row.appendChild(btn('上一题',{flex:'1',padding:'14px',background:C.card,color:C.txt,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'15px',fontWeight:'600'},
       ()=>quizStep>0?setState({quizStep:quizStep-1}):(clearQuizDraft(),setState({quizActive:null,quizStep:0,quizAns:{}}))));
-    row.appendChild(btn('下一题 →',{flex:'2',padding:'14px',background:quizAns[quizStep]!==undefined?G_BROWN:C.border,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',opacity:quizAns[quizStep]===undefined?'0.6':'1'},
+    row.appendChild(btn(quizStep===quizActive.questions.length-1?'查看结果 →':'下一题 →',{flex:'2',padding:'14px',background:quizAns[quizStep]!==undefined?G_BROWN:C.border,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',opacity:quizAns[quizStep]===undefined?'0.6':'1'},
       ()=>{
         if(quizAns[quizStep]===undefined) return;
         if(quizStep<quizActive.questions.length-1){ setState({quizStep:quizStep+1}); }
@@ -1725,7 +1735,7 @@ function renderChat() {
           topRow.appendChild(rightPart);
           card2.appendChild(topRow);
           card2.appendChild(h('div',{style:{fontSize:'13px',color:C.txt}},preview));
-          card2.appendChild(h('div',{style:{fontSize:'11px',color:C.light,marginTop:'4px'}},`共 ${session.msgs.filter(m=>m.role==='user').length} 条消息`));
+          card2.appendChild(h('div',{style:{fontSize:'11px',color:C.light,marginTop:'4px'}},`共 ${session.msgs.filter(m=>m.role==='user').length} 轮提问`));
           histList.appendChild(card2);
         });
       }
@@ -2037,9 +2047,9 @@ ${memoryInstruction}`
 
 // ── 模块颜色映射 ──────────────────────────────────────────────────────
 const MODULE_STYLE = {
-  '心情馆': { bg:G_ROSE, light:'#FBF0EE', border:'#E0C8C8', tc:'#8A5050' },
-  '趣测馆': { bg:G_BROWN, light:'#FBF0E4', border:'#E0D0B8', tc:'#9A6030' },
-  '知愈馆': { bg:G_GREEN, light:'#E8F4EE', border:'#B8D8C8', tc:'#3A6A50' },
+  '心情馆': { bg:G_ROSE, light:'#FBF0EE', border:'#E0C8C8', tc:'#8A5050', dark:{light:'#3B2D2E',border:'#5A4143',tc:'#D7A3A0'} },
+  '趣测馆': { bg:G_BROWN, light:'#FBF0E4', border:'#E0D0B8', tc:'#9A6030', dark:{light:'#3C342A',border:'#5B4A38',tc:'#D8B58B'} },
+  '知愈馆': { bg:G_GREEN, light:'#E8F4EE', border:'#B8D8C8', tc:'#3A6A50', dark:{light:'#2D3B31',border:'#435B49',tc:'#A6C9AD'} },
 };
 
 // ── 去重 Set：记录本次对话已推荐的技能 key，新对话时重置 ──────────────
@@ -2146,7 +2156,8 @@ function appendAgentSkillCards(actions, msgsDiv, isRestore) {
 
   // 每个模块一个分组，错开 80ms 产生瀑布感
   Object.entries(grouped).forEach(([moduleName, skills], groupIdx) => {
-    const ms = MODULE_STYLE[moduleName] || MODULE_STYLE['知愈馆'];
+    const baseMs = MODULE_STYLE[moduleName] || MODULE_STYLE['知愈馆'];
+    const ms = document.body.classList.contains('dark') ? {...baseMs,...baseMs.dark} : baseMs;
 
     const group = document.createElement('div');
     group.className = 'agent-skill-group';
@@ -2332,8 +2343,7 @@ async function sendAI(userMsg, aiCtx) {
     let buffer = '';
 
     const cleanReply = (raw) => raw
-      .replace(/（[^）]{1,30}）/g, '')
-      .replace(/\([^)]{1,30}\)/g, '')
+      .replace(/[（(]\s*(?:先共情|共情回应|情绪确认|开放式提问|引导深入|引导探索|鼓励表达|追问|安抚情绪|提出建议|给出建议|总结回应|安全评估|确认安全|停顿|倾听|共情|引导)[^）)]{0,24}[）)]/gi, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
 
@@ -2641,7 +2651,7 @@ function renderDoodle() {
   const tb = card({padding:'10px 14px',marginBottom:'8px',display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'});
   const toolRow = h('div',{style:{display:'flex',gap:'6px'}});
   [{id:'pen',l:'🖊️ 画笔'},{id:'eraser',l:'🩹 橡皮'}].forEach(t=>{
-    const b = btn(t.l,{padding:'6px 12px',borderRadius:'8px',border:`1.5px solid ${local.tool===t.id?C.brown:C.border}`,background:local.tool===t.id?C.brownL:'#fff',fontSize:'12px',fontWeight:'600',color:C.txt},()=>{
+    const b = btn(t.l,{padding:'6px 12px',borderRadius:'8px',border:`1.5px solid ${local.tool===t.id?C.brown:C.border}`,background:local.tool===t.id?C.brownL:C.card,fontSize:'12px',fontWeight:'600',color:C.txt},()=>{
       local.tool=t.id; refreshToolUI();
     });
     toolRow.appendChild(b);
@@ -2650,7 +2660,7 @@ function renderDoodle() {
   tb.appendChild(h('div',{style:{width:'1px',height:'24px',background:C.border}}));
   const sizeRow = h('div',{style:{display:'flex',gap:'6px',alignItems:'center'}});
   [{v:3,l:'细'},{v:6,l:'中'},{v:12,l:'粗'},{v:20,l:'宽'}].forEach(s=>{
-    const sb = btn(s.l,{width:local.size===s.v?'30px':'24px',height:local.size===s.v?'30px':'24px',borderRadius:'50%',border:`2px solid ${local.size===s.v?C.brown:C.border}`,background:local.size===s.v?C.brownL:'#fff',fontSize:'10px',fontWeight:'600',color:C.txt,transition:'all .15s'},()=>{
+    const sb = btn(s.l,{width:local.size===s.v?'30px':'24px',height:local.size===s.v?'30px':'24px',borderRadius:'50%',border:`2px solid ${local.size===s.v?C.brown:C.border}`,background:local.size===s.v?C.brownL:C.card,fontSize:'10px',fontWeight:'600',color:C.txt,transition:'all .15s'},()=>{
       local.size=s.v; refreshToolUI();
     });
     sizeRow.appendChild(sb);
@@ -2865,11 +2875,22 @@ function renderMood() {
   function drawChart() {
     const canvas = document.getElementById('trend-canvas');
     if(!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(1, rect.width || 420);
+    const H = W / 3;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const pixelWidth = Math.round(W * dpr);
+    const pixelHeight = Math.round(H * dpr);
+    if(canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
     const ctx = canvas.getContext('2d');
-    const W=420, H=140, padL=20, padR=10, padT=16, padB=30;
-    const cW=W-padL-padR, cH=H-padT-padB;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,W,H);
 
+    const padL=Math.max(16,Math.min(22,W*0.05)), padR=10, padT=16, padB=30;
+    const cW=W-padL-padR, cH=H-padT-padB;
     const days = getLast7Days();
     const hasData = days.some(d=>d.score!==null);
     const hintEl = document.getElementById('chart-hint');
@@ -2877,8 +2898,6 @@ function renderMood() {
 
     const slotW = cW/(days.length-1);
     const scoreToY = score => padT + cH - ((score-1)/4)*cH;
-
-    // 五档情绪等级对应的水平参考线
     [1,2,3,4,5].forEach(score=>{
       const y = scoreToY(score);
       ctx.beginPath();
@@ -2889,7 +2908,6 @@ function renderMood() {
       ctx.stroke();
     });
 
-    // 仅绘制连续有记录的区段，避免跨越缺失日期制造误导性连线。
     let segment = [];
     const drawSegment = points => {
       if(!points.length) return;
@@ -2932,18 +2950,26 @@ function renderMood() {
         ctx.strokeStyle=C.brown;
         ctx.lineWidth=2;
         ctx.stroke();
-
       }
       ctx.fillStyle=C.sub;
-      ctx.font='10px PingFang SC,sans-serif';
+      ctx.font=`${Math.max(9,Math.min(11,W/38))}px PingFang SC,sans-serif`;
       ctx.textAlign='center';
       ctx.fillText(day.label,x,H-6);
     });
     if(segment.length) drawSegment(segment);
   }
 
-  // Draw after mount
-  setTimeout(drawChart, 30);
+  // Draw after mount and redraw when the chart container changes size.
+  setTimeout(() => {
+    drawChart();
+    if(typeof ResizeObserver !== 'undefined') {
+      const chartObserver = new ResizeObserver(() => {
+        if(!chartCanvas.isConnected) chartObserver.disconnect();
+        else drawChart();
+      });
+      chartObserver.observe(chartCanvas.parentElement);
+    }
+  }, 30);
   moodJournalColumn.appendChild(wc);
 
   // Relax
@@ -3098,7 +3124,7 @@ function renderAbout() {
   const guideBtn = h('button',{style:{
     display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',
     borderBottom:`1px solid ${C.border}`,width:'100%',background:'none',
-    border:'none',borderLeft:'none',borderRight:'none',borderTop:'none',
+    borderLeft:'none',borderRight:'none',borderTop:'none',
     cursor:'pointer',textAlign:'left',fontFamily:'inherit',
     transition:'background .18s'
   }});
