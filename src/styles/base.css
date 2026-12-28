@@ -113,6 +113,7 @@ body.dark {
 
 
 body{min-height:100vh}
+body.dark{color-scheme:dark}
 button{cursor:pointer;font-family:inherit}
 input,textarea{font-family:inherit}
 textarea{resize:none}
