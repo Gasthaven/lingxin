@@ -1052,7 +1052,7 @@ function createResultShareCard({ gradient, desc, descFont='15px PingFang SC,sans
     // Desc (wrap text)
     ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.font=descFont;
     ctx.textAlign='center';
-    const words=String(desc||''), lines=[], cur='';
+    const words=String(desc||''), lines=[]; let cur='';
     for(let i=0;i<words.length;i++){
       cur+=words[i];
       if(ctx.measureText(cur).width>480||i===words.length-1){ lines.push(cur); cur=''; }
