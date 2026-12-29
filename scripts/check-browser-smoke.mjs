@@ -184,6 +184,11 @@ try {
   console.log('Quiz interaction passed.');
   assert(await page.locator('.quiz-session-panel').count() === 1,'Quiz answer interaction removed the quiz panel.');
 
+  // Return to the quiz landing page before exercising each featured card.
+  await page.locator('.quiz-session-panel button').filter({hasText:'暂时离开'}).click();
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '趣测馆');
+  await page.getByRole('button',{name:'放弃'}).click();
+
   // Regression: leaving any of the four featured quizzes must return to the
   // normal quiz landing page and expose a resumable draft, not a blank view.
   for (let index = 0; index < 4; index++) {
