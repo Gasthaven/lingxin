@@ -220,8 +220,14 @@ try {
     await page.locator('.quiz-session-panel button').first().click();
     await page.locator('.quiz-session-panel button').filter({hasText:'暂时离开'}).click();
     await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '趣测馆');
-    await page.getByRole('button',{name:/继续测试/}).waitFor({timeout:5000});
+    const resumeButton = page.getByRole('button',{name:/继续测试/});
+    await resumeButton.waitFor({timeout:5000});
+    await page.getByRole('button',{name:'放弃'}).waitFor({timeout:5000});
     assert((await page.locator('#content').innerText()).includes('热门测试'),'Quiz landing content missing after temporarily leaving featured quiz #' + (index + 1));
+    await resumeButton.click();
+    await page.locator('.quiz-session-panel').waitFor({timeout:5000});
+    await page.locator('.quiz-session-panel button').filter({hasText:'暂时离开'}).click();
+    await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '趣测馆');
     await page.getByRole('button',{name:'放弃'}).click();
   }
   console.log('Four featured-quiz leave/resume regressions passed.');
