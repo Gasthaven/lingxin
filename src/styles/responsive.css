@@ -551,8 +551,7 @@ body.dark .card:hover {
   transition:
     transform .26s cubic-bezier(.2,.75,.25,1),
     box-shadow .26s cubic-bezier(.2,.75,.25,1),
-    border-color .26s ease,
-    background-color .26s ease;
+    border-color .26s ease;
   transform-origin: center;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
