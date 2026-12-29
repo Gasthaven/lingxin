@@ -124,12 +124,29 @@ function renderProfile() {
   memoryCard.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.75',color:C.sub,marginBottom:'12px'}},'你可以决定哪些内容允许聆心在后续对话中参考。关闭某一类别只会停止向 AI 提供该类内容，不会删除原始记录；如需删除，请使用对应的“删除本地记录”。'));
 
   const memoryEnabled=localStorage.getItem('lx_memory_enabled')==='1';
-  memoryCard.appendChild(btn(memoryEnabled?'长期记忆已开启':'长期记忆已关闭',{width:'100%',padding:'12px',borderRadius:'12px',border:'1px solid '+(memoryEnabled?C.brown:C.border),background:memoryEnabled?C.brownL:C.bg,color:memoryEnabled?C.brown:C.sub,fontSize:'13px',fontWeight:'700'},()=>{
-    const next=!memoryEnabled;
+  const memorySwitchLabel=h('label',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',width:'100%',padding:'11px 13px',borderRadius:'14px',border:'1px solid '+C.border,background:C.bg,cursor:'pointer',boxSizing:'border-box'}});
+  const memorySwitchText=h('span',{style:{fontSize:'13px',fontWeight:'700',color:C.txt}},memoryEnabled?'长期记忆已开启':'长期记忆已关闭');
+  const memorySwitchInput=h('input',{type:'checkbox',checked:memoryEnabled,'aria-label':'开启或关闭 AI 长期记忆'});
+  memorySwitchInput.style.position='absolute';
+  memorySwitchInput.style.opacity='0';
+  memorySwitchInput.style.width='1px';
+  memorySwitchInput.style.height='1px';
+  memorySwitchInput.style.margin='0';
+  const memorySwitchTrack=h('span',{style:{display:'inline-flex',alignItems:'center',width:'46px',height:'27px',padding:'3px',boxSizing:'border-box',borderRadius:'999px',background:memoryEnabled?C.brown:'#B8B4AE',transition:'background .2s ease',flexShrink:'0'}});
+  const memorySwitchThumb=h('span',{style:{display:'block',width:'21px',height:'21px',borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,.18)',transform:memoryEnabled?'translateX(19px)':'translateX(0)',transition:'transform .2s ease'}});
+  memorySwitchTrack.appendChild(memorySwitchThumb);
+  memorySwitchLabel.append(memorySwitchText,memorySwitchInput,memorySwitchTrack);
+  memorySwitchInput.onchange=e=>{
+    const next=e.target.checked;
     localStorage.setItem('lx_memory_enabled',next?'1':'0');
     if(next&&!localStorage.getItem('lx_memory_categories'))localStorage.setItem('lx_memory_categories',JSON.stringify({profile:true,tests:true,mood:true,gratitude:true,chats:true,growth:true}));
-    render();
-  }));
+    memorySwitchTrack.style.background=next?C.brown:'#B8B4AE';
+    memorySwitchThumb.style.transform=next?'translateX(19px)':'translateX(0)';
+    memorySwitchText.textContent=next?'长期记忆已开启':'长期记忆已关闭';
+    // 等待滑块过渡结束后重绘分类授权状态。
+    setTimeout(()=>render(),220);
+  };
+  memoryCard.appendChild(memorySwitchLabel);
   memoryCard.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.6',color:C.light,marginTop:'8px'}},'默认关闭 · 关闭后后续请求不再发送跨会话记忆 · 已发送的请求无法撤回。'));
 
   let categoryPrefs={};
