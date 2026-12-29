@@ -254,7 +254,8 @@ function renderProfile() {
     historyCard.appendChild(historyHeader);
 
     const historyBody = h('div',{style:{display:'none',padding:'0 12px 8px',borderTop:`1px solid ${C.border}`}});
-    [...p.testHistory].reverse().forEach(t=>{
+    [...p.testHistory].reverse().forEach((t, reverseIndex)=>{
+      const historyIndex = p.testHistory.length - 1 - reverseIndex;
       const tc = h('div',{style:{padding:'12px 4px',display:'flex',alignItems:'center',gap:'12px',borderBottom:`1px solid ${C.border}`}});
       tc.appendChild(iconEl('📋',22));
       const info = h('div',{style:{flex:'1',minWidth:'0'}});
@@ -262,6 +263,16 @@ function renderProfile() {
       info.appendChild(h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},t.resultTitle+' · '+(t.resultTag||'')));
       info.appendChild(h('div',{style:{fontSize:'10px',color:C.light,marginTop:'2px'}},t.date));
       tc.appendChild(info);
+      const deleteBtn = btn('删除',{padding:'6px 10px',borderRadius:'8px',border:'1px solid #D9BABA',background:'none',color:'#B87979',fontSize:'11px',fontWeight:'600',flexShrink:'0'},()=>{
+        if(!confirm('确定删除这条测试记录吗？删除后，该记录及其结果描述、安全提醒等信息也会从聆心后续对话使用的记忆档案中同步移除，且无法恢复。')) return;
+        const currentProfile = state.userProfile;
+        const currentHistory = Array.isArray(currentProfile?.testHistory) ? currentProfile.testHistory : [];
+        if(historyIndex<0 || historyIndex>=currentHistory.length) return;
+        const nextHistory = currentHistory.filter((_,index)=>index!==historyIndex);
+        saveProfile({...currentProfile,testHistory:nextHistory});
+        render();
+      });
+      tc.appendChild(deleteBtn);
       historyBody.appendChild(tc);
     });
     historyCard.appendChild(historyBody);
