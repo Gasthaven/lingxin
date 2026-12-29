@@ -2012,44 +2012,38 @@ async function agentDispatch(userText, history, signal) {
   if (signal?.aborted || !userText?.trim()) return null;
   try {
     const memorySummary = buildMemorySummary();
-    const memoryInstruction = memorySummary
-      ? memorySummary + '\n基于以上历史，请避免重复推荐已展示的技能，并结合趋势选择更合适的干预。'
-      : '本轮首次推荐。';
+    const messages = [
+      ...(Array.isArray(history) ? history.slice(-4) : [])
+        .filter(m => m && typeof m.text === 'string')
+        .map(m => ({
+          role: m.role === 'ai' ? 'assistant' : 'user',
+          content: m.text
+        })),
+      { role: 'user', content: userText.trim() }
+    ];
+
     const res = await fetch(API_URL, {
       signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        task: 'agent_dispatch',
         model: MODEL,
         max_tokens: 250,
         temperature: 0.2,
-        messages: [
-          {
-            role: 'system',
-            content: `你是聆心的对话辅助调度器。根据用户当前表达识别主要需求和严重程度，并从技能库中选择最多2项有实际帮助的技能。
-只返回一个合法JSON对象，不要Markdown代码块或额外文字，结构必须严格为：
-{"intent":"焦虑","severity":2,"actions":["chat","breath"]}
-intent只能是：焦虑、抑郁、压力、失眠、愤怒、孤独、学业、感情、人际、自我认知、放松、积极、危机、中性。
-severity必须是1到5的整数；actions必须是字符串数组，且必须包含chat。
-技能库（只能使用以下key）：
-【心情馆】breath meditate gratitude doodle diary
-【趣测馆】quiz_mbti quiz_stress quiz_eq quiz_phq quiz_love quiz_gad7 quiz_sleep quiz_resilience quiz_ses quiz_bigfive quiz_holland quiz_16pf
-【知愈馆】tip_breath478 tip_grounding tip_sleep tip_morning art_sleep art_roommate art_emotion art_resilience art_adapt art_procrastinate art_breakup art_social art_burnout art_anger art_family art_lonely
-选择1-2个最匹配技能，不要输出技能库以外的key。若存在明确自伤/轻生风险，severity=5且actions只能是["chat"]；普通积极表达或没有明确需求时只返回["chat"]。
-【本轮对话记忆】
-${memoryInstruction}`
-          },
-          ...(Array.isArray(history) ? history.slice(-4) : []).filter(m => m && typeof m.text === 'string').map(m => ({
-            role: m.role === 'ai' ? 'assistant' : 'user',
-            content: m.text
-          })),
-          { role: 'user', content: userText.trim() }
-        ]
+        context: memorySummary,
+        messages
       })
     });
     if (!res.ok) return null;
+
     const data = await res.json();
-    return parseAgentDispatch(data.choices?.[0]?.message?.content, Object.keys(SKILL_REGISTRY));
+    const rawResult = data.choices?.[0]?.message?.content;
+    const dispatch = parseAgentDispatch(rawResult, Object.keys(SKILL_REGISTRY));
+    if (!dispatch) {
+      console.warn('[聆心 Agent] 调度结果未通过结构校验，本轮不展示推荐卡片。');
+    }
+    return dispatch;
   } catch (e) {
     if (e.name !== 'AbortError') console.warn('[聆心 Agent] dispatch失败，降级:', e.message);
     return null;
