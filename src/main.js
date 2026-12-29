@@ -105,7 +105,7 @@ function buildMemoryContext(excludeSessionId = state.chatSessionId) {
   if (allowed('profile') && p) {
     const parts = [];
     if (p.nickname) parts.push('昵称：' + p.nickname);
-    if (p.lifeStage) parts.push('当前生活阶段：' + p.lifeStage);
+    if (p.interests) parts.push('兴趣爱好或特长：' + p.interests);
     if (parts.length) sections.push('【基本信息】\n' + parts.join('\n'));
   }
 
@@ -1532,14 +1532,15 @@ function renderQuiz() {
       },()=>{
         const nextAnswers = {...state.quizAns,[state.quizStep]:i};
         setState({quizAns:nextAnswers});
-        saveQuizDraft();
       });
       body.appendChild(ob);
     });
     const row = h('div',{style:{display:'flex',gap:'10px'}});
-    row.appendChild(btn('上一题',{flex:'1',padding:'14px',background:C.card,color:C.txt,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'15px',fontWeight:'600'},
-      ()=>quizStep>0?setState({quizStep:quizStep-1}):(clearQuizDraft(),setState({quizActive:null,quizStep:0,quizAns:{}}))));
-    row.appendChild(btn(quizStep===quizActive.questions.length-1?'查看结果 →':'下一题 →',{flex:'2',padding:'14px',background:quizAns[quizStep]!==undefined?G_BROWN:C.border,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',opacity:quizAns[quizStep]===undefined?'0.6':'1'},
+    if (quizStep > 0) {
+      row.appendChild(btn('上一题',{flex:'1',padding:'14px',background:C.card,color:C.txt,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'15px',fontWeight:'600'},
+        ()=>setState({quizStep:quizStep-1})));
+    }
+    row.appendChild(btn(quizStep===quizActive.questions.length-1?'查看结果 →':'下一题 →',{flex:quizStep>0?'2':'1',padding:'14px',background:quizAns[quizStep]!==undefined?G_BROWN:C.border,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',opacity:quizAns[quizStep]===undefined?'0.6':'1'},
       ()=>{
         if(quizAns[quizStep]===undefined) return;
         if(quizStep<quizActive.questions.length-1){ setState({quizStep:quizStep+1}); }
@@ -1613,7 +1614,7 @@ function renderQuiz() {
       }));
     body.appendChild(row);
     // ── 暂时离开按钮：保存进度，不中断测试 ──
-    body.appendChild(btn('🚪 暂时离开',{width:'100%',padding:'12px',background:'none',color:C.sub,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'13px',fontWeight:'600',marginTop:'8px'},()=>{
+    body.appendChild(btn('暂时离开',{width:'100%',padding:'12px',background:'none',color:C.sub,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'13px',fontWeight:'600',marginTop:'8px'},()=>{
       saveQuizDraft();
       const dest = state.returnTo === 'chat' ? 'chat' : 'quiz';
       setState({page:dest, quizActive:null, quizStep:0, quizAns:{}, quizResult:null, returnTo:null});
@@ -1635,7 +1636,7 @@ function renderQuiz() {
       const pct = totalQ > 0 ? Math.round(answered / totalQ * 100) : 0;
       const draftCard = card({padding:'16px',marginBottom:'16px',border:`2px solid ${C.brown}`,background:C.brownL});
       draftCard.appendChild(h('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'10px'}},
-        h('span',{style:{fontSize:'24px'}},'⏸️'),
+        uiIcon('archive',23),
         h('div',{style:{flex:'1'}},
           h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},draft.quizTitle || quiz.title),
           h('div',{style:{fontSize:'11px',color:C.sub,marginTop:'2px'}},`已完成 ${answered}/${totalQ} 题 · ${pct}%`)
@@ -1902,10 +1903,10 @@ function renderChat() {
 // ── 全模块技能路由表 ─────────────────────────────────────────────────
 const SKILL_REGISTRY = (() => {
   // 从聊天页跳转时，记录来源以便返回
-  const articleSkill = (id, fallbackIcon='📖') => {
+  const articleSkill = (id, fallbackIcon='ui:lightbulb') => {
     const article = ARTS.find(item=>item.id===id);
     return {
-      icon: article?.ic || fallbackIcon,
+      icon: fallbackIcon,
       label: article?.title || '心理科普',
       desc: article?.desc || '',
       module: '知愈馆',
@@ -2167,7 +2168,7 @@ function appendAgentSkillCards(actions, msgsDiv, isRestore) {
       const ico = document.createElement('div');
       ico.style.cssText = `width:34px;height:34px;border-radius:10px;background:${ms.light};
         display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;`;
-      ico.appendChild(iconEl(sk.icon,28));
+      ico.appendChild(sk.icon?.startsWith('ui:') ? uiIcon(sk.icon.slice(3),21) : iconEl(sk.icon,28));
 
       // 文字
       const info = document.createElement('div');
@@ -3090,10 +3091,10 @@ function renderAbout() {
   const infoCard = card({overflow:'hidden',marginBottom:'12px'});
   [
     {ic:'👥',lb:'团队介绍',sub:'我们是一群热爱心理健康事业的大学生开发者，用技术传递温暖'},
-    {ic:'✨',lb:'特别鸣谢',sub:'感谢每一位关注、使用和支持聆心的人。'},
+    {ic:'ui:sparkles',lb:'特别鸣谢',sub:'感谢每一位关注、使用和支持聆心的人。'},
   ].forEach((it,i,arr)=>{
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i<arr.length-1?`1px solid ${C.border}`:'none'}});
-    row.appendChild(iconEl(it.ic,28,{flexShrink:'0'}));
+    row.appendChild(it.ic?.startsWith('ui:') ? uiIcon(it.ic.slice(3),24) : iconEl(it.ic,28,{flexShrink:'0'}));
     const info = h('div',{style:{flex:'1'}});
     info.appendChild(h('div',{style:{fontSize:'14px',color:C.txt,fontWeight:'600'}},it.lb));
     info.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginTop:'2px'}},it.sub));
@@ -3120,9 +3121,9 @@ function renderAbout() {
   guideBtn.onmouseleave = () => { guideBtn.style.background = ''; };
   verCard.appendChild(guideBtn);
 
-  [{ic:'📟',lb:'当前版本',r:'2.0.0'}].forEach((it,i)=>{
+  [{ic:'ui:archive',lb:'当前版本',r:'2.0.0'}].forEach((it,i)=>{
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i<1?`1px solid ${C.border}`:'none'}});
-    row.appendChild(iconEl(it.ic,28));
+    row.appendChild(it.ic?.startsWith('ui:') ? uiIcon(it.ic.slice(3),22) : iconEl(it.ic,28));
     row.appendChild(h('span',{style:{flex:'1',fontSize:'14px',color:C.txt,fontWeight:'500'}},it.lb));
     row.appendChild(h('span',{style:{fontSize:'12px',color:C.sub}},it.r));
     verCard.appendChild(row);
@@ -3131,9 +3132,9 @@ function renderAbout() {
 
   // Hotlines
   const hotCard = card({overflow:'hidden',marginBottom:'12px'});
-  [{ic:'🆘',lb:'全国心理援助热线',r:'12356'},{ic:'🧩',lb:'安徽心理危机热线',r:'0551-63666903'}].forEach((it,i)=>{
+  [{ic:'🆘',lb:'全国心理援助热线',r:'12356'},{ic:'ui:heart',lb:'安徽心理危机热线',r:'0551-63666903'}].forEach((it,i)=>{
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i===0?`1px solid ${C.border}`:'none'}});
-    row.appendChild(iconEl(it.ic,22));
+    row.appendChild(it.ic?.startsWith('ui:') ? uiIcon(it.ic.slice(3),22) : iconEl(it.ic,22));
     row.appendChild(h('span',{style:{flex:'1',fontSize:'14px',color:C.txt,fontWeight:'500'}},it.lb));
     row.appendChild(h('span',{style:{fontSize:'12px',color:C.brown,fontWeight:'600'}},it.r));
     hotCard.appendChild(row);
@@ -3256,7 +3257,7 @@ const NAV_ITEMS = [
 ];
 
 function navTo(id) {
-  if (state.quizActive && !state.quizResult) saveQuizDraft();
+  // Leaving or switching modules is not an explicit request to save a quiz draft.
   cancelBreathingTimers();
   if (state.page !== id) {
     // All top-level modules share #content as their scroll viewport.
@@ -3363,7 +3364,7 @@ function render() {
       backB.title = fromChat ? '回到暖心窝对话' : '返回上一页';
       backB.onclick = ()=>{
         const returnToChat = state.returnTo === 'chat';
-        if (state.quizActive && !state.quizResult) saveQuizDraft();
+        // Returning from a quiz does not create a draft; only its explicit leave action does.
         cancelBreathingTimers();
         if(state.activeRelax) {
           setState({page:returnToChat?'chat':state.page,activeRelax:null,breathPhase:null,breathCycle:0,medStarted:false,medStep:0,returnTo:null});
