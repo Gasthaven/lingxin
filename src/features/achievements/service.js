@@ -24,6 +24,28 @@ export const TREE_STAGES = [
 ];
 
 export function createAchievementService({storage, notifyBadge}) {
+function evaluateBadgeValidity(stats, moodStreak) {
+  const quizCount=stats.quizKeys.length;
+  const nightDays=stats.nightDays.length;
+  const dawnDays=stats.dawnDays.length;
+  const knowledgeCount=stats.knowledgeKeys.length;
+  const breatheCount=stats.breatheCount;
+  const chatCount=stats.chatCount;
+  return {
+    quiz3:quizCount>=2, quiz10:quizCount>=4,
+    mood7:moodStreak>=7, mood30:moodStreak>=30,
+    nightowl:nightDays>=3, dawnbreak:dawnDays>=10,
+    knowledge5:knowledgeCount>=5, knowledge20:knowledgeCount>=12,
+    breathe10:breatheCount>=5, breathe30:breatheCount>=20,
+    chat20:chatCount>=30, chat100:chatCount>=120
+  };
+}
+function parseDayKey(value) {
+  if(!value) return null;
+  const match=String(value).match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})/);
+  if(!match) return null;
+  return `${match[1]}-${match[2].padStart(2,'0')}-${match[3].padStart(2,'0')}`;
+}
 function loadAchievements() {
   try {
     const ach=JSON.parse(storage.getItem('lx_ach')||'{}');
@@ -31,21 +53,18 @@ function loadAchievements() {
     if(ach.badgeRulesVersion!==5) {
       const events=Array.isArray(ach.events)?ach.events:[];
       const profile=(()=>{try{return JSON.parse(storage.getItem('lx_profile')||'{}');}catch{return {};}})();
-      const profileQuizKeys=new Set((Array.isArray(profile.testHistory)?profile.testHistory:[]).map(x=>x?.testId||x?.testName).filter(Boolean));
+      const profileTests=(Array.isArray(profile.testHistory)?profile.testHistory:[]).filter(item=>item&&typeof item==='object');
+      const profileQuizKeys=new Set(profileTests.map(x=>x.testId||x.testName).filter(Boolean));
       for(let i=events.length-1;i>=0;i--)if(events[i]?.type==='quiz'&&String(events[i].key||'').startsWith('legacy:'))events.splice(i,1);
-      profileQuizKeys.forEach(key=>{if(!events.some(e=>e.type==='quiz'&&e.key===key))events.push({type:'quiz',key,date:getLocalDayKey(),hour:12});});
+      profileTests.forEach(item=>{
+        const key=item.testId||item.testName;
+        if(!key) return;
+        if(!events.some(e=>e.type==='quiz'&&e.key===key))events.push({type:'quiz',key,date:parseDayKey(item.date)||getLocalDayKey(),hour:12});
+      });
       const stats=computeAchievementStats(events,ach.stats);
       const quizCount=stats.quizKeys.length;
       const moodStreak=getCurrentMoodStreak(events);
-      const valid={
-        quiz3:quizCount>=2,quiz10:quizCount>=4,
-        mood7:moodStreak>=7,mood30:moodStreak>=30,
-        nightowl:stats.nightDays.length>=3,dawnbreak:stats.dawnDays.length>=10,
-        knowledge5:stats.knowledgeKeys.length>=5,
-        knowledge20:stats.knowledgeKeys.length>=12,
-        breathe10:stats.breatheCount>=5,breathe30:stats.breatheCount>=20,
-        chat20:stats.chatCount>=30,chat100:stats.chatCount>=120
-      };
+      const valid=evaluateBadgeValidity(stats,moodStreak);
       ach.badges=[...new Set([...(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]),...Object.entries(valid).filter(([,earned])=>earned).map(([id])=>id)])];
       // Earlier versions used unverifiable click points; v4 already stored corrected points.
       if(previousRulesVersion<4) {
@@ -96,7 +115,8 @@ function getCurrentMoodStreak(events) {
   const dates=[...new Set((events||[]).filter(e=>e.type==='mood').map(e=>e.date))].sort().reverse();
   if(!dates.length) return 0;
   const today=getLocalDayKey();
-  const yesterday=getLocalDayKey(new Date(Date.now()-86400000));
+  const yesterdayDate=new Date();yesterdayDate.setDate(yesterdayDate.getDate()-1);
+  const yesterday=getLocalDayKey(yesterdayDate);
   if(dates[0]!==today && dates[0]!==yesterday) return 0;
   let streak=1;
   let cursor=new Date(dates[0]+'T12:00:00');
@@ -137,28 +157,28 @@ function trackAction(type, key='') {
 
   ach.moodStreak=getCurrentMoodStreak(ach.events);
   ach.badges=Array.isArray(ach.badges)?ach.badges:[];
-  const quizCount=ach.stats.quizKeys.length;
-  const moodStreak=ach.moodStreak;
-  const nightDays=ach.stats.nightDays.length;
-  const dawnDays=ach.stats.dawnDays.length;
-  const knowledgeCount=ach.stats.knowledgeKeys.length;
-  const breatheCount=ach.stats.breatheCount;
-  const chatCount=ach.stats.chatCount;
-
-  const checks={
-    quiz3:quizCount>=2, quiz10:quizCount>=4,
-    mood7:moodStreak>=7, mood30:moodStreak>=30,
-    nightowl:nightDays>=3, dawnbreak:dawnDays>=10,
-    knowledge5:knowledgeCount>=5, knowledge20:knowledgeCount>=12,
-    breathe10:breatheCount>=5, breathe30:breatheCount>=20,
-    chat20:chatCount>=30, chat100:chatCount>=120,
-  };
+  const checks=evaluateBadgeValidity(ach.stats,ach.moodStreak);
   Object.entries(checks).forEach(([id,ok])=>{
     if(ok&&!ach.badges.includes(id)){ach.badges.push(id);notifyBadge(id);}
   });
-  ach.badgeRulesVersion=4;
+  // 必须写回当前规则版本号（5）；写回旧值会让下一次 loadAchievements 重新进入迁移分支。
+  ach.badgeRulesVersion=5;
   saveAchievements(ach);
   return true;
+}
+
+// 用户删除本地记录（测评/心情/聊天等）后调用：从剩余事件重算统计，并撤销已不成立的徽章。
+function reconcileAfterDeletion(filterEvents) {
+  const ach=loadAchievements();
+  const events=Array.isArray(ach.events)?ach.events:[];
+  ach.events=typeof filterEvents==='function'?events.filter(filterEvents):events;
+  ach.stats=computeAchievementStats(ach.events,{});
+  ach.moodStreak=getCurrentMoodStreak(ach.events);
+  const valid=evaluateBadgeValidity(ach.stats,ach.moodStreak);
+  ach.badges=(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]===undefined?true:valid[id]);
+  ach.badgeRulesVersion=5;
+  saveAchievements(ach);
+  return ach;
 }
 
 function getBadgeProgress(id, ach) {
@@ -196,5 +216,5 @@ function getTreeStage() {
 }
 
 
-  return {loadAchievements, saveAchievements, getLocalDayKey, getCurrentMoodStreak, trackAction, getBadgeProgress, getTreeStage};
+  return {loadAchievements, saveAchievements, getLocalDayKey, getCurrentMoodStreak, trackAction, getBadgeProgress, getTreeStage, reconcileAfterDeletion};
 }

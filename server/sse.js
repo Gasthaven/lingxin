@@ -1,5 +1,5 @@
 // Forward an upstream Server-Sent Events stream without corrupting frame boundaries.
-async function forwardSSEStream(upstreamBody, response) {
+async function forwardSSEStream(upstreamBody, response, onActivity) {
   if (!upstreamBody) {
     response.write('data: [DONE]\n\n');
     return true;
@@ -23,6 +23,7 @@ async function forwardSSEStream(upstreamBody, response) {
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
+    if (typeof onActivity === 'function') onActivity();
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split('\n');
     buffer = lines.pop();

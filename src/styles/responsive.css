@@ -325,7 +325,7 @@
 .article-section-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:13px;font-family:"Noto Serif SC","Songti SC",serif;font-size:19px;font-weight:700;line-height:1.55;color:var(--lx-ink,#3E403A)}
 .article-section-index{flex:0 0 auto;padding-top:2px;font-family:Georgia,serif;font-size:12px;font-weight:500;letter-spacing:.08em;color:#9A9B87}
 .article-section-copy{font-size:15px;line-height:2.05;color:var(--lx-ink,#3E403A);white-space:pre-line;letter-spacing:.01em}
-.article-practice-card,.article-reflection-card,.article-sources-card{margin:14px 0;padding:clamp(19px,3vw,26px);border:1px solid var(--lx-border,#E4DED4);border-radius:20px;background:linear-gradient(145deg,#F0F1E9,#F7F2E9)}
+.article-practice-card,.article-reflection-card,.article-sources-card{margin:14px 0;padding:clamp(19px,3vw,26px);border:1px solid var(--lx-line,#E4DED4);border-radius:20px;background:linear-gradient(145deg,#F0F1E9,#F7F2E9)}
 .article-module-eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;color:#7F907D;text-transform:uppercase}
 .article-module-title{margin:8px 0 16px;font-family:"Noto Serif SC","Songti SC",serif;font-size:19px;line-height:1.55;color:var(--lx-ink,#3E403A)}
 .article-practice-list{margin:0;padding-left:22px}

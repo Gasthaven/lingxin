@@ -21,23 +21,17 @@ export const MBTI_TYPES = {
 };
 
 // ─── MBTI 维度映射（题号→维度）── 选项0,1偏向第一极；选项2,3偏向第二极 ──────────────
+// 注意：每一项必须是长度为 2 的字母对数组（如 ['E','I']），与 calculateMbtiScores 的约定一致。
+const repeatPair = (pair, count) => Array.from({ length: count }, () => pair);
 export const MBTI_DIM_MAP = [
-  // E/I (0-14): 15题
-  'EI','EI','EI','EI','EI','EI','EI','EI','EI','EI','EI','EI','EI','EI','EI',
-  // S/N (15-25): 11题
-  'SN','SN','SN','SN','SN','SN','SN','SN','SN','SN','SN',
-  // T/F (26-36): 11题
-  'TF','TF','TF','TF','TF','TF','TF','TF','TF','TF','TF',
-  // J/P (37-48): 12题
-  'JP','JP','JP','JP','JP','JP','JP','JP','JP','JP','JP','JP',
-  // E/I 补充 (49-51): 3题
-  'EI','EI','EI',
-  // S/N 补充 (52-55): 4题
-  'SN','SN','SN','SN',
-  // T/F 补充 (56-57): 2题
-  'TF','TF',
-  // J/P 补充 (58-59): 2题
-  'JP','JP',
+  ...repeatPair(['E','I'], 15), // E/I (0-14): 15题
+  ...repeatPair(['S','N'], 11), // S/N (15-25): 11题
+  ...repeatPair(['T','F'], 11), // T/F (26-36): 11题
+  ...repeatPair(['J','P'], 12), // J/P (37-48): 12题
+  ...repeatPair(['E','I'], 3),  // E/I 补充 (49-51)
+  ...repeatPair(['S','N'], 4),  // S/N 补充 (52-55)
+  ...repeatPair(['T','F'], 2),  // T/F 补充 (56-57)
+  ...repeatPair(['J','P'], 2),  // J/P 补充 (58-59)
 ];
 
 // ─── QUIZ DATA ────────────────────────────────────────────────────────────────
@@ -96,11 +90,7 @@ export const ALL_QUIZZES = [
   {
     id:'sleep',ic:"😴",title:"睡眠习惯与困扰自查",desc:"近一个月睡眠情况自我观察 · 非PSQI量表",
    questions:[],
-   results:[
-    {range:[0,6],title:"睡眠质量良好 🌙",tag:"PSQI：0-6分，良好",desc:"你的睡眠质量不错！保持规律作息，避免睡前使用手机，继续维持这个好状态。"},
-    {range:[7,13],title:"睡眠有待改善 🌤️",tag:"PSQI：7-13分，一般",desc:"睡眠质量存在一些问题，建议减少睡前刺激，固定起床时间，尝试睡前冥想或呼吸放松练习。"},
-    {range:[14,21],title:"睡眠问题需认真关注 💙",tag:"PSQI：14分以上，较差",desc:"你的睡眠问题较明显，长期睡眠不足会影响情绪、记忆和学习。建议咨询医生或心理咨询师，寻求专业的睡眠改善方案。"},
-   ]},
+   results:[]},
   {
     id:'resilience',ic:"🌱",title:"心理适应与恢复力探索",desc:"观察面对压力、调整和求助时的常见方式",
    questions:[],
@@ -110,12 +100,7 @@ export const ALL_QUIZZES = [
   {
     id:'self-esteem',ic:"⭐",title:"自尊感受自评",desc:"参考罗森伯格量表结构的改写题目 · 非正式标准版",
    questions:[],
-   results:[
-    {range:[0,10],title:"低自尊水平 🌱",tag:"SES：0-10分",desc:"你目前的自尊水平偏低，经常对自己持负面看法。这并非你的错——低自尊往往源于长期的内化批评。好消息是自尊是可以培养的，建议从每天写下「今天我做对的一件事」开始，结合CBT自我慈悲练习，对改善自尊非常有效。"},
-    {range:[11,18],title:"中等自尊水平 🌿",tag:"SES：11-18分",desc:"你对自己的评价处于中等水平，有时会自我怀疑，但基本上能认可自己的价值。继续加强积极的自我对话和自我慈悲练习，你的自尊会越来越稳固。"},
-    {range:[19,25],title:"中等偏上自尊 🌸",tag:"SES：19-25分",desc:"你的自尊水平较好，能够接纳自己的优点和不足。保持这种健康的心态——自尊不是自恋，而是客观地看待并接纳真实的自己。"},
-    {range:[26,30],title:"高自尊水平 ✨",tag:"SES：26-30分",desc:"你拥有健康的高自尊水平，对自己有积极的认知和稳定的自我价值感。这是一种宝贵的心理资源，能帮助你在逆境中保持韧性。继续保持！"},
-   ]},
+   results:[]},
 
   // ── 大五人格测试 (Big Five / BFI-44) ──
   {ic:"🧬",title:"大五人格倾向探索",desc:"基于大五人格框架的自编题目 · 非BFI-44标准量表",id:'bigfive',
@@ -236,10 +221,8 @@ export const ALL_QUIZZES = [
   const agree = ["非常不符合","比较不符合","比较符合","非常符合"];
   const make = (q, dim) => ({q, opts: agree, dim});
   const scored = (q, opts, scoreByOption) => ({q, opts, scoreByOption});
-  const stress = QUIZZES.find(x=>x.id==="stress");
+  const stress = QUIZZES.find(x=>x.id==="stress") || {};
   stress.title = "近期压力与身心状态自查";
-  stress.count = "12题";
-  stress.time = "约5分钟";
   stress.questions = [
     scored("过去7天，你有多少天在想到学习、工作或生活任务时感到明显紧绷？",freq,[0,1,2,3]),
     scored("过去7天，你有多少天觉得手头的事情超出自己当前能处理的范围？",freq,[0,1,2,3]),
@@ -261,7 +244,7 @@ export const ALL_QUIZZES = [
     {range:[27,36],title:"近期报告的压力相关困扰较多",tag:"自查参考得分：27—36（非标准分）",desc:"这段时间你承受的压力可能已经影响到休息、专注和日常生活。请优先照顾基本需要，适当降低眼前负担，并尽快联系可信任的人或学校心理中心，获得实际支持。"}
   ];
 
-  const eq = QUIZZES.find(x=>x.id==="eq");
+  const eq = QUIZZES.find(x=>x.id==="eq") || {};
   eq.title = "情绪能力自我观察";
   eq.questions = [
     make("我能分辨自己此刻是生气、失望、紧张，还是其他具体感受。","awareness"),
@@ -279,7 +262,7 @@ export const ALL_QUIZZES = [
   ];
   eq.results = [{type:"exploration",title:"你的情绪能力观察画像",tag:"情绪能力四维画像",desc:"情绪能力由许多日常细节组成：看见自己的感受、照顾情绪、理解他人，也包括把需要说清楚。下面四个维度可以帮你看见已经拥有的能力，以及下一步可以练习的地方。"}];
 
-  const love = ALL_QUIZZES.find(x=>x.id==="attachment");
+  const love = ALL_QUIZZES.find(x=>x.id==="attachment") || {};
   love.title = "亲密关系模式探索";
   love.desc = "从依恋焦虑与回避两个维度观察关系体验";
   love.questions = [
@@ -297,7 +280,7 @@ export const ALL_QUIZZES = [
     make("发生冲突时，我更倾向于退出交流，而不是一起处理问题。","avoidance")
   ];
 
-  const sleep = ALL_QUIZZES.find(x=>x.id==="sleep");
+  const sleep = ALL_QUIZZES.find(x=>x.id==="sleep") || {};
   sleep.title = "睡眠习惯与困扰自查";
   sleep.desc = "回顾近一个月的睡眠规律与白天状态（非PSQI量表）";
   sleep.questions = [
@@ -319,7 +302,7 @@ export const ALL_QUIZZES = [
     {range:[21,30],title:"睡眠困扰较多",tag:"睡眠自查参考得分：21—30（非标准分）",desc:"你的回答显示睡眠和白天状态可能受到较明显影响。建议尽快咨询医疗或睡眠专业人员，看看是否存在需要处理的睡眠问题，并制定适合自己的改善方案。"}
   ];
 
-  const resilience = ALL_QUIZZES.find(x=>x.id==="resilience");
+  const resilience = ALL_QUIZZES.find(x=>x.id==="resilience") || {};
   resilience.title = "心理适应与恢复力探索";
   resilience.desc = "观察面对压力、调整和求助时的常见方式";
   resilience.questions = [
@@ -378,7 +361,6 @@ export const ALL_QUIZZES = [
     ];
     rse.results = [{range:[0,30],title:'你的自尊感受画像',tag:'本次自评得分（0—30）',desc:'分数越高，说明你在这次回答中越能认可自己的价值、接纳自己的优点与不足。可以结合每道题的感受回想：哪些时候你对自己比较肯定，哪些时候又容易苛责自己？这些发现比单独追求一个高分更有意义。'}];
   }
-  return true;
 })();
 
 
@@ -458,7 +440,7 @@ export const MBTI_FULL_QUESTIONS = [
 
 
 
-// Startup integrity checks for the complete quiz catalogue.
+// 测评数据完整性检查（由单元测试/CI 调用，不在浏览器启动时执行）。
 // These checks catch structural/scoring regressions; they do not establish psychometric validity.
 export function validateQuizCatalogue() {
   const all=[...QUIZZES,...ALL_QUIZZES], errors=[], seenIds=new Set();
@@ -484,6 +466,12 @@ export function validateQuizCatalogue() {
     }
   });
   if(MBTI_FULL_QUESTIONS.length!==60||MBTI_DIM_MAP.length!==60) errors.push('MBTI: question count and dimension map must both equal 60');
+  if(MBTI_DIM_MAP.some(pair=>!Array.isArray(pair)||pair.length!==2||!pair.every(pole=>['E','I','S','N','T','F','J','P'].includes(pole)))) errors.push('MBTI: dimension map entries must be pole pairs like [\'E\',\'I\']');
+  const expectedMbtiLayout=[
+    ...Array(15).fill('EI'),...Array(11).fill('SN'),...Array(11).fill('TF'),...Array(12).fill('JP'),
+    ...Array(3).fill('EI'),...Array(4).fill('SN'),...Array(2).fill('TF'),...Array(2).fill('JP')
+  ].join(',');
+  if(MBTI_DIM_MAP.map(pair=>Array.isArray(pair)?pair.join(''):'?').join(',')!==expectedMbtiLayout) errors.push('MBTI: dimension map does not match the 60-question layout');
   const holland=ALL_QUIZZES.find(x=>x.id==='holland');
   if(holland&&(holland.questions.length!==48||['R','I','A','S','E','C'].some(k=>holland.questions.filter(q=>q.dim===k).length!==8))) errors.push('Holland: expected 48 items, 8 per RIASEC dimension');
   const bigfive=ALL_QUIZZES.find(x=>x.id==='bigfive');

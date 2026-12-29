@@ -9,7 +9,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const DEEPSEEK_API_URL = process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com/v1/chat/completions';
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
-const UPSTREAM_TIMEOUT_MS = 45_000;
+const UPSTREAM_FIRST_RESPONSE_TIMEOUT_MS = 45_000;
+const UPSTREAM_STREAM_IDLE_TIMEOUT_MS = 30_000;
 
 if (!DEEPSEEK_API_KEY) console.warn('[警告] 未设置 DEEPSEEK_API_KEY 环境变量，请求将失败。');
 
@@ -52,7 +53,6 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(express.json({limit:'256kb'}));
-app.options('/api/chat', cors(corsOptions));
 app.get('/health', (req, res) => res.json({
   status:'ok',
   service:'lingxin-server',
@@ -70,11 +70,18 @@ app.post('/api/chat', chatRateLimit, async (req, res) => {
   const payload = validation.payload;
   const controller = new AbortController();
   let timedOut = false;
-  const timeout = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, UPSTREAM_TIMEOUT_MS);
-  timeout.unref?.();
+  let timeout = null;
+  // 首包超时用 45s；收到响应头之后改为“流空闲超时”，每收到一块数据就重新计时，
+  // 这样正常但偏慢的长回答不会被整段 45s 的上限中途掐断。
+  const armTimeout = (ms) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, ms);
+    timeout.unref?.();
+  };
+  armTimeout(UPSTREAM_FIRST_RESPONSE_TIMEOUT_MS);
 
   const abortIfDisconnected = () => {
     if (!res.writableEnded) controller.abort();
@@ -97,6 +104,7 @@ app.post('/api/chat', chatRateLimit, async (req, res) => {
       console.warn('[上游服务] 请求失败，状态码:', upstreamRes.status);
       return res.status(502).json({error:'AI 上游服务暂不可用，请稍后重试'});
     }
+    armTimeout(UPSTREAM_STREAM_IDLE_TIMEOUT_MS);
 
     if (!payload.stream) {
       const body = await upstreamRes.json().catch(() => null);
@@ -109,7 +117,7 @@ app.post('/api/chat', chatRateLimit, async (req, res) => {
     res.setHeader('Connection','keep-alive');
     res.setHeader('X-Accel-Buffering','no');
 
-    const streamCompleted = await forwardSSEStream(upstreamRes.body, res);
+    const streamCompleted = await forwardSSEStream(upstreamRes.body, res, () => armTimeout(UPSTREAM_STREAM_IDLE_TIMEOUT_MS));
     if (!streamCompleted) return;
     return res.end();
   } catch (error) {

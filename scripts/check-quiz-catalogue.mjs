@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {QUIZZES,ALL_QUIZZES,validateQuizCatalogue} from '../src/features/quiz/catalogue.js';
+import {QUIZZES,ALL_QUIZZES,MBTI_DIM_MAP,validateQuizCatalogue} from '../src/features/quiz/catalogue.js';
 import {scoreQuestion,calculateDimensionScores,calculateTotalScore,getQuizScoreBounds,findScoreRange,calculateMbtiScores,getMbtiType} from '../src/features/quiz/scoring.js';
 
 assert.deepEqual(validateQuizCatalogue(),[]);
@@ -27,4 +27,11 @@ const mbtiScores=calculateMbtiScores(mbtiQuestions,{0:0,1:3,2:2,3:0},mbtiDimensi
 assert.deepEqual(mbtiScores,{E:2,I:0,S:0,N:2,T:0,F:1,J:2,P:0});
 assert.equal(getMbtiType(mbtiScores),'ENFJ');
 assert.equal(getMbtiType({E:1,I:1,S:0,N:0,T:0,F:0,J:0,P:0}),'ESTJ','ties preserve E/S/T/J preference');
+// MBTI must be scored with the real catalogue data (60 questions + real dimension map), not a synthetic mapping.
+const mbtiQuiz=QUIZZES.find(q=>q.id==='mbti');
+const answerAll=value=>Object.fromEntries(mbtiQuiz.questions.map((_,i)=>[i,value]));
+assert.deepEqual(calculateMbtiScores(mbtiQuiz.questions,answerAll(0),MBTI_DIM_MAP),{E:36,I:0,S:30,N:0,T:26,F:0,J:28,P:0},'real MBTI dimension map must score all 60 questions');
+assert.equal(getMbtiType(calculateMbtiScores(mbtiQuiz.questions,answerAll(0),MBTI_DIM_MAP)),'ESTJ');
+assert.equal(getMbtiType(calculateMbtiScores(mbtiQuiz.questions,answerAll(3),MBTI_DIM_MAP)),'INFP');
+assert.equal(getMbtiType(calculateMbtiScores(mbtiQuiz.questions,answerAll(2),MBTI_DIM_MAP)),'INFP');
 console.log('Quiz tests passed:',tests.length,'catalogue entries.');

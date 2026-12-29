@@ -4,7 +4,7 @@ export function createProfileRenderer(dependencies) {
     state, setState, render, saveProfile, localStorage, cancelActiveChat,
     h, card, btn, iconEl, uiIcon, C, G_BROWN,
     BADGES, TREE_STAGES, loadAchievements, getBadgeProgress, getTreeStage,
-    buildGrowthStageIllustration
+    buildGrowthStageIllustration, reconcileAchievements, resetAgentMemory
   } = dependencies;
 
 function buildGrowthTreeCard() {
@@ -168,14 +168,16 @@ function renderProfile() {
       if(p)saveProfile({...p,nickname:'',interests:''});
     }else if(id==='tests'){
       if(p)saveProfile({...p,testHistory:[]});
-      try{const ach=JSON.parse(localStorage.getItem('lx_ach')||'{}');ach.events=Array.isArray(ach.events)?ach.events.filter(e=>e.type!=='quiz'):[];localStorage.setItem('lx_ach',JSON.stringify(ach));}catch{}
+      if(reconcileAchievements)reconcileAchievements(e=>e.type!=='quiz');
     }else if(id==='mood'){
       localStorage.removeItem('lx_d');setState({moodDiaries:[]});
+      if(reconcileAchievements)reconcileAchievements(e=>e.type!=='mood');
     }else if(id==='gratitude'){
       localStorage.removeItem('lx_grat');setState({gratSaved:[]});
     }else if(id==='chats'){
       if(cancelActiveChat)cancelActiveChat();
       localStorage.removeItem('lx_chat_history');setState({chatHistory:[],chatMsgs:[{role:'ai',text:'想聊聊吗？'}],showHistory:false,chatLoading:false});
+      if(reconcileAchievements)reconcileAchievements(e=>e.type!=='chat');
     }else if(id==='growth'){
       localStorage.removeItem('lx_ach');
     }
@@ -220,7 +222,7 @@ function renderProfile() {
         const current=state.userProfile||{};
         const next=(current.testHistory||[]).filter((_,i)=>i!==index);
         saveProfile({...current,testHistory:next});
-        try{const ach=JSON.parse(localStorage.getItem('lx_ach')||'{}');ach.events=Array.isArray(ach.events)?ach.events.filter(e=>!(e.type==='quiz'&&(e.key===t.testId||e.key===t.testName))):[];localStorage.setItem('lx_ach',JSON.stringify(ach));}catch{}
+        if(reconcileAchievements)reconcileAchievements(e=>!(e.type==='quiz'&&(e.key===t.testId||e.key===t.testName)));
         render();
       }));
       if(!p?.testHistory?.length)addMemoryEntry('目前没有测评历史。',null);
@@ -228,7 +230,9 @@ function renderProfile() {
       (state.moodDiaries||[]).forEach((d,index)=>addMemoryEntry((d.date||'')+' · '+(d.mood?.lb||'心情记录')+(d.note?'：'+d.note.slice(0,90):''),()=>{
         if(!confirm('删除这条心情记录？'))return;
         const next=(state.moodDiaries||[]).filter((_,i)=>i!==index);
-        localStorage.setItem('lx_d',JSON.stringify(next));setState({moodDiaries:next});render();
+        localStorage.setItem('lx_d',JSON.stringify(next));setState({moodDiaries:next});
+        if(reconcileAchievements)reconcileAchievements(e=>!(e.type==='mood'&&e.date===d.date));
+        render();
       }));
       if(!state.moodDiaries?.length)addMemoryEntry('目前没有心情日记。',null);
     }else if(item.id==='gratitude'){
@@ -261,6 +265,7 @@ function renderProfile() {
   memoryCard.appendChild(btn('清空全部记忆数据',{width:'100%',padding:'11px',marginTop:'12px',borderRadius:'10px',border:'1px solid #D9BABA',background:'none',color:'#B87979',fontSize:'12px',fontWeight:'700'},()=>{
     if(!confirm('这会删除本设备上的个人档案信息、测评历史、心情日记、感恩日记、历史对话和成长记录，并清除记忆类别授权设置。AI 长期记忆保持开启，交流偏好会保留。此操作无法撤销，确定继续吗？'))return;
     if(cancelActiveChat)cancelActiveChat();
+    if(resetAgentMemory)resetAgentMemory();
     localStorage.removeItem('lx_d');localStorage.removeItem('lx_grat');localStorage.removeItem('lx_chat_history');localStorage.removeItem('lx_ach');localStorage.removeItem('lx_quiz_draft');
     localStorage.setItem('lx_memory_enabled','1');localStorage.removeItem('lx_memory_categories');
     const retainedPrefs=p?.aiPreferences;
@@ -311,24 +316,8 @@ function renderProfile() {
   fields.forEach(f=>{
     const row = h('div',{class:'profile-field',style:{marginBottom:'14px'}});
     row.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},f.label));
-    let inp;
-    if(f.type === 'select' && f.options) {
-      // 下拉选择框
-      inp = h('select',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt,fontFamily:'inherit',cursor:'pointer'}});
-      // 添加默认空选项
-      const defaultOpt = h('option',{value:''},'请选择');
-      inp.appendChild(defaultOpt);
-      f.options.forEach(opt=>{
-        const option = h('option',{value:opt},opt);
-        if(p[f.key] === opt) option.selected = true;
-        inp.appendChild(option);
-      });
-      inp.onchange = e=>{ draft[f.key]=e.target.value; };
-    } else {
-      // 普通输入框
-      inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
-      inp.oninput = e=>{ draft[f.key]=e.target.value.trim(); };
-    }
+    const inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
+    inp.oninput = e=>{ draft[f.key]=e.target.value.trim(); };
     row.appendChild(inp);
     formCard.appendChild(row);
   });
@@ -358,8 +347,9 @@ function renderProfile() {
 
   const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
     // 统一提交草稿，避免填写过程中的自动保存。
-    // 旧版身份字段不再采集，也不再进入 AI 上下文。
-    const safeDraft={...draft,lifeStage:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[...(draft.testHistory||[])]};
+    // 旧版身份字段（lifeStage/age/gender/grade/major/concerns/bio）不再保留。
+    const {lifeStage:legacy1,age:legacy2,gender:legacy3,grade:legacy4,major:legacy5,concerns:legacy6,bio:legacy7,...rest}=draft;
+    const safeDraft={...rest,testHistory:[...(draft.testHistory||[])]};
     saveProfile(safeDraft);
     saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
     saveBtn.style.opacity = '0.85';
@@ -424,6 +414,7 @@ function renderProfile() {
         if(historyIndex<0 || historyIndex>=currentHistory.length) return;
         const nextHistory = currentHistory.filter((_,index)=>index!==historyIndex);
         saveProfile({...currentProfile,testHistory:nextHistory});
+        if(reconcileAchievements)reconcileAchievements(e=>!(e.type==='quiz'&&(e.key===t.testId||e.key===t.testName)));
         render();
       });
       tc.appendChild(deleteBtn);

@@ -157,7 +157,7 @@
 .knowledge-article-card > div:first-child{
   width:58px!important;height:58px!important;
   border-radius:17px!important;
-  background:var(--lx-green-soft,var(--lx-sage-soft))!important;
+  background:var(--lx-sage-soft)!important;
 }
 .knowledge-article-card .custom-lx-icon{width:42px!important;height:42px!important}
 .knowledge-article-card:hover{transform:translateY(-3px);border-color:rgba(111,139,114,.32)}
