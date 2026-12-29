@@ -115,6 +115,13 @@ try {
   await page.locator('.article-practice-card').waitFor();
   await page.locator('#dark-toggle-btn').click();
   await page.waitForFunction(() => document.body.classList.contains('dark'));
+  await page.waitForFunction(() => {
+    const reflection = document.querySelector('.article-reflection-card');
+    const sources = document.querySelector('.article-sources-card');
+    return reflection && sources &&
+      getComputedStyle(reflection).backgroundColor === 'rgb(41, 51, 43)' &&
+      getComputedStyle(sources).backgroundColor === 'rgb(41, 51, 43)';
+  });
   const articleContrast = await page.evaluate(() => {
     const checks = [
       ['.article-practice-card .article-module-eyebrow','.article-practice-card'],
