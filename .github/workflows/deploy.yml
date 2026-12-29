@@ -58,13 +58,12 @@ jobs:
           node scripts/check-agent-dispatch.mjs
           node scripts/check-server-security.mjs
           node scripts/check-server-sse.mjs
-      - name: Commit fixes and restore deploy workflow
+      - name: Commit fixes
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git show HEAD~1:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          rm -f .github/workflows/sync-reviewed-fixes.yml
+          git checkout HEAD -- .github
           git add -A
           git commit -m "Fix reviewed bugs and redundancy across app and server"
           git push origin HEAD:main
