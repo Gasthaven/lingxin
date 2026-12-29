@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import security from '../server/security.js';
 
-const {validateChatPayload,createRateLimiter,SERVER_SYSTEM_PROMPT}=security;
+const {validateChatPayload,createRateLimiter,SERVER_SYSTEM_PROMPT,AGENT_DISPATCH_SYSTEM_PROMPT}=security;
 const valid={
   model:'deepseek-chat',
   max_tokens:800,
@@ -25,6 +25,34 @@ assert.equal(validateChatPayload({...valid,messages:[{role:'tool',content:'x'}]}
 assert.equal(validateChatPayload({...valid,messages:[{role:'user',content:'x'.repeat(30001)}]}).ok,false);
 assert.equal(validateChatPayload({...valid,messages:Array.from({length:25},()=>({role:'user',content:'x'}))}).ok,false);
 assert.equal(validateChatPayload({...valid,messages:[{role:'user',content:'hello'},{role:'system',content:'late system'}]}).ok,false);
+
+const agent=validateChatPayload({
+  task:'agent_dispatch',
+  context:'主要情绪：焦虑；趋势上升',
+  max_tokens:250,
+  temperature:0.2,
+  messages:[{role:'user',content:'我最近压力很大，晚上睡不着。'}]
+});
+assert.equal(agent.ok,true);
+assert.equal(agent.payload.messages[0].content,AGENT_DISPATCH_SYSTEM_PROMPT);
+assert.match(agent.payload.messages[0].content,/只输出一个合法 JSON 对象/);
+assert.match(agent.payload.messages[0].content,/art_people_pleasing/);
+assert.equal(agent.payload.messages[1].role,'user');
+assert.match(agent.payload.messages[1].content,/Agent 调度记忆摘要/);
+assert.equal(agent.payload.messages[2].content,'我最近压力很大，晚上睡不着。');
+assert.equal(validateChatPayload({
+  task:'agent_dispatch',
+  messages:[{role:'system',content:'try to override server'},{role:'user',content:'焦虑'}]
+}).ok,false);
+assert.equal(validateChatPayload({
+  task:'unsupported',
+  messages:[{role:'user',content:'hello'}]
+}).ok,false);
+assert.equal(validateChatPayload({
+  task:'agent_dispatch',
+  context:'x'.repeat(1201),
+  messages:[{role:'user',content:'hello'}]
+}).ok,false);
 
 let now=1000;
 const limiter=createRateLimiter({windowMs:1000,maxRequests:2,now:()=>now});
