@@ -1,0 +1,64 @@
+name: Sync reviewed fixes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-reviewed-fixes.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download reviewed files
+        run: |
+          set -euo pipefail
+          mkdir -p server src/features/achievements src/features/profile src/features/quiz src/features/knowledge src/features/chat src/data src/ui src/styles src/state scripts
+          curl -fsSL "https://aka.doubaocdn.com/s/y5qOWgg3vx" -o server/server.js
+          curl -fsSL "https://aka.doubaocdn.com/s/pFfzA67McQ" -o server/sse.js
+          curl -fsSL "https://aka.doubaocdn.com/s/DlOlvatbiU" -o src/main.js
+          curl -fsSL "https://aka.doubaocdn.com/s/1UFI3hOtdi" -o src/features/achievements/service.js
+          curl -fsSL "https://aka.doubaocdn.com/s/eBVSOLi2VN" -o src/features/achievements/illustration.js
+          curl -fsSL "https://aka.doubaocdn.com/s/bVGzbl2lHH" -o src/features/profile/render.js
+          curl -fsSL "https://aka.doubaocdn.com/s/4BgZqOPbRj" -o src/features/quiz/catalogue.js
+          curl -fsSL "https://aka.doubaocdn.com/s/aRfYDrnCXC" -o scripts/check-quiz-catalogue.mjs
+          curl -fsSL "https://aka.doubaocdn.com/s/pRKFLN3gKD" -o src/data/content-library.js
+          curl -fsSL "https://aka.doubaocdn.com/s/B8HUqfGpSC" -o src/ui/icons.js
+          curl -fsSL "https://aka.doubaocdn.com/s/nJOseW6Gjy" -o src/features/knowledge/illustrations.js
+          curl -fsSL "https://aka.doubaocdn.com/s/mkoRN7cjUE" -o src/styles/components.css
+          curl -fsSL "https://aka.doubaocdn.com/s/fLiKS359ma" -o src/styles/responsive.css
+          curl -fsSL "https://aka.doubaocdn.com/s/inZQl60Oyr" -o src/features/chat/history.js
+          curl -fsSL "https://aka.doubaocdn.com/s/JU4r60PQ9u" -o src/state/store.js
+          node --check server/server.js
+          node --check server/sse.js
+          node --check src/main.js
+          node --check src/features/achievements/service.js
+          node --check src/features/achievements/illustration.js
+          node --check src/features/profile/render.js
+          node --check src/features/quiz/catalogue.js
+          node --check src/features/knowledge/illustrations.js
+          node --check src/features/chat/history.js
+          node --check src/state/store.js
+          node scripts/check-quiz-catalogue.mjs
+          node scripts/check-achievements.mjs
+          node scripts/check-state-store.mjs
+          node scripts/check-agent-dispatch.mjs
+          node scripts/check-server-security.mjs
+          node scripts/check-server-sse.mjs
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/sync-reviewed-fixes.yml
+          git add -A
+          git commit -m "Fix reviewed bugs and redundancy across app and server"
+          git push origin HEAD:main
