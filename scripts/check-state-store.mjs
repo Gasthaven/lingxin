@@ -32,3 +32,4 @@ const invalidStorage={getItem:key=>key==='lx_d'?JSON.stringify({not:'an array'})
 const sanitized=createInitialState({storage:invalidStorage,createChatSessionId:()=>'sanitized-id'});
 assert.deepEqual(sanitized.moodDiaries,[]);assert.equal(sanitized.userProfile,null);
 console.log('State store checks passed: persisted-data validation, malformed-data fallback, patch notifications and deep read-only state.');
+
