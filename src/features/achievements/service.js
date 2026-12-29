@@ -27,45 +27,62 @@ export function createAchievementService({storage, notifyBadge}) {
 function loadAchievements() {
   try {
     const ach=JSON.parse(storage.getItem('lx_ach')||'{}');
-    if(ach.badgeRulesVersion!==4) {
+    const previousRulesVersion=Number(ach.badgeRulesVersion)||0;
+    if(ach.badgeRulesVersion!==5) {
       const events=Array.isArray(ach.events)?ach.events:[];
       const profile=(()=>{try{return JSON.parse(storage.getItem('lx_profile')||'{}');}catch{return {};}})();
       const profileQuizKeys=new Set((Array.isArray(profile.testHistory)?profile.testHistory:[]).map(x=>x?.testId||x?.testName).filter(Boolean));
       for(let i=events.length-1;i>=0;i--)if(events[i]?.type==='quiz'&&String(events[i].key||'').startsWith('legacy:'))events.splice(i,1);
       profileQuizKeys.forEach(key=>{if(!events.some(e=>e.type==='quiz'&&e.key===key))events.push({type:'quiz',key,date:getLocalDayKey(),hour:12});});
-      const quizCount=new Set([...profileQuizKeys,...events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)]).size;
+      const stats=computeAchievementStats(events,ach.stats);
+      const quizCount=stats.quizKeys.length;
       const moodStreak=getCurrentMoodStreak(events);
-      const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
-      const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
-      const breatheCount=events.filter(e=>e.type==='breathe').length;
-      const chatCount=events.filter(e=>e.type==='chat').length;
       const valid={
         quiz3:quizCount>=2,quiz10:quizCount>=4,
         mood7:moodStreak>=7,mood30:moodStreak>=30,
-        nightowl:nightDays>=3,dawnbreak:dawnDays>=10,
-        knowledge5:new Set(events.filter(e=>e.type==='knowledge'&&e.key&&!String(e.key).startsWith('legacy:')).map(e=>e.key)).size>=5,
-        knowledge20:new Set(events.filter(e=>e.type==='knowledge'&&e.key&&!String(e.key).startsWith('legacy:')).map(e=>e.key)).size>=12,
-        breathe10:breatheCount>=5,breathe30:breatheCount>=20,
-        chat20:chatCount>=30,chat100:chatCount>=120
+        nightowl:stats.nightDays.length>=3,dawnbreak:stats.dawnDays.length>=10,
+        knowledge5:stats.knowledgeKeys.length>=5,
+        knowledge20:stats.knowledgeKeys.length>=12,
+        breathe10:stats.breatheCount>=5,breathe30:stats.breatheCount>=20,
+        chat20:stats.chatCount>=30,chat100:stats.chatCount>=120
       };
-      // 科普事件带有文章 ID，可核验不同文章数量；仅忽略无文章 ID 或 legacy 标记的旧事件。
       ach.badges=[...new Set([...(Array.isArray(ach.badges)?ach.badges:[]).filter(id=>valid[id]),...Object.entries(valid).filter(([,earned])=>earned).map(([id])=>id)])];
-      // 旧版积分曾按每次点击统一加分，改按可核验行为保守重算，避免旧规则造成成长树虚高。
-      const perDay={};
-      events.forEach(e=>{const day=e.date||'unknown';perDay[day]=perDay[day]||{chat:0,breathe:0,mood:0};if(perDay[day][e.type]!==undefined)perDay[day][e.type]++;});
-      const dailyPoints=Object.values(perDay).reduce((sum,d)=>sum+Math.min(5,d.chat)+Math.min(2,d.breathe)*2+(d.mood?2:0),0);
-      const verifiedQuizPoints=quizCount*4;
-      ach.points=dailyPoints+verifiedQuizPoints;
+      // Earlier versions used unverifiable click points; v4 already stored corrected points.
+      if(previousRulesVersion<4) {
+        const perDay={};
+        events.forEach(e=>{const day=e.date||'unknown';perDay[day]=perDay[day]||{chat:0,breathe:0,mood:0};if(perDay[day][e.type]!==undefined)perDay[day][e.type]++;});
+        const dailyPoints=Object.values(perDay).reduce((sum,d)=>sum+Math.min(5,d.chat)+Math.min(2,d.breathe)*2+(d.mood?2:0),0);
+        ach.points=dailyPoints+quizCount*4;
+      } else {
+        ach.points=Number.isFinite(ach.points)?ach.points:0;
+      }
       ach.events=events;
+      ach.stats=stats;
       ach.moodStreak=moodStreak;
-      ach.badgeRulesVersion=4;
+      ach.badgeRulesVersion=5;
       storage.setItem('lx_ach',JSON.stringify(ach));
+    } else {
+      ach.events=Array.isArray(ach.events)?ach.events:[];
+      ach.stats=computeAchievementStats(ach.events,ach.stats);
     }
     return ach;
   } catch{return {};}
 }
 function saveAchievements(ach) {
   try { storage.setItem('lx_ach', JSON.stringify(ach)); } catch{}
+}
+
+function computeAchievementStats(events=[], previous={}) {
+  const list=Array.isArray(events)?events:[];
+  const unique=(oldValues,newValues)=>[...new Set([...(Array.isArray(oldValues)?oldValues:[]),...newValues].filter(value=>value!==null&&value!==undefined&&value!=='').map(String))];
+  return {
+    quizKeys:unique(previous.quizKeys,list.filter(e=>e.type==='quiz'&&e.key&&!String(e.key).startsWith('legacy:')).map(e=>e.key)),
+    knowledgeKeys:unique(previous.knowledgeKeys,list.filter(e=>e.type==='knowledge'&&e.key&&!String(e.key).startsWith('legacy:')).map(e=>e.key)),
+    chatCount:Math.max(Number(previous.chatCount)||0,list.filter(e=>e.type==='chat').length),
+    breatheCount:Math.max(Number(previous.breatheCount)||0,list.filter(e=>e.type==='breathe').length),
+    nightDays:unique(previous.nightDays,list.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)),
+    dawnDays:unique(previous.dawnDays,list.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date))
+  };
 }
 
 function getLocalDayKey(date=new Date()) {
@@ -94,12 +111,14 @@ function getCurrentMoodStreak(events) {
 function trackAction(type, key='') {
   const ach=loadAchievements();
   ach.events=Array.isArray(ach.events)?ach.events:[];
+  ach.stats=computeAchievementStats(ach.events,ach.stats);
   const now=new Date();
   const today=getLocalDayKey(now);
   const todayEvents=ach.events.filter(e=>e.date===today);
 
   // 测试和科普按“不同内容”计数，反复打开同一内容不能刷进度。
-  if((type==='quiz'||type==='knowledge') && (!key || ach.events.some(e=>e.type===type && e.key===key))) return false;
+  const knownKeys=type==='quiz'?ach.stats.quizKeys:(type==='knowledge'?ach.stats.knowledgeKeys:[]);
+  if((type==='quiz'||type==='knowledge') && (!key || knownKeys.includes(String(key)))) return false;
   // 每日记录、练习和聊天设置合理上限，避免短时间重复操作刷分。
   if(type==='mood' && todayEvents.some(e=>e.type==='mood')) return false;
   if(type==='chat' && todayEvents.filter(e=>e.type==='chat').length>=10) return false;
@@ -108,6 +127,7 @@ function trackAction(type, key='') {
   const event={type,date:today,hour:now.getHours()};
   if(key) event.key=key;
   ach.events.push(event);
+  ach.stats=computeAchievementStats(ach.events,ach.stats);
   if(ach.events.length>2000)ach.events.splice(0,ach.events.length-2000);
 
   // 成长积分按行为价值分配；聊天每日最多计5分，避免刷屏。
@@ -117,13 +137,13 @@ function trackAction(type, key='') {
 
   ach.moodStreak=getCurrentMoodStreak(ach.events);
   ach.badges=Array.isArray(ach.badges)?ach.badges:[];
-  const quizCount=new Set(ach.events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)).size;
+  const quizCount=ach.stats.quizKeys.length;
   const moodStreak=ach.moodStreak;
-  const nightDays=new Set(ach.events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
-  const dawnDays=new Set(ach.events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
-  const knowledgeCount=new Set(ach.events.filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
-  const breatheCount=ach.events.filter(e=>e.type==='breathe').length;
-  const chatCount=ach.events.filter(e=>e.type==='chat').length;
+  const nightDays=ach.stats.nightDays.length;
+  const dawnDays=ach.stats.dawnDays.length;
+  const knowledgeCount=ach.stats.knowledgeKeys.length;
+  const breatheCount=ach.stats.breatheCount;
+  const chatCount=ach.stats.chatCount;
 
   const checks={
     quiz3:quizCount>=2, quiz10:quizCount>=4,
@@ -143,13 +163,14 @@ function trackAction(type, key='') {
 
 function getBadgeProgress(id, ach) {
   const events=ach.events||[];
+  const stats=computeAchievementStats(events,ach.stats);
   const moodStreak=getCurrentMoodStreak(events);
-  const quizCount=new Set(events.filter(e=>e.type==='quiz'&&e.key).map(e=>e.key)).size;
-  const nightDays=new Set(events.filter(e=>e.type==='chat'&&(e.hour>=22||e.hour<6)).map(e=>e.date)).size;
-  const dawnDays=new Set(events.filter(e=>e.type==='chat'&&e.hour>=6&&e.hour<8).map(e=>e.date)).size;
-  const knowledgeCount=new Set(events.filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
-  const breatheCount=events.filter(e=>e.type==='breathe').length;
-  const chatCount=events.filter(e=>e.type==='chat').length;
+  const quizCount=stats.quizKeys.length;
+  const nightDays=stats.nightDays.length;
+  const dawnDays=stats.dawnDays.length;
+  const knowledgeCount=stats.knowledgeKeys.length;
+  const breatheCount=stats.breatheCount;
+  const chatCount=stats.chatCount;
   switch(id) {
     case 'quiz3':       return {current:quizCount,target:2,unit:'种测试'};
     case 'quiz10':      return {current:quizCount,target:4,unit:'种测试'};

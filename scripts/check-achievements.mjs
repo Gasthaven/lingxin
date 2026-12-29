@@ -18,7 +18,7 @@ const notifications = [];
 const service = createAchievementService({storage,notifyBadge:id=>notifications.push(id)});
 
 let ach = service.loadAchievements();
-assert.equal(ach.badgeRulesVersion,4,'migration must persist the current badge rules version');
+assert.equal(ach.badgeRulesVersion,5,'migration must persist the current badge rules version');
 assert.ok(ach.badges.includes('knowledge5'),'five or more distinct verified articles must unlock knowledge5 during migration');
 assert.ok(!ach.badges.includes('knowledge20'),'ten articles must not unlock the twelve-article tier');
 assert.equal(service.getBadgeProgress('knowledge5',ach).current,10,'progress must count distinct article IDs');
@@ -26,7 +26,7 @@ assert.equal(service.getBadgeProgress('knowledge5',ach).current,10,'progress mus
 service.trackAction('chat');
 ach = service.loadAchievements();
 assert.ok(ach.badges.includes('knowledge5'),'chat tracking must not clear an already earned knowledge badge');
-assert.equal(ach.badgeRulesVersion,4,'chat tracking must not downgrade the badge rules version');
+assert.equal(ach.badgeRulesVersion,5,'chat tracking must not downgrade the badge rules version');
 assert.equal(notifications.filter(id=>id==='knowledge5').length,0,'existing migrated badge must not trigger a duplicate popup');
 
 service.trackAction('knowledge','article-11');
@@ -34,9 +34,24 @@ ach = service.loadAchievements();
 assert.equal(service.getBadgeProgress('knowledge5',ach).current,11,'reading another distinct article must update progress');
 assert.equal(notifications.filter(id=>id==='knowledge5').length,0,'an already earned badge must not notify again');
 
-const freshStorage = new MemoryStorage({lx_ach:JSON.stringify({badgeRulesVersion:4,events:knowledgeEvents.slice(0,4),badges:[],points:4})});
+const freshStorage = new MemoryStorage({lx_ach:JSON.stringify({badgeRulesVersion:5,events:knowledgeEvents.slice(0,4),badges:[],points:4})});
 const freshNotifications = [];
 const fresh = createAchievementService({storage:freshStorage,notifyBadge:id=>freshNotifications.push(id)});
 fresh.trackAction('knowledge','article-5');
 assert.deepEqual(freshNotifications,['knowledge5'],'badge popup should fire exactly when the threshold is crossed');
+const cappedEvents=Array.from({length:2000},(_,i)=>({
+  type:'chat',key:'',date:new Date(2020,0,1+i).toISOString().slice(0,10),hour:12
+}));
+const cappedStorage=new MemoryStorage({
+  lx_ach:JSON.stringify({badgeRulesVersion:5,events:cappedEvents,badges:[],points:0,stats:{chatCount:2000,breatheCount:0,quizKeys:[],knowledgeKeys:[],nightDays:[],dawnDays:[]}})
+});
+const capped=createAchievementService({storage:cappedStorage,notifyBadge:()=>{}});
+capped.trackAction('chat');
+let cappedAch=capped.loadAchievements();
+assert.equal(cappedAch.events.length,2000,'event log should remain bounded');
+assert.equal(cappedAch.stats.chatCount,2001,'cumulative chat total must survive pruning');
+assert.equal(capped.getBadgeProgress('chat100',cappedAch).current,2001,'badge progress must not fall after pruning');
+cappedAch=capped.loadAchievements();
+assert.equal(cappedAch.stats.chatCount,2001,'cumulative totals must survive reload');
+
 console.log('Achievement migration, unique article progress, and one-time notification checks passed.');

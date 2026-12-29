@@ -1,7 +1,7 @@
 // Profile view composition is isolated from the application bootstrap.
 export function createProfileRenderer(dependencies) {
   const {
-    state, setState, render, saveProfile, updateProfile, localStorage,
+    state, setState, render, saveProfile, localStorage,
     h, card, btn, iconEl, uiIcon, C, G_BROWN,
     BADGES, TREE_STAGES, loadAchievements, getBadgeProgress, getTreeStage,
     buildGrowthStageIllustration
@@ -175,7 +175,7 @@ function renderProfile() {
     } else {
       // 普通输入框
       inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
-      inp.onchange = e=>{ draft[f.key]=e.target.value.trim(); };
+      inp.oninput = e=>{ draft[f.key]=e.target.value.trim(); };
     }
     row.appendChild(inp);
     formCard.appendChild(row);
@@ -218,9 +218,7 @@ function renderProfile() {
   formCard.appendChild(saveBtn);
 
   const cancelSaveBtn = btn('取消保存',{width:'100%',padding:'12px',background:'none',color:C.sub,border:'1px solid '+C.border,borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px'},()=>{
-    if (!p) {
-      setState({userProfile:null});
-    }
+    // 丢弃当前草稿并回到已保存的档案视图。
     render();
   });
   formCard.appendChild(cancelSaveBtn);
