@@ -102,7 +102,16 @@ export const ARTS = [
       "这次协商里，哪些是我的底线，哪些地方可以互相调整？"
     ],
     "takeaway": "好的边界不是把别人挡在外面，而是让彼此知道怎样相处才更舒服。",
-    "sources": []
+    "sources": [
+      {
+        "label": "APA · Healthy relationships",
+        "url": "https://www.apa.org/topics/relationships"
+      },
+      {
+        "label": "Center for Nonviolent Communication",
+        "url": "https://www.nonviolentcommunication.com/"
+      }
+    ]
   },
   {
     "id": "emotions",
@@ -189,7 +198,16 @@ export const ARTS = [
       "目前最能支持我的资源是什么？还缺少哪一种支持？"
     ],
     "takeaway": "你不必独自扛住一切。韧性有时就是知道何时停下、何时求助、何时重新开始。",
-    "sources": []
+    "sources": [
+      {
+        "label": "APA · Resilience",
+        "url": "https://www.apa.org/topics/resilience"
+      },
+      {
+        "label": "WHO · Stress Q&A",
+        "url": "https://www.who.int/news-room/questions-and-answers/item/stress"
+      }
+    ]
   },
   {
     "id": "adapt",
@@ -230,7 +248,16 @@ export const ARTS = [
       "哪些目标是我真正在意的，哪些只是担心自己看起来不够优秀？"
     ],
     "takeaway": "大学不是一场必须在开学第一周就找到方向的竞赛。先建立生活，再慢慢认识自己。",
-    "sources": []
+    "sources": [
+      {
+        "label": "APA · Life transitions",
+        "url": "https://www.apa.org/topics/life-transitions"
+      },
+      {
+        "label": "APA · Stress",
+        "url": "https://www.apa.org/topics/stress"
+      }
+    ]
   },
   {
     "id": "procrastinate",
@@ -321,7 +348,16 @@ export const ARTS = [
       "我希望未来的关系里，哪些边界和需要能被更清楚地表达？"
     ],
     "takeaway": "一段关系结束，不等于你的人生被判了结果。允许自己难过，也让生活一点点重新长出新的枝叶。",
-    "sources": []
+    "sources": [
+      {
+        "label": "Psychology Today · Breakups",
+        "url": "https://www.psychologytoday.com/us/basics/breakups"
+      },
+      {
+        "label": "APA · Divorce",
+        "url": "https://www.apa.org/topics/divorce"
+      }
+    ]
   },
   {
     "id": "social",
@@ -508,7 +544,16 @@ export const ARTS = [
       "有哪些现实条件需要被纳入边界，而不是只靠情绪对抗？"
     ],
     "takeaway": "亲密关系可以容纳差异。边界让关心不必以控制为代价。",
-    "sources": []
+    "sources": [
+      {
+        "label": "APA · Family",
+        "url": "https://www.apa.org/topics/family"
+      },
+      {
+        "label": "APA · Healthy relationships",
+        "url": "https://www.apa.org/topics/relationships"
+      }
+    ]
   },
   {
     "id": "self",
@@ -549,7 +594,16 @@ export const ARTS = [
       "我是否用某个旧标签，限制了自己对变化的可能性？"
     ],
     "takeaway": "认识自己不是找到一个永远不变的答案，而是持续观察、尝试和修正。",
-    "sources": []
+    "sources": [
+      {
+        "label": "APA · Personality",
+        "url": "https://www.apa.org/topics/personality"
+      },
+      {
+        "label": "Psychology Today · Self-esteem",
+        "url": "https://www.psychologytoday.com/us/basics/self-esteem"
+      }
+    ]
   },
   {
     "id": "counseling",
@@ -590,7 +644,16 @@ export const ARTS = [
       "如果朋友经历同样的困扰，我会希望他怎样对待自己？"
     ],
     "takeaway": "你不必先证明自己足够痛苦，才值得被认真倾听。",
-    "sources": []
+    "sources": [
+      {
+        "label": "APA · Psychotherapy",
+        "url": "https://www.apa.org/topics/psychotherapy"
+      },
+      {
+        "label": "NHS · Counselling",
+        "url": "https://www.nhs.uk/mental-health/talking-therapies-medicine-treatments/talking-therapies-and-counselling/counselling/"
+      }
+    ]
   },
   {
     "id": "people_pleasing",
@@ -631,7 +694,16 @@ export const ARTS = [
       "什么样的关系能允许双方表达不同意见？"
     ],
     "takeaway": "不必靠不断牺牲自己，来证明自己值得被喜欢。",
-    "sources": []
+    "sources": [
+      {
+        "label": "Psychology Today · People-pleasing",
+        "url": "https://www.psychologytoday.com/us/basics/people-pleasing"
+      },
+      {
+        "label": "APA · Healthy relationships",
+        "url": "https://www.apa.org/topics/relationships"
+      }
+    ]
   },
   {
     "id": "rumination",
