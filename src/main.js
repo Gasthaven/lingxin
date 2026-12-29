@@ -3151,6 +3151,17 @@ function syncRenderedNode(current, next) {
     return current;
   }
   if (current.nodeType !== 1) return current;
+  // Canvas views are drawn while the fresh tree is being built. Copy that
+  // bitmap into the retained canvas so charts stay current without replacing it.
+  if (current.tagName === 'CANVAS') {
+    if (current.width !== next.width) current.width = next.width;
+    if (current.height !== next.height) current.height = next.height;
+    try {
+      const context = current.getContext('2d');
+      if (context) context.drawImage(next, 0, 0);
+    } catch {}
+    return current;
+  }
 
   const active = document.activeElement === current;
   const preserveValue = active && ('value' in current);
@@ -3356,6 +3367,9 @@ function render() {
     state.quizResult ? 'result' : '',
     state.kDetail ? state.kDetail.title : '',
     state.activeRelax || '',
+    // Doodle controls bind native pointer/touch listeners with render-local
+    // closures; rebuild that sub-scene when its drawing configuration changes.
+    state.activeRelax === 'doodle' ? [state.doodleTool,state.doodleColor,state.doodleSize].join(':') : '',
     state.showHistory ? 'hist' : '',
   ].join('|');
   const sceneChanged = (content._sceneKey !== sceneKey);
