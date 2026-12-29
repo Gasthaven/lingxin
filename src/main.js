@@ -3142,9 +3142,8 @@ function renderAbout() {
 // ── DOM reconciliation: keep existing nodes during same-scene state updates ──
 function syncRenderedNode(current, next) {
   if (!current || !next || current.nodeType !== next.nodeType ||
-      (current.nodeType === 1 && current.tagName !== next.tagName) ||
-      (current.nodeType === 3 && current.nodeValue !== next.nodeValue)) {
-    return next.cloneNode(true);
+      (current.nodeType === 1 && current.tagName !== next.tagName)) {
+    return next;
   }
   if (current.nodeType === 3) {
     if (current.nodeValue !== next.nodeValue) current.nodeValue = next.nodeValue;
@@ -3177,9 +3176,17 @@ function syncRenderedNode(current, next) {
   }
 
   // DOM properties assigned by the view builders are not reflected as attributes.
-  for (const name of ['onclick','oninput','onchange','onkeydown','onkeyup','onfocus','onblur','onsubmit','onpointerdown','ontouchstart']) {
-    if (current[name] !== next[name]) current[name] = next[name];
+  const handlerNames = new Set([
+    ...(current.__lxHandlers || []),
+    ...(next.__lxHandlers || []),
+    'onclick','oninput','onchange','onkeydown','onkeyup','onfocus','onblur',
+    'onsubmit','onpointerdown','onpointerup','onpointermove','ontouchstart',
+    'ontouchend','onscroll','onmouseenter','onmouseleave','onmousedown','onmouseup'
+  ]);
+  for (const name of handlerNames) {
+    if (current[name] !== next[name]) current[name] = next[name] || null;
   }
+  current.__lxHandlers = new Set(next.__lxHandlers || []);
 
   const nextChildren = Array.from(next.childNodes);
   const currentChildren = Array.from(current.childNodes);
@@ -3191,7 +3198,7 @@ function syncRenderedNode(current, next) {
     if (patched !== oldChild) current.replaceChild(patched, oldChild);
   }
   for (let i = common; i < nextChildren.length; i++) {
-    current.appendChild(nextChildren[i].cloneNode(true));
+    current.appendChild(nextChildren[i]);
   }
   while (current.childNodes.length > nextChildren.length) {
     current.removeChild(current.lastChild);
