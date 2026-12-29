@@ -180,8 +180,23 @@ try {
   await firstQuiz.waitFor({timeout:10000});
   await firstQuiz.click();
   await page.locator('.quiz-session-panel').waitFor({timeout:10000});
+  await page.evaluate(() => {
+    window.__lxStableUiNodes = {
+      page: document.querySelector('#content > *'),
+      sidebar: document.querySelector('#sb-nav .nav-item'),
+      mobileNav: document.querySelector('#mobile-nav button'),
+      back: document.querySelector('#tb-left .back-btn')
+    };
+  });
   await page.locator('.quiz-session-panel button').first().click();
-  console.log('Quiz interaction passed.');
+  const stableUi = await page.evaluate(() => ({
+    page: window.__lxStableUiNodes.page === document.querySelector('#content > *'),
+    sidebar: window.__lxStableUiNodes.sidebar === document.querySelector('#sb-nav .nav-item'),
+    mobileNav: window.__lxStableUiNodes.mobileNav === document.querySelector('#mobile-nav button'),
+    back: window.__lxStableUiNodes.back === document.querySelector('#tb-left .back-btn')
+  }));
+  assert(Object.values(stableUi).every(Boolean),'Routine quiz interaction recreated global UI DOM nodes: ' + JSON.stringify(stableUi));
+  console.log('Quiz interaction and stable global UI nodes passed.');
   assert(await page.locator('.quiz-session-panel').count() === 1,'Quiz answer interaction removed the quiz panel.');
 
   // Return to the quiz landing page before exercising each featured card.
