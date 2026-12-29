@@ -207,7 +207,6 @@ function renderProfile() {
   const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
     // 统一提交草稿，避免填写过程中的自动保存。
     saveProfile({...draft, concerns:[...(draft.concerns||[])], testHistory:[...(draft.testHistory||[])]});
-    setState({profileDraftNew:false});
     saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
     saveBtn.style.opacity = '0.85';
     setTimeout(()=>{

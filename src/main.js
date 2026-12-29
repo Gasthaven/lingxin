@@ -76,7 +76,7 @@ function resumeQuizDraft() {
 }
 
 function saveProfile(profile) {
-  updateState({userProfile:profile});
+  updateState({userProfile:profile,profileDraftNew:false});
   try { localStorage.setItem('lx_profile', JSON.stringify(profile)); } catch{}
 }
 function updateProfile(patch) {
