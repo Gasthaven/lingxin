@@ -111,8 +111,25 @@ function renderProfile() {
   const profileIntro = h('div',{class:'profile-intro'});
   profileIntro.appendChild(h('div',{class:'profile-eyebrow'},'YOUR PERSONAL SPACE'));
   profileIntro.appendChild(h('h2',{class:'profile-page-title'},'个人中心'));
-  profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'整理你的个人档案，回看每一次自我探索与成长。'));
+  profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'这里由你决定聆心了解多少。所有资料均可留空，不填写也能正常使用。'));
   wrap.appendChild(profileIntro);
+
+  // 跨会话记忆默认关闭；用户主动开启后，才会把历史档案与记录用于 AI 个性化回应。
+  const memoryCard = card({padding:'18px',marginBottom:'16px'});
+  memoryCard.classList.add('profile-memory-card');
+  const memoryTitle = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'8px'}});
+  memoryTitle.appendChild(uiIcon('brain',18));
+  memoryTitle.appendChild(document.createTextNode('AI 长期记忆'));
+  memoryCard.appendChild(memoryTitle);
+  memoryCard.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.75',color:C.sub,marginBottom:'12px'}},'开启后，聆心可在后续对话中参考你主动填写的档案、测评、心情记录和历史聊天摘要。关闭后，这些跨会话资料不会发送给 AI；当前聊天仍会保留必要的上下文。开关不会删除本地记录。'));
+  const memoryEnabled = localStorage.getItem('lx_memory_enabled') === '1';
+  const memoryToggle = btn(memoryEnabled?'长期记忆已开启':'长期记忆已关闭',{width:'100%',padding:'12px',borderRadius:'12px',border:'1px solid '+(memoryEnabled?C.brown:C.border),background:memoryEnabled?C.brownL:C.bg,color:memoryEnabled?C.brown:C.sub,fontSize:'13px',fontWeight:'700'},()=>{
+    localStorage.setItem('lx_memory_enabled',memoryEnabled?'0':'1');
+    render();
+  });
+  memoryCard.appendChild(memoryToggle);
+  memoryCard.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.6',color:C.light,marginTop:'8px'}},'默认关闭 · 随时可以关闭 · 关闭不等于删除，记录删除请在对应模块操作。'));
+  wrap.appendChild(memoryCard);
 
   const growthSection = h('section',{class:'profile-growth-section'});
   const growthHeading = h('div',{class:'profile-section-heading'});
@@ -129,13 +146,12 @@ function renderProfile() {
   if (!p) {
     const emptyCard = card({padding:'24px',textAlign:'center'});
     emptyCard.classList.add('profile-empty-card');
-    emptyCard.appendChild(iconEl('📋',48,{margin:'0 auto 12px'}));
-    emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'创建你的个人档案'));
-    emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。你可以随时修改或删除档案。'));
-    emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
-      const initProfile = {nickname:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[],createdAt:new Date().toISOString()};
+    emptyCard.appendChild(iconEl('👤',42,{margin:'0 auto 12px'}));
+    emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'保持轻松，也可以从零开始'));
+    emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.8'}},'你无需提供真实姓名、学校、性别或年龄。不创建档案也能使用聆心的对话、测评和放松功能。若希望 AI 更贴合你的习惯，可以自愿设置昵称和交流偏好。'));
+    emptyCard.appendChild(btn('设置可选偏好',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
+      const initProfile = {nickname:'',lifeStage:'',aiPreferences:{tone:'gentle',support:'listen_first'},testHistory:[],createdAt:new Date().toISOString()};
       setState({userProfile:initProfile,profileDraftNew:true});
-      render();
     }));
     wrap.appendChild(emptyCard);
     return wrap;
@@ -144,16 +160,12 @@ function renderProfile() {
   const formCard = card({padding:'20px',marginBottom:'12px'});
   formCard.classList.add('profile-form-card');
   const profileHeading = h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}});
-  profileHeading.append(uiIcon('user',18),document.createTextNode('个人档案'));
+  profileHeading.append(uiIcon('user',18),document.createTextNode('自愿提供的信息'));
   formCard.appendChild(profileHeading);
 
   const fields = [
-    {key:'nickname',label:'昵称',placeholder:'给自己取个名字',type:'text'},
-    {key:'age',label:'年龄',placeholder:'18',type:'number'},
-    {key:'gender',label:'性别',type:'select',options:['男','女']},
-    {key:'grade',label:'年级',type:'select',options:['大一','大二','大三','大四','研一','研二','研三','博士','其他']},
-    {key:'major',label:'专业',placeholder:'计算机科学/心理学/...',type:'text'},
-    {key:'bio',label:'个性签名',placeholder:'一句话介绍自己（可选）',type:'text'},
+    {key:'nickname',label:'希望聆心如何称呼你',placeholder:'昵称即可，不必填写真实姓名',type:'text'},
+    {key:'lifeStage',label:'当前生活阶段（可选）',type:'select',options:['高中阶段','大学阶段','研究生阶段','工作阶段','其他']},
   ];
 
   fields.forEach(f=>{
@@ -181,32 +193,34 @@ function renderProfile() {
     formCard.appendChild(row);
   });
 
-  // Concerns multi-select
-  const concernRow = h('div',{class:'profile-concerns',style:{marginBottom:'14px'}});
-  concernRow.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},'关注议题（可多选）'));
-  const concernTags = ['学业压力','情感困扰','人际关系','家庭问题','焦虑管理','抑郁情绪','自我认知','睡眠问题','职业迷茫','个人成长'];
-  const tagRow = h('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}});
-  concernTags.forEach(tag=>{
-    const isActive = (p.concerns||[]).includes(tag);
-    const tb = btn(tag,{padding:'5px 12px',borderRadius:'14px',fontSize:'12px',fontWeight:'600',border:'1.5px solid '+(isActive?C.brown:C.border),background:isActive?C.brownL:C.card,color:isActive?C.brown:C.sub},()=>{
-      const cur = draft.concerns || [];
-      const wasActive = cur.includes(tag);
-      const next = wasActive ? cur.filter(t=>t!==tag) : [...cur,tag];
-      draft.concerns = next;
-      // 局部 DOM 更新，不触发全局重绘
-      const nowActive = next.includes(tag);
-      tb.style.border = '1.5px solid '+(nowActive?C.brown:C.border);
-      tb.style.background = nowActive?C.brownL:C.card;
-      tb.style.color = nowActive?C.brown:C.sub;
+  // AI 交流偏好：用户明确选择后才用于调整回复方式，与身份资料分开。
+  const prefHeading = h('div',{style:{fontSize:'14px',fontWeight:'700',color:C.txt,margin:'18px 0 10px'}},'AI 交流偏好');
+  formCard.appendChild(prefHeading);
+  const prefs = {...{tone:'gentle',support:'listen_first'},...(draft.aiPreferences||{})};
+  draft.aiPreferences = prefs;
+  const preferenceFields = [
+    {key:'tone',label:'喜欢怎样的表达风格',options:[['gentle','温柔自然'],['balanced','平和客观'],['direct','简洁直接']]},
+    {key:'support',label:'遇到烦恼时，希望聆心怎样回应',options:[['listen_first','先倾听和理解'],['advice_first','倾听后给出建议'],['ask_first','通过提问帮我梳理']]}
+  ];
+  preferenceFields.forEach(f=>{
+    const row=h('div',{class:'profile-field',style:{marginBottom:'14px'}});
+    row.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'600',color:C.sub,marginBottom:'5px'}},f.label));
+    const select=h('select',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt,fontFamily:'inherit',cursor:'pointer'}});
+    f.options.forEach(([value,label])=>{
+      const option=h('option',{value},label);
+      if(prefs[f.key]===value) option.selected=true;
+      select.appendChild(option);
     });
-    tagRow.appendChild(tb);
+    select.onchange=e=>{draft.aiPreferences={...draft.aiPreferences,[f.key]:e.target.value};};
+    row.appendChild(select);
+    formCard.appendChild(row);
   });
-  concernRow.appendChild(tagRow);
-  formCard.appendChild(concernRow);
 
   const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
     // 统一提交草稿，避免填写过程中的自动保存。
-    saveProfile({...draft, concerns:[...(draft.concerns||[])], testHistory:[...(draft.testHistory||[])]});
+    // 旧版身份字段不再采集，也不再进入 AI 上下文。
+    const safeDraft={...draft,age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[...(draft.testHistory||[])]};
+    saveProfile(safeDraft);
     saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
     saveBtn.style.opacity = '0.85';
     setTimeout(()=>{
