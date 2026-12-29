@@ -168,7 +168,8 @@ function renderProfile() {
     const row=h('div',{style:{display:'flex',alignItems:'center',gap:'10px',padding:'11px 0',borderTop:'1px solid '+C.border}});
     const textWrap=h('div',{style:{flex:'1',minWidth:'0'}});
     textWrap.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'600',color:C.txt}},item.name));
-    textWrap.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.5',color:C.light,marginTop:'2px'}},item.desc+' · '+item.count()+' 项'));
+    const itemCount=item.count();
+    textWrap.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.5',color:C.light,marginTop:'2px'}},item.desc+' · '+(typeof itemCount==='number'?itemCount+' 项':itemCount)));
     row.appendChild(textWrap);
     const toggle=h('input',{type:'checkbox',checked:categoryPrefs[item.id]!==false,disabled:!memoryEnabled});
     toggle.setAttribute('aria-label','允许 AI 使用'+item.name);
