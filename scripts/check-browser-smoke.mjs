@@ -183,6 +183,21 @@ try {
   await page.locator('.quiz-session-panel button').first().click();
   console.log('Quiz interaction passed.');
   assert(await page.locator('.quiz-session-panel').count() === 1,'Quiz answer interaction removed the quiz panel.');
+
+  // Regression: leaving any of the four featured quizzes must return to the
+  // normal quiz landing page and expose a resumable draft, not a blank view.
+  for (let index = 0; index < 4; index++) {
+    const featuredQuiz = page.locator('.quiz-grid .card').nth(index);
+    await featuredQuiz.click();
+    await page.locator('.quiz-session-panel').waitFor({timeout:10000});
+    await page.locator('.quiz-session-panel button').first().click();
+    await page.locator('.quiz-session-panel button').filter({hasText:'暂时离开'}).click();
+    await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '趣测馆');
+    await page.getByRole('button',{name:/继续测试/}).waitFor({timeout:5000});
+    assert((await page.locator('#content').innerText()).includes('热门测试'),'Quiz landing content missing after temporarily leaving featured quiz #' + (index + 1));
+    await page.getByRole('button',{name:'放弃'}).click();
+  }
+  console.log('Four featured-quiz leave/resume regressions passed.');
   await page.locator('#dark-toggle-btn').click();
   await page.waitForFunction(() => document.body.classList.contains('dark'));
   await page.locator('#dark-toggle-btn').click();
