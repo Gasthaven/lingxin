@@ -130,7 +130,7 @@ function renderProfile() {
     if(next&&!localStorage.getItem('lx_memory_categories'))localStorage.setItem('lx_memory_categories',JSON.stringify({profile:true,tests:true,mood:true,gratitude:true,chats:true,growth:true}));
     render();
   }));
-  memoryCard.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.6',color:C.light,marginTop:'8px'}},'默认关闭 · 关闭后所有跨会话记忆立即停止发送 · 当前聊天仍会保留必要上下文。'));
+  memoryCard.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.6',color:C.light,marginTop:'8px'}},'默认关闭 · 关闭后后续请求不再发送跨会话记忆 · 已发送的请求无法撤回。'));
 
   let categoryPrefs={};
   try{categoryPrefs=JSON.parse(localStorage.getItem('lx_memory_categories')||'{}')||{};}catch{}
@@ -158,7 +158,7 @@ function renderProfile() {
       localStorage.removeItem('lx_grat');setState({gratSaved:[]});
     }else if(id==='chats'){
       if(cancelActiveChat)cancelActiveChat();
-      localStorage.removeItem('lx_chat_history');setState({chatHistory:[],chatMsgs:[{role:'ai',text:'想聊聊吗？'}],showHistory:false,chatLoading:false});
+      localStorage.removeItem('lx_chat_history');setState({chatHistory:[],chatMsgs:[{role:'ai',text:'想聊聊吗？'}],showHistory:false,chatLoading:false,quizDraft:null});
     }else if(id==='growth'){
       localStorage.removeItem('lx_ach');
     }
@@ -177,14 +177,75 @@ function renderProfile() {
     toggle.style.width='18px';toggle.style.height='18px';toggle.style.accentColor=C.brown;toggle.style.flexShrink='0';
     toggle.onchange=e=>{categoryPrefs={...categoryPrefs,[item.id]:e.target.checked};localStorage.setItem('lx_memory_categories',JSON.stringify(categoryPrefs));};
     row.appendChild(toggle);
-    row.appendChild(btn('删除本地记录',{padding:'5px 7px',borderRadius:'7px',border:'1px solid '+C.border,background:'none',color:C.sub,fontSize:'10px',flexShrink:'0'},()=>deleteMemoryCategory(item.id)));
+    const details=h('div',{style:{display:'none',padding:'0 0 10px 0'}});
+    const viewBtn=btn('查看内容',{padding:'5px 7px',borderRadius:'7px',border:'1px solid '+C.border,background:'none',color:C.sub,fontSize:'10px',flexShrink:'0'},()=>{
+      const opening=details.style.display==='none';
+      details.style.display=opening?'block':'none';
+      viewBtn.textContent=opening?'收起':'查看内容';
+    });
+    row.appendChild(viewBtn);
+    row.appendChild(btn('清空',{padding:'5px 7px',borderRadius:'7px',border:'1px solid '+C.border,background:'none',color:'#B87979',fontSize:'10px',flexShrink:'0'},()=>deleteMemoryCategory(item.id)));
     memoryCard.appendChild(row);
+
+    function addMemoryEntry(label,onDelete){
+      const entry=h('div',{style:{display:'flex',alignItems:'center',gap:'8px',padding:'8px 10px',marginTop:'6px',borderRadius:'9px',background:C.bg}});
+      entry.appendChild(h('div',{style:{flex:'1',minWidth:'0',fontSize:'11px',lineHeight:'1.6',color:C.sub,overflowWrap:'anywhere'}},label));
+      if(onDelete)entry.appendChild(btn('删除',{padding:'4px 7px',border:'1px solid #D9BABA',borderRadius:'7px',background:'none',color:'#B87979',fontSize:'10px',flexShrink:'0'},onDelete));
+      details.appendChild(entry);
+    }
+    if(item.id==='profile'){
+      if(p?.nickname)addMemoryEntry('昵称：'+p.nickname,()=>{if(confirm('删除保存的昵称？')){saveProfile({...p,nickname:''});render();}});
+      if(p?.lifeStage)addMemoryEntry('生活阶段：'+p.lifeStage,()=>{if(confirm('删除保存的生活阶段？')){saveProfile({...p,lifeStage:''});render();}});
+      if(!p?.nickname&&!p?.lifeStage)addMemoryEntry('目前没有保存的个人资料。',null);
+    }else if(item.id==='tests'){
+      (p?.testHistory||[]).forEach((t,index)=>addMemoryEntry((t.date||'')+' · '+(t.testName||'测评')+'：'+(t.resultTitle||'无结果'),()=>{
+        if(!confirm('删除这条测评记录？'))return;
+        const current=state.userProfile||{};
+        const next=(current.testHistory||[]).filter((_,i)=>i!==index);
+        saveProfile({...current,testHistory:next});
+        try{const ach=JSON.parse(localStorage.getItem('lx_ach')||'{}');ach.events=Array.isArray(ach.events)?ach.events.filter(e=>!(e.type==='quiz'&&(e.key===t.testId||e.key===t.testName))):[];localStorage.setItem('lx_ach',JSON.stringify(ach));}catch{}
+        render();
+      }));
+      if(!p?.testHistory?.length)addMemoryEntry('目前没有测评历史。',null);
+    }else if(item.id==='mood'){
+      (state.moodDiaries||[]).forEach((d,index)=>addMemoryEntry((d.date||'')+' · '+(d.mood?.lb||'心情记录')+(d.note?'：'+d.note.slice(0,90):''),()=>{
+        if(!confirm('删除这条心情记录？'))return;
+        const next=(state.moodDiaries||[]).filter((_,i)=>i!==index);
+        localStorage.setItem('lx_d',JSON.stringify(next));setState({moodDiaries:next});render();
+      }));
+      if(!state.moodDiaries?.length)addMemoryEntry('目前没有心情日记。',null);
+    }else if(item.id==='gratitude'){
+      (state.gratSaved||[]).forEach((g,index)=>addMemoryEntry((g.date||'')+' · '+(g.items||[]).join('；'),()=>{
+        if(!confirm('删除这篇感恩日记？'))return;
+        const next=(state.gratSaved||[]).filter((_,i)=>i!==index);
+        localStorage.setItem('lx_grat',JSON.stringify(next));setState({gratSaved:next});render();
+      }));
+      if(!state.gratSaved?.length)addMemoryEntry('目前没有感恩日记。',null);
+    }else if(item.id==='chats'){
+      (state.chatHistory||[]).forEach((session,index)=>{
+        const first=(session.msgs||[]).find(msg=>msg.role==='user');
+        addMemoryEntry((session.time||'')+' · '+(first?.text||'空对话').slice(0,90),()=>{
+          if(!confirm('删除这段历史对话？'))return;
+          const next=(state.chatHistory||[]).filter((_,i)=>i!==index);
+          localStorage.setItem('lx_chat_history',JSON.stringify(next));
+          const patch={chatHistory:next};
+          if(session.id===state.chatSessionId){if(cancelActiveChat)cancelActiveChat();patch.chatMsgs=[{role:'ai',text:'想聊聊吗？'}];patch.chatLoading=false;}
+          setState(patch);render();
+        });
+      });
+      if(!state.chatHistory?.length)addMemoryEntry('目前没有历史对话。',null);
+    }else if(item.id==='growth'){
+      const ach=loadAchievements();
+      addMemoryEntry('成长积分：'+(ach.points||0)+' · 已获得徽章：'+(ach.badges||[]).length+'枚。成长记录作为整体管理，可通过上方“清空”删除。',null);
+    }
+    memoryCard.appendChild(details);
   });
 
   memoryCard.appendChild(btn('清空全部记忆数据',{width:'100%',padding:'11px',marginTop:'12px',borderRadius:'10px',border:'1px solid #D9BABA',background:'none',color:'#B87979',fontSize:'12px',fontWeight:'700'},()=>{
     if(!confirm('这会删除本设备上的个人档案信息、测评历史、心情日记、感恩日记、历史对话和成长记录，并关闭 AI 长期记忆。AI 交流偏好会保留。此操作无法撤销，确定继续吗？'))return;
     if(cancelActiveChat)cancelActiveChat();
-    localStorage.removeItem('lx_d');localStorage.removeItem('lx_grat');localStorage.removeItem('lx_chat_history');localStorage.removeItem('lx_ach');
+    if(cancelActiveChat)cancelActiveChat();
+    localStorage.removeItem('lx_d');localStorage.removeItem('lx_grat');localStorage.removeItem('lx_chat_history');localStorage.removeItem('lx_ach');localStorage.removeItem('lx_quiz_draft');
     localStorage.setItem('lx_memory_enabled','0');localStorage.removeItem('lx_memory_categories');
     const retainedPrefs=p?.aiPreferences;
     if(retainedPrefs)saveProfile({aiPreferences:retainedPrefs,testHistory:[]});else{localStorage.removeItem('lx_profile');}
