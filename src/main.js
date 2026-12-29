@@ -994,7 +994,9 @@ function buildQuizGrid() {
     c.classList.add('card-enter','quiz-feature-card');
     c.onclick = () => {
       if(!q.free||!q.questions.length) return;
-      setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null});
+      // Featured quizzes are launched from this page, even if the user previously
+      // opened a quiz through an AI recommendation from chat.
+      setState({quizActive:q,quizStep:0,quizAns:{},quizResult:null,returnTo:'quiz'});
     };
     c.appendChild(iconEl(q.ic,48,{marginBottom:'8px'}));
     c.appendChild(h('div',{style:{fontWeight:'700',fontSize:'14px',color:C.txt}},q.title));
@@ -1605,7 +1607,7 @@ function renderQuiz() {
     // ── 暂时离开按钮：保存进度，不中断测试 ──
     body.appendChild(btn('🚪 暂时离开',{width:'100%',padding:'12px',background:'none',color:C.sub,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'13px',fontWeight:'600',marginTop:'8px'},()=>{
       saveQuizDraft();
-      const dest = state.returnTo || 'quiz';
+      const dest = state.returnTo === 'chat' ? 'chat' : 'quiz';
       setState({page:dest, quizActive:null, quizStep:0, quizAns:{}, quizResult:null, returnTo:null});
     }));
     wrap.appendChild(body);
@@ -3263,9 +3265,11 @@ let _returnScroll = null;
 
 function render() {
   // ── Sidebar nav ──
+  // Navigation is state-independent within a page. Rebuild only when the
+  // selected top-level page changes; never tear it down for ordinary clicks.
   const sbNav = document.getElementById('sb-nav');
-  if(sbNav) {
-    sbNav.innerHTML = '';
+  if(sbNav && sbNav.dataset.renderedPage !== state.page) {
+    sbNav.replaceChildren();
     NAV_ITEMS.forEach(it=>{
       const btn2 = document.createElement('button');
       btn2.className = 'nav-item' + (state.page===it.id?' active':'');
@@ -3287,6 +3291,7 @@ function render() {
     aboutBtn.appendChild(aboutLabel);
     aboutBtn.onclick = ()=>navTo('about');
     sbNav.appendChild(aboutBtn);
+    sbNav.dataset.renderedPage = state.page;
   }
 
   // ── Mobile nav ──
@@ -3294,18 +3299,23 @@ function render() {
   if(mNav) {
     const hideNav = (state.page==='mood'&&state.activeRelax) ||
       (state.page==='quiz'&&(state.quizActive||state.quizResult)) || (state.page==='knowledge'&&state.kDetail);
-    mNav.style.display = hideNav ? 'none' : '';
-    mNav.innerHTML = '';
-    NAV_ITEMS.forEach(it=>{
-      const b = document.createElement('button');
-      if(state.page===it.id) b.className='active';
-      const mi3=document.createElement('span');mi3.className='mi';mi3.appendChild(iconEl(it.ic,28));mi3.style.filter=state.page===it.id?'none':'grayscale(60%) opacity(.7)';
-      const ml3=document.createElement('span');ml3.className='ml';ml3.textContent=it.lb;
-      b.appendChild(mi3);b.appendChild(ml3);
-      if(state.page===it.id){const dot=document.createElement('div');dot.className='mdot';b.appendChild(dot);}
-      b.onclick = ()=>navTo(it.id);
-      mNav.appendChild(b);
-    });
+    const nextDisplay = hideNav ? 'none' : '';
+    if(mNav.style.display !== nextDisplay) mNav.style.display = nextDisplay;
+    // The active tab depends only on state.page, not on the page's inner state.
+    if(mNav.dataset.renderedPage !== state.page) {
+      mNav.replaceChildren();
+      NAV_ITEMS.forEach(it=>{
+        const b = document.createElement('button');
+        if(state.page===it.id) b.className='active';
+        const mi3=document.createElement('span');mi3.className='mi';mi3.appendChild(iconEl(it.ic,28));mi3.style.filter=state.page===it.id?'none':'grayscale(60%) opacity(.7)';
+        const ml3=document.createElement('span');ml3.className='ml';ml3.textContent=it.lb;
+        b.appendChild(mi3);b.appendChild(ml3);
+        if(state.page===it.id){const dot=document.createElement('div');dot.className='mdot';b.appendChild(dot);}
+        b.onclick = ()=>navTo(it.id);
+        mNav.appendChild(b);
+      });
+      mNav.dataset.renderedPage = state.page;
+    }
   }
 
   // ── Topbar title ──
@@ -3332,28 +3342,33 @@ function render() {
 
   // Back button in topbar (left side, before title)
   if(tbLeft) {
-    const existBack = tbLeft.querySelector('.back-btn');
-    if(existBack) existBack.remove();
+    let backB = tbLeft.querySelector('.back-btn');
     if(isSubPage) {
-      const backB = document.createElement('button');
-      backB.className = 'back-btn';
+      // Keep the same button node while a subpage remains open.
+      if(!backB) {
+        backB = document.createElement('button');
+        backB.className = 'back-btn';
+        tbLeft.insertBefore(backB, tbLeft.firstChild);
+      }
       const fromChat = state.returnTo === 'chat';
       backB.textContent = fromChat ? '← 返回对话' : '← 返回';
       backB.title = fromChat ? '回到暖心窝对话' : '返回上一页';
       backB.onclick = ()=>{
+        const returnToChat = state.returnTo === 'chat';
         if (state.quizActive && !state.quizResult) saveQuizDraft();
         cancelBreathingTimers();
         if(state.activeRelax) {
-          setState({page:fromChat?'chat':state.page,activeRelax:null,breathPhase:null,breathCycle:0,medStarted:false,medStep:0,returnTo:null});
+          setState({page:returnToChat?'chat':state.page,activeRelax:null,breathPhase:null,breathCycle:0,medStarted:false,medStep:0,returnTo:null});
         } else if(state.kDetail) {
-          setState({page:fromChat?'chat':state.page,kDetail:null,returnTo:null});
+          setState({page:returnToChat?'chat':state.page,kDetail:null,returnTo:null});
         } else if(state.quizResult) {
-          setState({page:fromChat?'chat':state.page,quizActive:null,quizStep:0,quizAns:{},quizResult:null,returnTo:null});
+          setState({page:returnToChat?'chat':state.page,quizActive:null,quizStep:0,quizAns:{},quizResult:null,returnTo:null});
         } else {
-          setState({page:fromChat?'chat':state.page,quizActive:null,quizStep:0,quizAns:{},quizResult:null,returnTo:null});
+          setState({page:returnToChat?'chat':state.page,quizActive:null,quizStep:0,quizAns:{},quizResult:null,returnTo:null});
         }
       };
-      tbLeft.insertBefore(backB, tbLeft.firstChild);
+    } else if(backB) {
+      backB.remove();
     }
   }
 
