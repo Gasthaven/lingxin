@@ -20,7 +20,10 @@ export function h(tag, attrs, ...children) {
   if (attrs) {
     for (const [k, v] of Object.entries(attrs)) {
       if (k.startsWith('on') && typeof v === 'function') {
-        el.addEventListener(k.slice(2).toLowerCase(), v);
+        const eventName = k.toLowerCase();
+        el[eventName] = v;
+        if (!el.__lxHandlers) el.__lxHandlers = new Set();
+        el.__lxHandlers.add(eventName);
       } else if (k === 'style' && v && typeof v === 'object') {
         Object.assign(el.style, v);
       } else if (k === 'class') {
