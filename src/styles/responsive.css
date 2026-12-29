@@ -1007,23 +1007,24 @@ body.dark .lx-page--about .about-stat-number{color:var(--lx-sage)!important}
 }
 
 
-/* FINAL DARK ARTICLE PANEL OVERRIDE
-   Keep fixed editorial panel backgrounds in sync with the dark theme. */
-body.dark .lx-page--article-detail .article-reflection-card,
-body.dark .lx-page--article-detail .article-sources-card {
+/* Dark-mode article panels.
+   These sections are rendered dynamically; target their stable component classes
+   directly rather than depending on the page wrapper surviving DOM reconciliation. */
+body.dark .article-reflection-card,
+body.dark .article-sources-card {
   background: #29332B !important;
   background-color: #29332B !important;
   background-image: none !important;
   border-color: #465447 !important;
 }
-body.dark .lx-page--article-detail .article-reflection-card .article-module-eyebrow,
-body.dark .lx-page--article-detail .article-sources-card .article-module-eyebrow {
+body.dark .article-reflection-card .article-module-eyebrow,
+body.dark .article-sources-card .article-module-eyebrow {
   color: #A9BEA5 !important;
 }
-body.dark .lx-page--article-detail .article-reflection-item p {
+body.dark .article-reflection-item p {
   color: #E8EEE6 !important;
 }
-body.dark .lx-page--article-detail .article-sources-card .article-source-link {
+body.dark .article-sources-card .article-source-link {
   color: #B9D0B4 !important;
   border-bottom-color: #465447 !important;
 }
