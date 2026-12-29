@@ -684,38 +684,7 @@ body.dark .mood-btn:hover {
 
 
 
-/* ── 对话输入区：语气选择紧邻输入框，位于麦克风左侧 ── */
 .chat-input{min-width:0}
-.chat-input-row .style-sel{
-  flex:0 0 auto;
-  width:auto;
-  max-width:104px;
-  min-width:86px;
-  height:46px;
-  padding:0 25px 0 10px;
-  border:1px solid var(--lx-line);
-  border-radius:14px;
-  background:var(--lx-cream);
-  color:var(--lx-muted);
-  font:600 11px Inter,"PingFang SC","Microsoft YaHei",sans-serif;
-  cursor:pointer;
-  outline:none;
-}
-.chat-input-row .style-sel:focus{
-  border-color:var(--lx-sage);
-  box-shadow:0 0 0 3px rgba(111,139,114,.12);
-}
-@media(max-width:520px){
-  .chat-input-row{gap:6px}
-  .chat-input-row .style-sel{
-    min-width:0;
-    width:84px;
-    max-width:84px;
-    height:44px;
-    padding:0 18px 0 7px;
-    font-size:10px;
-  }
-}
 
 /* ── 发送按钮：低饱和雾霾蓝，避免鲜亮科技蓝跳出整体配色 ── */
 .send-btn,
@@ -842,33 +811,9 @@ body.dark .banner.lx-banner h2{color:#F1F2EC}
   border:0!important;
   box-shadow:none!important;
 }
-.chat-input-row .chat-input-shell .style-sel{
-  flex:0 0 120px;
-  width:120px;
-  min-width:0;
-  max-width:120px;
-  height:34px;
-  padding:0 22px 0 8px;
-  border:0;
-  border-left:1px solid var(--lx-line);
-  border-radius:0;
-  background:transparent;
-  color:var(--lx-muted);
-  font:600 11px Inter,"PingFang SC","Microsoft YaHei",sans-serif;
-  cursor:pointer;
-  outline:none;
-}
-.chat-input-row .chat-input-shell .style-sel:focus{
-  box-shadow:none;
-  color:var(--lx-sage-deep);
-}
 body.dark .chat-input-row .chat-input-shell{
   background:var(--lx-paper);
   border-color:var(--lx-line);
-}
-body.dark .chat-input-row .chat-input-shell .style-sel{
-  color:var(--lx-muted);
-  border-left-color:var(--lx-line);
 }
 @media(max-width:520px){
   .chat-input-row .chat-input-shell{
@@ -880,23 +825,6 @@ body.dark .chat-input-row .chat-input-shell .style-sel{
     min-height:43px;
     padding:10px 0;
     font-size:13px;
-  }
-  .chat-input-row .chat-input-shell .style-sel{
-    flex-basis:96px;
-    width:96px;
-    max-width:96px;
-    height:30px;
-    padding:0 17px 0 7px;
-    font-size:12px;
-  }
-}
-@media(max-width:380px){
-  .chat-input-row .chat-input-shell .style-sel{
-    flex-basis:88px;
-    width:88px;
-    max-width:88px;
-    padding-right:15px;
-    font-size:11px;
   }
 }
 
