@@ -86,108 +86,90 @@ function updateProfile(patch) {
 
 // ─── 综合记忆上下文：汇聚用户所有数据，让 AI 拥有完整记忆 ──────────────────
 function buildMemoryContext(excludeSessionId = state.chatSessionId) {
-  // 隐私优先：跨会话记忆必须由用户主动开启，默认不向 AI 发送历史档案。
   if (localStorage.getItem('lx_memory_enabled') !== '1') return '';
+  let categoryPrefs = {};
+  try { categoryPrefs = JSON.parse(localStorage.getItem('lx_memory_categories') || '{}') || {}; } catch {}
+  const allowed = key => categoryPrefs[key] !== false;
   const sections = [];
-  const ach = loadAchievements();
-
-  // ── 1. 基础档案 ──
+  const ach = (allowed('growth') || allowed('mood')) ? loadAchievements() : {};
   const p = state.userProfile;
-  if (p) {
-    const profileParts = [];
-    if (p.nickname) profileParts.push('昵称：' + p.nickname);
-    if (p.lifeStage) profileParts.push('当前生活阶段：' + p.lifeStage);
-    if (profileParts.length) sections.push('【基本信息】\n' + profileParts.join('\n'));
+
+  if (allowed('profile') && p) {
+    const parts = [];
+    if (p.nickname) parts.push('昵称：' + p.nickname);
+    if (p.lifeStage) parts.push('当前生活阶段：' + p.lifeStage);
+    if (parts.length) sections.push('【基本信息】\\n' + parts.join('\\n'));
   }
 
-  // ── 2. 测试历史（全部，含结果描述）──
-  if (p && p.testHistory && p.testHistory.length > 0) {
+  if (allowed('tests') && p?.testHistory?.length) {
     const tests = p.testHistory.map(t => {
       let line = `${t.date} ${t.testName}：${t.resultTitle}`;
       if (t.resultTag) line += `（${t.resultTag}）`;
       if (t.safetyFlag) line += '；安全提醒：PHQ-9第9题报告了死亡或自伤想法，后续对话应优先确认当下安全并鼓励寻求现实支持。';
-      if (t.resultDesc) line += `\n  结果描述：${t.resultDesc.slice(0,120)}`;
+      if (t.resultDesc) line += `\\n  结果描述：${t.resultDesc.slice(0,120)}`;
       return line;
-    }).join('\n');
-    sections.push(`【心理测试历史】（共${p.testHistory.length}次）\n${tests}`);
+    }).join('\\n');
+    sections.push(`【心理测试历史】（共${p.testHistory.length}次）\\n${tests}`);
   }
 
-  // ── 3. 情绪日记与趋势分析 ──
-  const diaries = state.moodDiaries || [];
-  if (diaries.length > 0) {
-    const recent = diaries.slice(0, 14); // 最近14天
-    const lines = recent.map(d => {
-      const sc = d.mood?.sc || 3;
-      const moodLabel = d.mood?.lb || '未知';
-      let line = `${d.date} 心情：${moodLabel}(${sc}/5)`;
-      if (d.note) line += `，日记：「${d.note.slice(0,80)}」`;
-      return line;
-    }).join('\n');
-
-    // 趋势分析
-    const scores = recent.map(d => d.mood?.sc || 3);
-    const avg = (scores.reduce((a,b)=>a+b,0) / scores.length).toFixed(1);
-    const trend = scores.length >= 2
-      ? (scores[0] > scores[scores.length-1] ? '下降趋势' : scores[0] < scores[scores.length-1] ? '上升趋势' : '平稳')
-      : '数据不足';
-    const moodStreak = ach.moodStreak || 0;
-    sections.push(`【情绪记录】（最近${recent.length}天，平均心情${avg}/5，趋势：${trend}，连续记录${moodStreak}天）\n${lines}`);
-  }
-
-  // ── 4. 感恩日记 ──
-  const grat = state.gratSaved || [];
-  if (grat.length > 0) {
-    const gratLines = grat.slice(0, 7).map(g =>
-      `${g.date}：${g.items.join('；')}`
-    ).join('\n');
-    sections.push(`【感恩日记】（共${grat.length}篇，最近7篇）\n${gratLines}`);
-  }
-
-  // ── 5. 历史对话摘要 ──
-  const chatHist = state.chatHistory || [];
-  // 当前会话会在 sendAI 开始时先保存；必须排除它，避免把本轮消息误当成“上次”。
-  const previousSessions = getHistoricalChatSessions(chatHist, excludeSessionId);
-  if (previousSessions.length > 0) {
-    const summaries = previousSessions.slice(-8).map(s => {
-      const userMsgs = s.msgs.filter(m => m.role === 'user');
-      if (!userMsgs.length) return null;
-      const topics = userMsgs.slice(0, 3).map(m => m.text.slice(0, 60)).join(' → ');
-      return `${s.time || ''}：${topics}`;
-    }).filter(Boolean);
-    if (summaries.length) {
-      sections.push(`【历史对话记录】（共${previousSessions.length}段，最近${summaries.length}段摘要）\n${summaries.join('\n')}`);
+  if (allowed('mood')) {
+    const recent = (state.moodDiaries || []).slice(0,14);
+    if (recent.length) {
+      const lines = recent.map(d => {
+        const sc=d.mood?.sc||3, label=d.mood?.lb||'未知';
+        return `${d.date} 心情：${label}(${sc}/5)${d.note?'，日记：「'+d.note.slice(0,80)+'」':''}`;
+      }).join('\\n');
+      const scores=recent.map(d=>d.mood?.sc||3);
+      const avg=(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1);
+      const trend=scores.length<2?'数据不足':scores[0]>scores[scores.length-1]?'下降趋势':scores[0]<scores[scores.length-1]?'上升趋势':'平稳';
+      sections.push(`【情绪记录】（最近${recent.length}天，平均心情${avg}/5，趋势：${trend}，连续记录${ach.moodStreak||0}天）\\n${lines}`);
     }
   }
 
-  // ── 6. 成长成就 ──
-  const achParts = [];
-  if (ach.points) achParts.push(`成长积分：${ach.points}`);
-  const tree = TREE_STAGES.reduce((current, stage) => ach.points >= stage.min ? stage : current, TREE_STAGES[0]);
-  achParts.push(`成长阶段：${tree.label}（${tree.hint}）`);
-  if (ach.badges && ach.badges.length) {
-    const badgeNames = ach.badges.map(id => (BADGES.find(b=>b.id===id)||{}).name).filter(Boolean);
-    if (badgeNames.length) achParts.push(`已获徽章：${badgeNames.join('、')}`);
+  if (allowed('gratitude')) {
+    const grat=state.gratSaved||[];
+    if(grat.length) sections.push(`【感恩日记】（共${grat.length}篇，最近7篇）\\n`+grat.slice(0,7).map(g=>`${g.date}：${g.items.join('；')}`).join('\\n'));
   }
-  // 知识阅读统计
-  const knowledgeCount = new Set((ach.events||[]).filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
-  if (knowledgeCount > 0) achParts.push(`已阅读科普文章：${knowledgeCount}篇`);
-  // 呼吸练习统计
-  const breatheCount = (ach.events||[]).filter(e=>e.type==='breathe').length;
-  if (breatheCount > 0) achParts.push(`完成呼吸练习：${breatheCount}次`);
-  if (achParts.length) sections.push(`【成长数据】\n${achParts.join('；')}`);
 
-  if (!sections.length) return '';
-  return '\n\n══════ 用户记忆档案（AI 应主动参考以下信息进行个性化回应）══════\n\n' +
-    sections.join('\n\n').slice(0, 12000) +
-    '\n\n══════ 记忆使用指引 ══════\n' +
-    '1. 记忆档案中的内容才是可引用的历史事实；未出现的信息一律视为未知。\n' +
-    '2. 严禁编造用户曾经来过、说过某句话、做过某项测试或分享过某件事。\n' +
-    '3. 当前对话中的消息不属于历史对话，不得把它说成“上次”或“以前”；当前会话上下文由聊天消息提供。\n' +
-    '4. 只有“历史对话记录”中明确列出的内容，才可称为此前交流；引用不得超出摘要实际内容。\n' +
-    '5. 若没有历史对话记录，按首次交流处理，不暗示曾经见过用户。\n' +
+  if (allowed('chats')) {
+    const previousSessions=getHistoricalChatSessions(state.chatHistory||[],excludeSessionId);
+    if(previousSessions.length){
+      const summaries=previousSessions.slice(-8).map(s=>{
+        const userMsgs=s.msgs.filter(m=>m.role==='user');
+        if(!userMsgs.length)return null;
+        return `${s.time||''}：${userMsgs.slice(0,3).map(m=>m.text.slice(0,60)).join(' → ')}`;
+      }).filter(Boolean);
+      if(summaries.length)sections.push(`【历史对话记录】（共${previousSessions.length}段，最近${summaries.length}段摘要）\\n${summaries.join('\\n')}`);
+    }
+  }
+
+  if (allowed('growth')) {
+    const parts=[];
+    if(ach.points)parts.push(`成长积分：${ach.points}`);
+    const tree=TREE_STAGES.reduce((current,stage)=>ach.points>=stage.min?stage:current,TREE_STAGES[0]);
+    parts.push(`成长阶段：${tree.label}（${tree.hint}）`);
+    if(ach.badges?.length){
+      const names=ach.badges.map(id=>(BADGES.find(b=>b.id===id)||{}).name).filter(Boolean);
+      if(names.length)parts.push(`已获徽章：${names.join('、')}`);
+    }
+    const knowledgeCount=new Set((ach.events||[]).filter(e=>e.type==='knowledge'&&e.key).map(e=>e.key)).size;
+    if(knowledgeCount)parts.push(`已阅读科普文章：${knowledgeCount}篇`);
+    const breatheCount=(ach.events||[]).filter(e=>e.type==='breathe').length;
+    if(breatheCount)parts.push(`完成呼吸练习：${breatheCount}次`);
+    if(parts.length)sections.push('【成长数据】\\n'+parts.join('；'));
+  }
+
+  if(!sections.length)return '';
+  return '\\n\\n══════ 用户记忆档案（AI 应主动参考以下信息进行个性化回应）══════\\n\\n'+
+    sections.join('\\n\\n').slice(0,12000)+
+    '\\n\\n══════ 记忆使用指引 ══════\\n'+
+    '1. 记忆档案中的内容才是可引用的历史事实；未出现的信息一律视为未知。\\n'+
+    '2. 严禁编造用户曾经来过、说过某句话、做过某项测试或分享过某件事。\\n'+
+    '3. 当前对话中的消息不属于历史对话，不得把它说成“上次”或“以前”；当前会话上下文由聊天消息提供。\\n'+
+    '4. 只有“历史对话记录”中明确列出的内容，才可称为此前交流；引用不得超出摘要实际内容。\\n'+
+    '5. 若没有历史对话记录，按首次交流处理，不暗示曾经见过用户。\\n'+
     '6. 只在与当前话题相关时自然使用记忆，不要为了展示记忆而强行提及。';
 }
-
 function buildAIPreferenceContext() {
   const prefs=state.userProfile?.aiPreferences || {};
   const tone={gentle:'温柔自然，表达有温度但不刻意煽情',balanced:'平和客观，兼顾共情与理性',direct:'简洁直接，避免冗长铺垫'}[prefs.tone];
