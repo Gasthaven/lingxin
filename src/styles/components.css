@@ -173,6 +173,8 @@
   font-size:30px!important;
   line-height:1.5!important;
   letter-spacing:.02em;
+  overflow-wrap:anywhere;
+  word-break:break-word;
 }
 .lx-page--article-detail .card:not(.article-lead-card){
   padding:26px!important;
@@ -250,7 +252,6 @@
   border-radius:17px;
 }
 
-.profile-intro{margin:0 0 26px}
 .profile-eyebrow{
   color:var(--lx-sage);
   font-size:10px;
@@ -258,14 +259,6 @@
   letter-spacing:2.4px;
   margin-bottom:8px;
 }
-.profile-page-title{
-  color:var(--lx-ink);
-  font-family:"Noto Serif SC","Songti SC",serif;
-  font-size:32px;
-  font-weight:700;
-  margin-bottom:8px;
-}
-.profile-page-subtitle{color:var(--lx-muted);font-size:13px;line-height:1.8}
 .profile-form-card{
   
   padding:28px!important;

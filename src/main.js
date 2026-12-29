@@ -716,9 +716,6 @@ function renderChat() {
     const historyBtn = btn('历史记录',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`,display:'inline-flex',alignItems:'center',gap:'6px'},()=>setState({showHistory:true}));
     historyBtn.prepend(uiIcon('history',15));
     chatToolbar.appendChild(historyBtn);
-    const profileBtn = btn('个人档案',{padding:'6px 14px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',background:C.bg,color:C.sub,border:`1px solid ${C.border}`,display:'inline-flex',alignItems:'center',gap:'6px'},()=>setState({page:'profile',returnTo:'chat'}));
-    profileBtn.prepend(uiIcon('user',15));
-    chatToolbar.appendChild(profileBtn);
     aiWrap.appendChild(chatToolbar);
 
     const hasUserMessages = chatMsgs.some(m=>m.role==='user');
@@ -1809,7 +1806,7 @@ const PAGE_META = {
   knowledge:{title:'知愈馆',     sub:'知识治愈心灵'},
   mood:     {title:'心情馆',     sub:'记录每一刻的你'},
   about:    {title:'关于我们',   sub:''},
-  profile:  {title:'个人档案',   sub:'你的心理画像'},
+  profile:  {title:'个人中心',   sub:'你的心理画像'},
 };
 const NAV_ITEMS = [
   {id:'chat',ic:'💬',lb:'暖心窝'},

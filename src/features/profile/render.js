@@ -108,12 +108,6 @@ function renderProfile() {
     wrap.appendChild(backRow);
   }
 
-  const profileIntro = h('div',{class:'profile-intro'});
-  profileIntro.appendChild(h('div',{class:'profile-eyebrow'},'YOUR PERSONAL SPACE'));
-  profileIntro.appendChild(h('h2',{class:'profile-page-title'},'个人中心'));
-  profileIntro.appendChild(h('p',{class:'profile-page-subtitle'},'这里由你决定聆心了解多少。所有资料均可留空，不填写也能正常使用。'));
-  wrap.appendChild(profileIntro);
-
   // AI 记忆管理中心：授权开关与真实数据源一一对应。
   const memoryCard = card({padding:'18px',marginBottom:'16px'});
   memoryCard.classList.add('profile-memory-card');

@@ -101,7 +101,12 @@ function renderKnowledge() {
 
   const moreBtn = btn(kShowAll?'收起 ↑':'更多 ›',{fontSize:'13px',color:C.brown,fontWeight:'600',background:'none',border:'none',padding:'0'},()=>setState({kShowAll:!kShowAll}));
   const artTitle = h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,margin:'18px 0 10px',display:'flex',alignItems:'center',justifyContent:'space-between'}});
-  artTitle.appendChild(h('span',null,'📰 心理科普'));
+  const artLabel = secTitle('ui:book-open','心理科普');
+  artLabel.style.margin = '0';
+  artLabel.style.fontSize = '15px';
+  artLabel.style.fontWeight = '700';
+  artLabel.style.color = C.txt;
+  artTitle.appendChild(artLabel);
   artTitle.appendChild(moreBtn);
   wrap.appendChild(artTitle);
 

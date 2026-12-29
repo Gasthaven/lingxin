@@ -2,6 +2,8 @@
   #sidebar{display:none}
   #main{margin-left:0;}
   #topbar{height:58px;padding:0 16px}
+  #tb-left{gap:6px}
+  #tb-left .back-btn{padding:6px 8px;font-size:13px}
   #content{padding:18px 14px 86px}
   .tb-title{font-size:19px}
   .tb-sub{font-size:10px}
@@ -30,7 +32,6 @@
   .mood-checkin-card,.mood-trend-card{padding:19px!important}
   .mood-relax-grid{gap:9px!important}
   .mood-relax-grid .card{min-height:135px;padding:14px!important}
-  .profile-page-title{font-size:28px}
   .profile-form-card{padding:20px!important}
   .chat-toolbar{min-height:52px;padding:8px 12px!important}
   .chat-welcome{

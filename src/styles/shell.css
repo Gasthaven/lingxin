@@ -316,14 +316,22 @@ body.dark .nav-item:first-child{background:linear-gradient(110deg,#334237,#2C382
   -webkit-backdrop-filter:blur(18px);
 }
 body.dark #topbar{background:rgba(41,49,41,.92)}
+#tb-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;overflow:hidden}
+#tb-text{min-width:0;flex:1}
+#tb-right{flex-shrink:0}
+#tb-left .back-btn{flex-shrink:0;white-space:nowrap}
 .tb-title{
   color:var(--lx-ink);
   font-family:"Noto Serif SC","Songti SC","STSong",serif;
   font-size:23px;
   font-weight:700;
   letter-spacing:.035em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
 }
-.tb-sub{color:var(--lx-muted);font-size:11px;letter-spacing:.06em;margin-top:4px}
+.tb-sub{color:var(--lx-muted);font-size:11px;letter-spacing:.06em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #content{padding:38px clamp(24px,4vw,58px) 58px}
 .card{
   background:var(--lx-cream);

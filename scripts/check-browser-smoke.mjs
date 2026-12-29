@@ -35,7 +35,7 @@ try {
   assert(response && response.ok(),'Application entry did not return HTTP 200.');
   await page.locator('#sb-nav .nav-item').first().waitFor({timeout:10000});
   await page.locator('#content > *').first().waitFor({timeout:10000});
-  const routes = [['暖心窝','暖心窝'],['趣测馆','趣测馆'],['知愈馆','知愈馆'],['心情馆','心情馆'],['个人中心','个人档案'],['关于我们','关于我们']];
+  const routes = [['暖心窝','暖心窝'],['趣测馆','趣测馆'],['知愈馆','知愈馆'],['心情馆','心情馆'],['个人中心','个人中心'],['关于我们','关于我们']];
   for (const [label,title] of routes) {
     await page.locator('#sb-nav button').filter({hasText:label}).click();
     await page.waitForFunction(expected => document.querySelector('#tb-title')?.textContent.trim() === expected,title);
@@ -45,7 +45,7 @@ try {
 
   // Growth-tree header and metadata illustrations must retain their authored 20px/12px sizes.
   await page.locator('#sb-nav button').filter({hasText:'个人中心'}).click();
-  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '个人档案');
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '个人中心');
   const growthIcons = await page.locator('.profile-growth-tree-card .custom-lx-icon').evaluateAll(elements => elements.map(element => {
     const rect = element.getBoundingClientRect();
     return {width:rect.width,height:rect.height};
@@ -91,7 +91,7 @@ try {
     ['趣测馆','趣测馆'],
     ['知愈馆','知愈馆'],
     ['心情馆','心情馆'],
-    ['个人中心','个人档案'],
+    ['个人中心','个人中心'],
     ['关于我们','关于我们']
   ];
   for (let index = 0; index < scrollRoutes.length; index++) {
@@ -276,7 +276,7 @@ try {
   const navDisplay = await page.locator('#mobile-nav').evaluate(element => getComputedStyle(element).display);
   assert(navDisplay !== 'none','Mobile bottom navigation is hidden at 390px.');
   await page.locator('#mobile-nav button').filter({hasText:'个人中心'}).click();
-  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '个人档案');
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '个人中心');
   const dimensions = await page.evaluate(() => ({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
   assert(dimensions.scrollWidth <= dimensions.width + 2,'Mobile page has unexpected horizontal overflow: ' + JSON.stringify(dimensions));
   console.log('Mobile navigation and layout passed.');
