@@ -86,6 +86,8 @@ function updateProfile(patch) {
 
 // ─── 综合记忆上下文：汇聚用户所有数据，让 AI 拥有完整记忆 ──────────────────
 function buildMemoryContext(excludeSessionId = state.chatSessionId) {
+  // 隐私优先：跨会话记忆必须由用户主动开启，默认不向 AI 发送历史档案。
+  if (localStorage.getItem('lx_memory_enabled') !== '1') return '';
   const sections = [];
   const ach = loadAchievements();
 
@@ -94,12 +96,7 @@ function buildMemoryContext(excludeSessionId = state.chatSessionId) {
   if (p) {
     const profileParts = [];
     if (p.nickname) profileParts.push('昵称：' + p.nickname);
-    if (p.age) profileParts.push('年龄：' + p.age);
-    if (p.gender) profileParts.push('性别：' + p.gender);
-    if (p.grade) profileParts.push('年级：' + p.grade);
-    if (p.major) profileParts.push('专业：' + p.major);
-    if (p.concerns && p.concerns.length) profileParts.push('关注议题：' + p.concerns.join('、'));
-    if (p.bio) profileParts.push('个性签名：' + p.bio);
+    if (p.lifeStage) profileParts.push('当前生活阶段：' + p.lifeStage);
     if (profileParts.length) sections.push('【基本信息】\n' + profileParts.join('\n'));
   }
 
@@ -189,6 +186,14 @@ function buildMemoryContext(excludeSessionId = state.chatSessionId) {
     '4. 只有“历史对话记录”中明确列出的内容，才可称为此前交流；引用不得超出摘要实际内容。\n' +
     '5. 若没有历史对话记录，按首次交流处理，不暗示曾经见过用户。\n' +
     '6. 只在与当前话题相关时自然使用记忆，不要为了展示记忆而强行提及。';
+}
+
+function buildAIPreferenceContext() {
+  const prefs=state.userProfile?.aiPreferences || {};
+  const tone={gentle:'温柔自然，表达有温度但不刻意煽情',balanced:'平和客观，兼顾共情与理性',direct:'简洁直接，避免冗长铺垫'}[prefs.tone];
+  const support={listen_first:'先认真倾听和理解，不急于给方案',advice_first:'先共情，再提供具体、可执行的建议',ask_first:'通过少量有针对性的问题帮助用户梳理'}[prefs.support];
+  if(!tone&&!support) return '';
+  return '【用户主动设置的交流偏好】\\n' + [tone?'表达风格：'+tone:'',support?'回应方式：'+support:''].filter(Boolean).join('\\n') + '\\n请自然遵循，不要向用户复述设置内容。';
 }
 
 function setState(patch) {
@@ -2280,6 +2285,7 @@ async function sendAI(userMsg, aiCtx) {
     setState({chatMsgs:streamMsgs, chatLoading:true});
 
     const memoryCtx = buildMemoryContext(requestSessionId);
+    const preferenceCtx = buildAIPreferenceContext();
 
     const chatRes = await fetch(API_URL, {
       method: 'POST', signal,
@@ -2324,6 +2330,7 @@ async function sendAI(userMsg, aiCtx) {
               '正确示例："你还好吗？这件事确实很难，发生什么了？"\n' +
               '直接说话，不要暴露任何思考框架或策略标注。' +
               (memoryCtx ? memoryCtx : '\n\n【记忆状态】当前没有可用的用户历史档案。请按首次交流处理，不得暗示曾经见过用户或编造任何过往互动。') +
+              (preferenceCtx ? '\n\n' + preferenceCtx : '') +
               (aiCtx ? '\n\n' + aiCtx : '')
           },
           ...newMsgs.slice(-20)
