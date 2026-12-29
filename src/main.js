@@ -94,7 +94,7 @@ function updateProfile(patch) {
 
 // ─── 综合记忆上下文：汇聚用户所有数据，让 AI 拥有完整记忆 ──────────────────
 function buildMemoryContext(excludeSessionId = state.chatSessionId) {
-  if (localStorage.getItem('lx_memory_enabled') !== '1') return '';
+  if (localStorage.getItem('lx_memory_enabled') === '0') return '';
   let categoryPrefs = {};
   try { categoryPrefs = JSON.parse(localStorage.getItem('lx_memory_categories') || '{}') || {}; } catch {}
   const allowed = key => categoryPrefs[key] !== false;
@@ -3091,7 +3091,7 @@ function renderAbout() {
   const infoCard = card({overflow:'hidden',marginBottom:'12px'});
   [
     {ic:'👥',lb:'团队介绍',sub:'我们是一群热爱心理健康事业的大学生开发者，用技术传递温暖'},
-    {ic:'ui:sparkles',lb:'特别鸣谢',sub:'感谢每一位关注、使用和支持聆心的人。'},
+    {ic:'💕',lb:'特别鸣谢',sub:'感谢每一位关注、使用和支持聆心的人。'},
   ].forEach((it,i,arr)=>{
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i<arr.length-1?`1px solid ${C.border}`:'none'}});
     row.appendChild(it.ic?.startsWith('ui:') ? uiIcon(it.ic.slice(3),24) : iconEl(it.ic,28,{flexShrink:'0'}));
@@ -3121,7 +3121,7 @@ function renderAbout() {
   guideBtn.onmouseleave = () => { guideBtn.style.background = ''; };
   verCard.appendChild(guideBtn);
 
-  [{ic:'ui:archive',lb:'当前版本',r:'2.0.0'}].forEach((it,i)=>{
+  [{ic:'🧭',lb:'当前版本',r:'2.0.0'}].forEach((it,i)=>{
     const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i<1?`1px solid ${C.border}`:'none'}});
     row.appendChild(it.ic?.startsWith('ui:') ? uiIcon(it.ic.slice(3),22) : iconEl(it.ic,28));
     row.appendChild(h('span',{style:{flex:'1',fontSize:'14px',color:C.txt,fontWeight:'500'}},it.lb));
@@ -3130,11 +3130,11 @@ function renderAbout() {
   });
   inner.appendChild(verCard);
 
-  // Hotlines
+  // 全国统一心理援助热线
   const hotCard = card({overflow:'hidden',marginBottom:'12px'});
-  [{ic:'🆘',lb:'全国心理援助热线',r:'12356'},{ic:'ui:heart',lb:'安徽心理危机热线',r:'0551-63666903'}].forEach((it,i)=>{
-    const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px',borderBottom:i===0?`1px solid ${C.border}`:'none'}});
-    row.appendChild(it.ic?.startsWith('ui:') ? uiIcon(it.ic.slice(3),22) : iconEl(it.ic,22));
+  [{ic:'🆘',lb:'全国心理援助热线',r:'12356'}].forEach(it=>{
+    const row = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'14px 16px'}});
+    row.appendChild(iconEl(it.ic,24));
     row.appendChild(h('span',{style:{flex:'1',fontSize:'14px',color:C.txt,fontWeight:'500'}},it.lb));
     row.appendChild(h('span',{style:{fontSize:'12px',color:C.brown,fontWeight:'600'}},it.r));
     hotCard.appendChild(row);
