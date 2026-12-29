@@ -53,6 +53,37 @@ try {
   assert(growthIcons.length === 2 && growthIcons.every(icon => icon.width <= 24 && icon.height <= 24), 'Growth-tree decorative icons were unexpectedly enlarged: ' + JSON.stringify(growthIcons));
   console.log('Growth-tree icon sizing passed.');
 
+  // Empty-profile card should align with neighboring cards, and AI memory defaults to enabled.
+  const profileDefaults = await page.evaluate(() => {
+    const card = document.querySelector('.profile-empty-card');
+    const content = document.querySelector('#content');
+    const memory = document.querySelector('input[aria-label="开启或关闭 AI 长期记忆"]');
+    const rect = card?.getBoundingClientRect();
+    return {
+      cardWidth:rect?.width || 0,
+      contentWidth:content?.getBoundingClientRect().width || 0,
+      paddingTop:card ? parseFloat(getComputedStyle(card).paddingTop) : -1,
+      memoryEnabled:memory?.checked === true,
+      memoryLabel:document.querySelector('.profile-memory-card label span')?.textContent || ''
+    };
+  });
+  assert(profileDefaults.cardWidth > 0 && Math.abs(profileDefaults.cardWidth-profileDefaults.contentWidth) <= 2 && profileDefaults.paddingTop <= 26,
+    'Empty profile card dimensions are inconsistent: ' + JSON.stringify(profileDefaults));
+  assert(profileDefaults.memoryEnabled && profileDefaults.memoryLabel === '长期记忆已开启',
+    'AI long-term memory must be enabled by default: ' + JSON.stringify(profileDefaults));
+  console.log('Empty-profile card sizing and default-enabled AI memory passed.');
+
+  // About page uses the existing watercolor illustration assets and only the nationwide hotline.
+  await page.locator('#sb-nav button').filter({hasText:'关于我们'}).click();
+  await page.waitForFunction(() => document.querySelector('#tb-title')?.textContent.trim() === '关于我们');
+  const aboutText = await page.locator('#content').innerText();
+  assert(!aboutText.includes('安徽心理危机热线') && aboutText.includes('全国心理援助热线') && aboutText.includes('12356'),
+    'About page hotline content is not region-neutral.');
+  const aboutIllustrations = await page.locator('#content .custom-lx-icon').evaluateAll(elements => elements.map(element => element.getAttribute('src') || ''));
+  assert(aboutIllustrations.some(src => src.includes('/assets/embedded/')),
+    'About page watercolor illustration assets were not rendered.');
+  console.log('About-page watercolor assets and nationwide hotline passed.');
+
   // A single #content element is reused by all top-level modules.
   // Force each module to its real scroll bottom, then make sure the next opens at the top.
   await page.setViewportSize({width:1365,height:620});
