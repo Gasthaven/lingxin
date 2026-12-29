@@ -34,6 +34,9 @@ const LX_ICON_DATA = {
   "🏠": "./assets/embedded/9b32a1ba9253.webp",
   "🦉": "./assets/embedded/67b0d4ab8cec.webp",
 
+  // AI 记忆管理中心：手绘日记与心形记忆意象
+  "ai-memory-center": "./assets/illustrations/ai-memory-center.svg",
+
   // 2026-12 watercolor illustrations: explicit semantic matches
   "quiz-emotional-ability-watercolor": "./assets/illustrations/quiz-emotional-ability-watercolor.webp",
   "🫁": "./assets/embedded/breathing-lungs.webp",
