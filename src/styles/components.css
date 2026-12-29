@@ -287,11 +287,6 @@
   border-color:var(--lx-sage)!important;
   box-shadow:0 0 0 4px rgba(111,139,114,.12);
 }
-.profile-concerns button{
-  border-radius:100px!important;
-  padding:8px 14px!important;
-}
-
 .profile-history-card{
   padding:17px 20px!important;
   border-radius:16px;
