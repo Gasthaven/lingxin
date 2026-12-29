@@ -1,31 +1,41 @@
 import { iconEl, uiIcon } from './icons.js';
 
+const BOOLEAN_ATTRIBUTES = new Set(['disabled','checked','selected','multiple','required','readonly','autofocus','hidden','open','novalidate']);
+
+function appendChildValue(parent, child) {
+  if (child == null) return;
+  if (Array.isArray(child)) {
+    child.forEach(item => appendChildValue(parent,item));
+    return;
+  }
+  if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
+    parent.appendChild(document.createTextNode(String(child)));
+    return;
+  }
+  if (child instanceof Node) parent.appendChild(child);
+}
+
 export function h(tag, attrs, ...children) {
   const el = document.createElement(tag);
   if (attrs) {
     for (const [k, v] of Object.entries(attrs)) {
-      if (k === 'onclick') el.onclick = v;
-      else if (k === 'oninput') el.oninput = v;
-      else if (k === 'onkeydown') el.onkeydown = v;
-      else if (k === 'style') Object.assign(el.style, v);
-      else if (k === 'class') el.className = v;
-      else if (k === 'value') el.value = v;
-      else if (k === 'placeholder') el.placeholder = v;
-      else if (k === 'rows') el.rows = v;
-      else if (k === 'id') el.id = v;
-      else el.setAttribute(k, v);
+      if (k.startsWith('on') && typeof v === 'function') {
+        el.addEventListener(k.slice(2).toLowerCase(), v);
+      } else if (k === 'style' && v && typeof v === 'object') {
+        Object.assign(el.style, v);
+      } else if (k === 'class') {
+        el.className = v ?? '';
+      } else if (k in el && ['value','placeholder','rows','id','title','name','type','checked','disabled'].includes(k)) {
+        el[k] = v;
+      } else if (BOOLEAN_ATTRIBUTES.has(k.toLowerCase())) {
+        if (v) el.setAttribute(k,'');
+        else el.removeAttribute(k);
+      } else if (v !== null && v !== undefined) {
+        el.setAttribute(k, String(v));
+      }
     }
   }
-  for (const c of children) {
-    if (c == null) continue;
-    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(c));
-    else if (c instanceof Node) el.appendChild(c);
-    else if (Array.isArray(c)) c.forEach(item => {
-      if (item == null) return;
-      if (typeof item === 'string') el.appendChild(document.createTextNode(item));
-      else if (item instanceof Node) el.appendChild(item);
-    });
-  }
+  children.forEach(child => appendChildValue(el,child));
   return el;
 }
 

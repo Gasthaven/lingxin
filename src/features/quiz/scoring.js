@@ -29,3 +29,24 @@ export function getQuizScoreBounds(questions) {
 export function findScoreRange(results,total) {
   return (results||[]).find(x=>Array.isArray(x.range)&&total>=x.range[0]&&total<=x.range[1])||null;
 }
+
+export function calculateMbtiScores(questions,answers,dimensionMap) {
+  const scores={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  (questions||[]).forEach((question,index)=>{
+    const answer=answers?.[index];
+    const dimension=dimensionMap?.[index];
+    if(!Number.isInteger(answer)||answer<0||answer>3||!Array.isArray(dimension)||dimension.length!==2) return;
+    const [pole1,pole2]=dimension;
+    if(!(pole1 in scores)||!(pole2 in scores)) return;
+    if(answer<2) scores[pole1]+=(answer===0?2:1);
+    else scores[pole2]+=(answer===3?2:1);
+  });
+  return scores;
+}
+
+export function getMbtiType(scores) {
+  return (scores.E>=scores.I?'E':'I')+
+    (scores.S>=scores.N?'S':'N')+
+    (scores.T>=scores.F?'T':'F')+
+    (scores.J>=scores.P?'J':'P');
+}

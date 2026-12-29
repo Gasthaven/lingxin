@@ -1,4 +1,4 @@
-export const LX_ICON_DATA = {
+const LX_ICON_DATA = {
   // 自我探索：面具与镜像
   "🎭": "./assets/embedded/49a5f9176d51.webp",
   "🪞": "./assets/embedded/0825b396645f.webp",

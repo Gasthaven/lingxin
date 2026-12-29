@@ -1,9 +1,9 @@
 import './styles/main.css';
-import { MBTI_TYPES, MBTI_DIM_MAP, MBTI_FULL_QUESTIONS, QUIZZES, ALL_QUIZZES } from './features/quiz/catalogue.js';
+import { MBTI_TYPES, MBTI_DIM_MAP, QUIZZES, ALL_QUIZZES } from './features/quiz/catalogue.js';
 import { TIPS, ARTS, MOODS, MED_STEPS } from './data/content-library.js';
 import { safeStorage as localStorage } from './services/storage.js';
 import { createChatSessionId, upsertChatSession, getHistoricalChatSessions } from './features/chat/history.js';
-import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange } from './features/quiz/scoring.js';
+import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange, calculateMbtiScores, getMbtiType } from './features/quiz/scoring.js';
 import { createInitialState, createAppStore } from './state/store.js';
 import { iconEl, uiIcon } from './ui/icons.js';
 import { createThemeColors, THEME_GRADIENTS } from './ui/theme.js';
@@ -18,10 +18,11 @@ import { parseAgentDispatch } from './features/agent/dispatcher.js';
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // 后端代理地址（Render 线上部署）
 // 本地开发时可改为 http://localhost:3000/api/chat
-const API_URL = "https://lingxin-server.onrender.com/api/chat";
+const API_URL = import.meta.env.VITE_API_URL || 'https://lingxin-server.onrender.com/api/chat';
 // DeepSeek 官方 API 模型名（deepseek-chat / deepseek-reasoner）
 // 若后端切换为 SiliconFlow，请改为 deepseek-ai/DeepSeek-V3
 const MODEL   = "deepseek-chat";
+const CRISIS_SAFETY_TEXT = '如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人陪在身边。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。';
 
 const C = createThemeColors(() => state.darkMode);
 const { G_BROWN, G_GREEN, G_ROSE, G_PURPLE } = THEME_GRADIENTS;
@@ -63,7 +64,7 @@ function clearQuizDraft() {
 function resumeQuizDraft() {
   const draft = state.quizDraft;
   if (!draft) return;
-  const quiz = ALL_QUIZZES.find(q => q.id === draft.quizId) || QUIZZES.find(q => q.id === draft.quizId);
+  const quiz = ALL_QUIZZES.find(q => q.id === draft.quizId);
   if (!quiz) { clearQuizDraft(); return; }
   setState({
     quizActive: quiz,
@@ -75,7 +76,7 @@ function resumeQuizDraft() {
 }
 
 function saveProfile(profile) {
-  updateState({userProfile:profile});
+  updateState({userProfile:profile,profileDraftNew:false});
   try { localStorage.setItem('lx_profile', JSON.stringify(profile)); } catch{}
 }
 function updateProfile(patch) {
@@ -431,10 +432,20 @@ function getDailyContent() {
 
 // 每个场景：{ keys:匹配词[], weight:权重, replies:回复[] }
 // 多个关键词同时出现时，取权重最高的场景
+const CRISIS_KEYWORDS = [
+  '不想活','活不下去','消失','死了算了','轻生','结束自己','跳楼','割腕',
+  '想自杀','要自杀','自杀念头','想死','结束生命','结束自己的生命',
+  '自残','自伤','伤害自己','寻死','suicide','suicidal','self-harm','self harm'
+];
+function hasCrisisSignal(value='') {
+  const text=String(value||'').toLowerCase();
+  return CRISIS_KEYWORDS.some(keyword=>text.includes(keyword.toLowerCase()));
+}
+
 const SCENARIOS = [
 
   // ── 危机信号（最高优先级）──────────────────────────────────────────
-  { keys:['不想活','活不下去','消失','死了算了','轻生','结束自己','跳楼','割腕'],
+  { keys:CRISIS_KEYWORDS,
     weight:100,
     replies:[
       '我听到你了，你现在说的这些话让我很担心你。你现在安全吗？🌿',
@@ -1540,15 +1551,8 @@ function renderQuiz() {
           // Centralized, explicit scoring. Keep the result in this outer scope for history persistence.
           let r = null;
           if (quizActive.id === 'mbti') {
-            const scores = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
-            quizActive.questions.forEach((q, idx) => {
-              const ans = quizAns[idx], dim = MBTI_DIM_MAP[idx];
-              if (ans === undefined || !dim) return;
-              const [pole1,pole2] = dim;
-              if (ans < 2) scores[pole1] += (ans === 0 ? 2 : 1);
-              else scores[pole2] += (ans === 3 ? 2 : 1);
-            });
-            const type = (scores.E>=scores.I?'E':'I')+(scores.S>=scores.N?'S':'N')+(scores.T>=scores.F?'T':'F')+(scores.J>=scores.P?'J':'P');
+            const scores = calculateMbtiScores(quizActive.questions,quizAns,MBTI_DIM_MAP);
+            const type = getMbtiType(scores);
             const ti = MBTI_TYPES[type] || MBTI_TYPES.INFP;
             r = {type:'mbti',mbtiType:type,title:type+' '+ti.name+' '+ti.emoji,tag:type+' · 探索结果',desc:ti.desc,dimScores:scores};
           } else if (quizActive.questions.some(q=>q.dim)) {
@@ -1627,7 +1631,7 @@ function renderQuiz() {
   // ── 继续上次测试（有未完成的草稿时显示）──
   if (state.quizDraft) {
     const draft = state.quizDraft;
-    const quiz = ALL_QUIZZES.find(q => q.id === draft.quizId) || QUIZZES.find(q => q.id === draft.quizId);
+    const quiz = ALL_QUIZZES.find(q => q.id === draft.quizId);
     if (quiz) {
       const totalQ = quiz.questions ? quiz.questions.length : 0;
       const answered = Object.keys(draft.quizAns || {}).length;
@@ -1691,8 +1695,12 @@ function renderChat() {
       if(chatHistory.length>0) {
         const clearBtn = btn('清空全部',{background:'none',border:'none',color:'#E07070',fontSize:'12px',cursor:'pointer',padding:'4px 8px',fontWeight:'600',fontFamily:'inherit',display:'inline-flex',alignItems:'center',gap:'5px'},()=>{
           if(!confirm('确定清空所有历史对话？')) return;
+          if (_chatAbortController) { _chatAbortController.abort(); _chatAbortController = null; }
+          _lastTopic = null; _turnCount = 0;
+          _agentShownSkills = new Set();
+          _agentMemory = {intents:[],severities:[],shownLabels:[],completedSkills:[]};
           localStorage.removeItem('lx_chat_history');
-          setState({chatHistory:[]});
+          setState({chatHistory:[],chatLoading:false});
         });
         clearBtn.prepend(uiIcon('trash',14));
         headBtns.appendChild(clearBtn);
@@ -1809,7 +1817,7 @@ function renderChat() {
       row.appendChild(messageLine);
       row.appendChild(h('div',{
         class:'chat-message-time '+(isUserMessage?'user':'ai')
-      },new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
+      },new Date(m.timestamp || m.createdAt || Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
       msgsDiv.appendChild(row);
     });
     // 空的 AI 占位消息已在上方显示加载提示，避免出现空白气泡或重复提示。
@@ -1882,7 +1890,7 @@ function renderChat() {
         setState({chatListening:false});
         micBtn.style.background = C.card; micBtn.style.borderColor = C.border; micBtn.style.color = C.sub;
         inp.placeholder = '说说你的心情…';
-        if (state.chatInput.trim()) { sendAI(); }
+        // 识别结束只将文字保留在输入框，发送必须由用户主动确认。
       };
       recognition.start();
     };
@@ -1917,6 +1925,16 @@ function renderChat() {
 // ── 全模块技能路由表 ─────────────────────────────────────────────────
 const SKILL_REGISTRY = (() => {
   // 从聊天页跳转时，记录来源以便返回
+  const articleSkill = (id, fallbackIcon='📖') => {
+    const article = ARTS.find(item=>item.id===id);
+    return {
+      icon: article?.ic || fallbackIcon,
+      label: article?.title || '心理科普',
+      desc: article?.desc || '',
+      module: '知愈馆',
+      action: () => { if(article) setState({page:'knowledge',kDetail:article,returnTo:'chat'}); }
+    };
+  };
   return {
     // ── 心情馆：放松练习 ──
     breath:    { icon:'🫁', label:'呼吸放松',     desc:'4-7-8呼吸法·3分钟',   module:'心情馆',
@@ -1968,31 +1986,24 @@ const SKILL_REGISTRY = (() => {
     tip_morning: { icon:'☀️', label:'晨间正念5分钟',  desc:'开启美好的一天',   module:'知愈馆',
                  action:()=>setState({page:'knowledge',kDetail:{cat:'今日小贴士',ic:'☀️',title:'晨间正念5分钟',desc:'开启美好的一天',full:TIPS[3].content}, returnTo:'chat'}) },
 
-    // ── 知愈馆：心理科普（ARTS，按主题索引）──
-    art_sleep:   { icon:'🧠', label:'越累越睡不着？',  desc:'皮质醇与褪黑素的博弈', module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[0], returnTo:'chat'}) },
-    art_roommate:{ icon:'🤝', label:'如何与室友沟通', desc:'非暴力沟通四步骤',      module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[1], returnTo:'chat'}) },
-    art_emotion: { icon:'🌊', label:'认识情绪调节系统', desc:'读懂情绪神经机制',    module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[2], returnTo:'chat'}) },
-    art_resilience:{ icon:'🌱', label:'失败后如何站起来', desc:'心理弹性的科学',   module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[3], returnTo:'chat'}) },
-    art_adapt:   { icon:'🌿', label:'大一入学焦虑很正常', desc:'平稳度过适应期',   module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[4], returnTo:'chat'}) },
-    art_procrastinate:{ icon:'📚', label:'越来越不会学习？', desc:'学习动力背后的心理', module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[5], returnTo:'chat'}) },
-    art_breakup: { icon:'💕', label:'失恋后我能做什么', desc:'科学地走出分手痛苦',  module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[6], returnTo:'chat'}) },
-    art_social:  { icon:'👥', label:'社恐了怎么办',   desc:'内向、害羞与社交焦虑', module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[7], returnTo:'chat'}) },
-    art_burnout: { icon:'🌱', label:'你不是废物，只是倦怠了', desc:'识别与走出倦怠', module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[8], returnTo:'chat'}) },
-    art_anger:   { icon:'🌊', label:'愤怒来了怎么办',  desc:'健康地释放与转化',    module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[9], returnTo:'chat'}) },
-    art_family:  { icon:'🏠', label:'和父母吵架了怎么办', desc:'家庭冲突的应对',   module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS[10], returnTo:'chat'}) },
-    art_lonely:  { icon:'👥', label:'为什么会感到孤独', desc:'孤独感背后的心理机制', module:'知愈馆',
-                 action:()=>setState({page:'knowledge',kDetail:ARTS.find(a=>a.title.includes('孤独'))||ARTS[0], returnTo:'chat'}) },
+    // ── 知愈馆：心理科普（按稳定 ID 绑定内容元数据）──
+    art_sleep: articleSkill('sleep'),
+    art_roommate: articleSkill('roommate'),
+    art_emotion: articleSkill('emotions'),
+    art_resilience: articleSkill('resilience'),
+    art_adapt: articleSkill('adapt'),
+    art_procrastinate: articleSkill('procrastinate'),
+    art_breakup: articleSkill('breakup'),
+    art_social: articleSkill('social'),
+    art_burnout: articleSkill('burnout'),
+    art_anger: articleSkill('anger'),
+    art_family: articleSkill('family'),
+    art_lonely: articleSkill('loneliness'),
+    art_self: articleSkill('self'),
+    art_counseling: articleSkill('counseling'),
+    art_people_pleasing: articleSkill('people_pleasing'),
+    art_rumination: articleSkill('rumination'),
+    art_movement: articleSkill('movement'),
   };
 })();
 
@@ -2252,25 +2263,26 @@ async function sendAI(userMsg, aiCtx) {
   const t = (userMsg||state.chatInput).trim();
   if(!t||state.chatLoading) return;
   const requestSessionId = state.chatSessionId;
-  // 取消上一次未完成的请求
-  if (_chatAbortController) { _chatAbortController.abort(); }
-  _chatAbortController = new AbortController();
-  const signal = _chatAbortController.signal;
+  // 同一会话只允许一个请求；切换会话时由导航逻辑主动取消。
+  const requestController = new AbortController();
+  _chatAbortController = requestController;
+  const signal = requestController.signal;
   trackAction('chat');
-  const newMsgs = [...state.chatMsgs, {role:'user',text:t}];
+  const userTimestamp = Date.now();
+  const assistantTimestamp = userTimestamp;
+  const newMsgs = [...state.chatMsgs, {role:'user',text:t,timestamp:userTimestamp}];
   saveCurrentChat(newMsgs);
   setState({chatMsgs:newMsgs, chatInput:'', chatLoading:true});
 
   const presetReply = localReply(t);
-  const crisisPattern = /(想自杀|要自杀|自杀念头|不想活了|不想活|想死|轻生|结束生命|结束自己的生命|自残|自伤|伤害自己|割腕|寻死|suicid(?:e|al)|self[- ]?harm)/i;
-  const crisisSignal = crisisPattern.test(t) || crisisPattern.test(aiCtx || '') || /PHQ-9第9题.*(死亡|自伤)|安全提醒.*自伤/.test(aiCtx || '');
+  const crisisSignal = hasCrisisSignal(t) || hasCrisisSignal(aiCtx) || /PHQ-9第9题.*(死亡|自伤)|安全提醒.*自伤/.test(aiCtx || '');
 
   // 当前消息单独传入调度器，历史中只保留此前消息，避免重复计算。
   const dispatchPromise = crisisSignal ? Promise.resolve({intent:'危机',severity:5,actions:['chat']}) : agentDispatch(t,newMsgs.slice(0,-1).slice(-4),signal);
 
   try {
     // 先插入一条空的 AI 消息，流式追加内容
-    const streamMsgs = [...newMsgs, {role:'ai', text:''}];
+    const streamMsgs = [...newMsgs, {role:'ai', text:'',timestamp:assistantTimestamp}];
     setState({chatMsgs:streamMsgs, chatLoading:true});
 
     const memoryCtx = buildMemoryContext(requestSessionId);
@@ -2369,7 +2381,8 @@ async function sendAI(userMsg, aiCtx) {
               rafPending = true;
               requestAnimationFrame(() => {
                 rafPending = false;
-                const liveMsgs = [...newMsgs, {role:'ai', text: cleanReply(accumulated) || accumulated}];
+                if (signal.aborted || state.chatSessionId !== requestSessionId) return;
+                const liveMsgs = [...newMsgs, {role:'ai', text: cleanReply(accumulated) || accumulated,timestamp:assistantTimestamp}];
                 updateState({chatMsgs:liveMsgs});
                 const msgsDiv = document.querySelector('.chat-msgs');
                 if (msgsDiv) {
@@ -2398,7 +2411,7 @@ async function sendAI(userMsg, aiCtx) {
     // 流结束，最终清理并 setState
     if (state.chatSessionId !== requestSessionId) return;
     let finalReply = cleanReply(accumulated) || presetReply;
-    let finalMsgs = [...newMsgs, {role:'ai', text: finalReply}];
+    let finalMsgs = [...newMsgs, {role:'ai', text: finalReply,timestamp:assistantTimestamp}];
     setState({chatMsgs:finalMsgs, chatLoading:false});
     saveCurrentChat(finalMsgs);
 
@@ -2409,8 +2422,8 @@ async function sendAI(userMsg, aiCtx) {
     const shown = dispatch && Array.isArray(dispatch.actions) ? [...new Set(dispatch.actions)].filter(a=>a!=='chat'&&registry[a]&&!_agentShownSkills.has(a)).slice(0,2) : [];
     agentMemoryRecord(dispatch,registry,shown);
     if (crisisSignal || dispatch?.severity>=5) {
-      const safetyText='如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人陪在身边。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。';
-      if(!finalReply.includes('12356')){finalReply+='\n\n'+safetyText;finalMsgs=[...newMsgs,{role:'ai',text:finalReply}];setState({chatMsgs:finalMsgs,chatLoading:false});saveCurrentChat(finalMsgs);}
+      const safetyText=CRISIS_SAFETY_TEXT;
+      if(!finalReply.includes('12356')){finalReply+='\n\n'+safetyText;finalMsgs=[...newMsgs,{role:'ai',text:finalReply,timestamp:assistantTimestamp}];setState({chatMsgs:finalMsgs,chatLoading:false});saveCurrentChat(finalMsgs);}
     }
     if(shown.length)setTimeout(()=>{if(state.chatSessionId!==requestSessionId)return;const msgsDiv=document.querySelector('.chat-msgs');if(msgsDiv)appendAgentSkillCards(dispatch.actions,msgsDiv);},80);
 
@@ -2431,11 +2444,13 @@ async function sendAI(userMsg, aiCtx) {
     const fallbackDispatch=await dispatchPromise;
     if(state.chatSessionId!==requestSessionId)return;
     agentMemoryRecord(fallbackDispatch,SKILL_REGISTRY,[]);
-    const safetyText=(crisisSignal||fallbackDispatch?.severity>=5)?'\n\n如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。':'';
+    const safetyText=(crisisSignal||fallbackDispatch?.severity>=5)?'\n\n'+CRISIS_SAFETY_TEXT:'';
     const reply=(isNetwork||isHttpErr?presetReply+'\n\n'+errHint:presetReply)+safetyText;
-    const finalMsgs=[...newMsgs,{role:'ai',text:reply}];
+    const finalMsgs=[...newMsgs,{role:'ai',text:reply,timestamp:assistantTimestamp}];
     setState({chatMsgs:finalMsgs, chatLoading:false});
     saveCurrentChat(finalMsgs);
+  } finally {
+    if (_chatAbortController === requestController) _chatAbortController = null;
   }
 }
 
@@ -2574,7 +2589,7 @@ function renderGratitude() {
       setTimeout(()=>{ feedbackArea.style.display='none'; },2000);
       return;
     }
-    const saved=[{date:new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}),items:filled},...state.gratSaved].slice(0,30);
+    const saved=[{date:getLocalDayKey(),items:filled},...state.gratSaved].slice(0,30);
     try { localStorage.setItem('lx_grat', JSON.stringify(saved)); } catch{}
     setState({gratSaved:saved,gratItems:['','','']});
     // ── 本地反馈：保存成功，不跳转 ──
@@ -2764,7 +2779,10 @@ function notifyBadge(id) {
   const tierLabel = b.tier===2 ? '🌟 进阶徽章' : '⭐ 获得徽章';
   const toast = document.createElement('div');
   toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:linear-gradient(135deg,#3D2A10,#5A3A18);color:#fff;padding:24px 32px;border-radius:18px;text-align:center;box-shadow:0 12px 48px rgba(0,0,0,.4);animation:badgePop .45s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none;';
-  toast.innerHTML = `<div style="font-size:48px;margin-bottom:8px">${b.ic}</div><div style="font-size:12px;opacity:.7;letter-spacing:2px;margin-bottom:4px">🏅 ${tierLabel}</div><div style="font-size:18px;font-weight:800;margin-bottom:4px">${b.name}</div><div style="font-size:12px;opacity:.8">${b.desc}</div>`;
+  toast.appendChild(h('div',{style:{fontSize:'48px',marginBottom:'8px'}},b.ic));
+  toast.appendChild(h('div',{style:{fontSize:'12px',opacity:'.7',letterSpacing:'2px',marginBottom:'4px'}},'🏅 '+tierLabel));
+  toast.appendChild(h('div',{style:{fontSize:'18px',fontWeight:'800',marginBottom:'4px'}},b.name));
+  toast.appendChild(h('div',{style:{fontSize:'12px',opacity:'.8'}},b.desc));
   document.body.appendChild(toast);
   setTimeout(()=>{ toast.style.transition='opacity .4s'; toast.style.opacity='0'; setTimeout(()=>toast.remove(),400); }, 3000);
 }
@@ -2798,8 +2816,9 @@ function renderMood() {
   mc.classList.add('mood-checkin-card');
   mc.appendChild(h('div',{style:{fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'2px'}},'今天感觉怎么样？'));
   mc.appendChild(h('div',{style:{fontSize:'12px',color:C.sub,marginBottom:'14px'}},'每天30秒，慢慢了解自己'));
-  const todayStr = new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
-  const todayEntry = state.moodDiaries.find(d=>d.date===todayStr);
+  const todayStr = getLocalDayKey();
+  const legacyTodayStr = new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
+  const todayEntry = state.moodDiaries.find(d=>d.date===todayStr || d.date===legacyTodayStr);
   // 回显：若 state 未设值但有今日记录，则从记录恢复
   const displayMood = moodSel || (todayEntry ? todayEntry.mood : null);
   const moodRow = h('div',{class:'mood-btns'});
@@ -2814,8 +2833,8 @@ function renderMood() {
   // textarea：不通过 h 的 value 属性设置（部分浏览器对未挂载 textarea 设 value 不可靠），改为创建后直接赋值
   const ta = h('textarea',{rows:'3',placeholder:'今天发生了什么？有什么想说的…（选填）',style:{width:'100%',padding:'10px 12px',borderRadius:'10px',border:`1.5px solid ${C.border}`,fontSize:'13px',lineHeight:'1.7',outline:'none',background:C.bg,color:C.txt,display:'block',marginBottom:'12px'}});
   // 回显笔记：优先用 state.moodNote，为空时回退到今日已保存的笔记
-  ta.value = moodNote || (todayEntry ? (todayEntry.note || '') : '');
-  ta.oninput = e => { updateState({moodNote:e.target.value}); };
+  ta.value = state.moodNoteDirty ? (moodNote || '') : (moodNote || (todayEntry ? (todayEntry.note || '') : ''));
+  ta.oninput = e => { updateState({moodNote:e.target.value,moodNoteDirty:true}); };
   mc.appendChild(ta);
   const btnLabel = todayEntry ? '修改今天的心情' : '保存今天的心情';
   if (moodSaved) {
@@ -2828,14 +2847,15 @@ function renderMood() {
     const now = new Date();
     const timeStr = now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
     if (todayEntry) {
-      const updatedDiaries=state.moodDiaries.map(entry=>entry.id===todayEntry.id?{...entry,mood:selMood,note:state.moodNote.trim(),time:timeStr}:entry);
+      const nextNote = state.moodNoteDirty ? state.moodNote.trim() : (todayEntry.note || '');
+      const updatedDiaries=state.moodDiaries.map(entry=>entry.id===todayEntry.id?{...entry,date:todayStr,mood:selMood,note:nextNote,time:timeStr}:entry);
       localStorage.setItem('lx_d',JSON.stringify(updatedDiaries));
-      setState({moodDiaries:updatedDiaries,moodSaved:true,moodNote:''});
+      setState({moodDiaries:updatedDiaries,moodSaved:true,moodNote:'',moodNoteDirty:false});
     } else {
       const e={id:Date.now(),mood:selMood,note:state.moodNote.trim(),date:todayStr,time:timeStr};
       const u=[e,...state.moodDiaries].slice(0,60);
       trackAction('mood'); localStorage.setItem('lx_d',JSON.stringify(u));
-      setState({moodDiaries:u,moodSaved:true,moodNote:''});
+      setState({moodDiaries:u,moodSaved:true,moodNote:'',moodNoteDirty:false});
     }
     setTimeout(()=>setState({moodSaved:false}),2000);
   }));
@@ -2850,8 +2870,9 @@ function renderMood() {
     for(let i=6;i>=0;i--) {
       const d = new Date(); d.setDate(d.getDate()-i);
       const label = ['日','一','二','三','四','五','六'][d.getDay()];
-      const dateStr = d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
-      const entry = moodDiaries.find(e=>e.date===dateStr);
+      const dateStr = getLocalDayKey(d);
+      const legacyDateStr = d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
+      const entry = moodDiaries.find(e=>e.date===dateStr || e.date===legacyDateStr);
       days.push({label, dateStr, score: entry?entry.mood.sc:null});
     }
     return days;
@@ -3071,18 +3092,18 @@ function renderAbout() {
   // Stats - 实时数据
   const stats = card({display:'flex',overflow:'hidden',marginBottom:'12px'});
   function getStats() {
-    // 对话次数：从 chat history 取
-    let chatCount = 0;
-    try { const h = JSON.parse(localStorage.getItem('lx_chat_history')||'[]'); chatCount = h.reduce((a,c)=>a+c.msgs.filter(m=>m.role==='user').length,0); } catch{}
-    // 心情记录：从 diaries 取
-    let moodCount = 0;
-    try { moodCount = JSON.parse(localStorage.getItem('lx_d')||'[]').length; } catch{}
-    // 使用天数：从首次使用日期计算
+    const previousSessions = getHistoricalChatSessions(state.chatHistory, state.chatSessionId);
+    const previousChatCount = previousSessions.reduce((sum,session)=>sum+(Array.isArray(session.msgs)?session.msgs.filter(m=>m.role==='user').length:0),0);
+    const activeChatCount = Array.isArray(state.chatMsgs)?state.chatMsgs.filter(m=>m.role==='user').length:0;
+    const chatCount = previousChatCount + activeChatCount;
+    const moodCount = Array.isArray(state.moodDiaries)?state.moodDiaries.length:0;
     let days = 1;
     try {
       let first = localStorage.getItem('lx_first_use');
-      if(!first){ first = new Date().toISOString().slice(0,10); localStorage.setItem('lx_first_use', first); }
-      days = Math.max(1, Math.ceil((Date.now() - new Date(first).getTime()) / 86400000));
+      if(!first){ first = getLocalDayKey(); localStorage.setItem('lx_first_use', first); }
+      const firstDate = new Date(first + 'T12:00:00');
+      const today = new Date(); today.setHours(12,0,0,0);
+      if (!Number.isNaN(firstDate.getTime())) days = Math.max(1, Math.round((today.getTime()-firstDate.getTime())/86400000)+1);
     } catch{}
     return [{n:String(chatCount),l:'对话次数'},{n:String(moodCount),l:'心情记录'},{n:String(days),l:'使用天数'}];
   }
@@ -3277,7 +3298,7 @@ function render() {
       backB.title = fromChat ? '回到暖心窝对话' : '返回上一页';
       backB.onclick = ()=>{
         if (state.quizActive && !state.quizResult) saveQuizDraft();
-        breathTimers.forEach(clearTimeout); breathTimers=[];
+        cancelBreathingTimers();
         if(state.activeRelax) {
           setState({page:fromChat?'chat':state.page,activeRelax:null,breathPhase:null,breathCycle:0,medStarted:false,medStep:0,returnTo:null});
         } else if(state.kDetail) {

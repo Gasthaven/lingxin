@@ -9,7 +9,8 @@ const chunks = [
   encoder.encode('data: {"choices":[{"delta":{"content":"hel'),
   encoder.encode('lo"}}]}\n'),
   encoder.encode('\n: heartbeat\n\n'),
-  encoder.encode('data: {"choices":[{"delta":{"content":"你好"}}]}\n\n')
+  encoder.encode('data: {"choices":[{"delta":{"content":"你好"}}]}\n\n'),
+  encoder.encode('data: [DONE]\n\n')
 ];
 let index = 0;
 let cancelled = false;

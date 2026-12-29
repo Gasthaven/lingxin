@@ -9,25 +9,16 @@
   --sub: #727A70;
   --light: #9AA197;
   --brown: #96734F;
-  --brown-l: #F0E8DB;
+
   --brown-hover: #F6F0E7;
   --brown-grad-light: #B08B63;
   --brown-grad-dark: #8D6B49;
   --green: #5D7B65;
-  --green-l: #E5EDE5;
-  --green-grad-light: #78947B;
-  --green-grad-dark: #526F5A;
-  --rose: #9A6E68;
-  --sidebar-bg: #FAF8F2;
-  --topbar-bg: rgba(250,248,242,.94);
-  --hover-bg: #F1EEE6;
-  --input-bg: #F7F4ED;
+
   --shadow: 0 5px 22px rgba(59,53,43,.045);
-  --shadow-hover: 0 12px 32px rgba(59,53,43,.09);
-  --opt-hover-border: #B79A78;
-  --opt-hover-bg: #F7F2E9;
+
   --lx-paper: #F5F2EA;
-  --lx-paper-deep: #EDE8DD;
+
   --lx-cream: #FBF9F4;
   --lx-ink: #303A32;
   --lx-muted: #778177;
@@ -36,17 +27,10 @@
   --lx-sage: #6F8B72;
   --lx-sage-deep: #506E57;
   --lx-sage-soft: #E7EFE6;
-  --lx-ochre: #AE8960;
-  --lx-ochre-soft: #F2E9DC;
-  --lx-lilac: #9182A5;
-  --lx-lilac-soft: #EEEAF2;
-  --lx-rose: #B17B75;
-  --lx-rose-soft: #F4EAE7;
-  --lx-blue: #6E8995;
-  --lx-blue-soft: #E8EFF0;
+
   --lx-shadow: 0 12px 36px rgba(61,57,45,.055);
   --lx-shadow-hover: 0 18px 42px rgba(61,57,45,.10);
-  --lx-card-lift: 4px;
+
   --lx-card-shadow: 0 8px 22px rgba(80,62,40,.085);
   --lx-card-shadow-active: 0 12px 30px rgba(80,62,40,.12);
   --scrollbar: #D7E0D5;
@@ -62,25 +46,16 @@ body.dark {
   --sub: #AAB5A8;
   --light: #7E8B7F;
   --brown: #C3A17A;
-  --brown-l: #393328;
+
   --brown-hover: #34372F;
   --brown-grad-light: #A88964;
   --brown-grad-dark: #806548;
   --green: #91AD94;
-  --green-l: #2E3D31;
-  --green-grad-light: #78947B;
-  --green-grad-dark: #526F5A;
-  --rose: #C09187;
-  --sidebar-bg: #222922;
-  --topbar-bg: rgba(34,41,34,.94);
-  --hover-bg: #2C352D;
-  --input-bg: #252D26;
+
   --shadow: 0 5px 22px rgba(0,0,0,.18);
-  --shadow-hover: 0 12px 32px rgba(0,0,0,.28);
-  --opt-hover-border: #9D8668;
-  --opt-hover-bg: #34372F;
+
   --lx-paper: #202720;
-  --lx-paper-deep: #1B211C;
+
   --lx-cream: #293129;
   --lx-ink: #E8EEE6;
   --lx-muted: #AAB5A8;
@@ -89,14 +64,7 @@ body.dark {
   --lx-sage: #9AB49A;
   --lx-sage-deep: #78977C;
   --lx-sage-soft: #304033;
-  --lx-ochre: #C5A47E;
-  --lx-ochre-soft: #3A342A;
-  --lx-lilac: #B5A6C8;
-  --lx-lilac-soft: #383340;
-  --lx-rose: #C59690;
-  --lx-rose-soft: #3C302E;
-  --lx-blue: #93AEB8;
-  --lx-blue-soft: #2F3B3D;
+
   --lx-shadow: 0 12px 36px rgba(0,0,0,.18);
   --lx-shadow-hover: 0 18px 42px rgba(0,0,0,.28);
   --lx-card-shadow: 0 8px 22px rgba(0,0,0,.24);
@@ -109,7 +77,6 @@ body.dark {
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
 /* ── CSS 自定义属性：统一管理主题色，深色/浅色切换仅需修改变量 ── */
-
 
 
 body{min-height:100vh}
@@ -140,9 +107,6 @@ textarea{resize:none}
 .nav-item .ni{font-size:20px;flex-shrink:0}
 
 
-
-
-
 /* Topbar */
 
 
@@ -169,8 +133,6 @@ textarea{resize:none}
 
 
 /* Opt buttons */
-
-
 
 
 /* Progress */
@@ -250,13 +212,11 @@ button:active,
 /* 卡片 hover 上浮 */
 
 
-
 /* mood-tag 弹性 */
 .mood-tag{transition:all .2s cubic-bezier(.25,.46,.45,.94)}
 .mood-tag:hover{transform:translateY(-2px) scale(1.04)}
 
 /* opt-btn 选中 */
-
 
 
 /* 进度条 */

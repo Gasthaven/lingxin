@@ -104,11 +104,7 @@ export const ALL_QUIZZES = [
   {
     id:'resilience',ic:"🌱",title:"心理适应与恢复力探索",desc:"观察面对压力、调整和求助时的常见方式",
    questions:[],
-   results:[
-    {range:[0,7],title:"高韧性 💪",tag:"心理弹性：强",desc:"你有很强的心理韧性，能够从逆境中迅速恢复，并将困难转化为成长的养分。这是非常宝贵的内在力量，继续保持自我关怀的习惯。"},
-    {range:[8,15],title:"中等韧性 🌿",tag:"心理弹性：中",desc:"你有一定的心理韧性，在支持下能够克服困难。建议多与信任的人保持连接，学习一些压力调节的方法，韧性会越来越强。"},
-    {range:[16,24],title:"韧性待加强 🌱",tag:"心理弹性：待培养",desc:"遇到困难时你容易感到无助，但请记住：韧性不是天生的，是可以培养的。从每天一件小事开始建立掌控感，你比你想象中更有力量。"},
-   ]},
+   results:[{type:"exploration",title:"你的心理适应画像",tag:"恢复力与适应方式",desc:"面对变化和压力，每个人都有自己的恢复节奏。你的结果从恢复行动、灵活适应和支持资源三个方面呈现当前的应对方式，也能帮助你找到更适合自己的调整路径。"}]},
 
   // ── 罗森伯格自尊量表 (Rosenberg Self-Esteem Scale) ──
   {
@@ -340,7 +336,6 @@ export const ALL_QUIZZES = [
     make("即使暂时无法改变处境，我也能找到一些可控的小事。","flexibility"),
     make("我愿意把求助看作解决问题的一种方式，而不是失败。","support")
   ];
-  resilience.results = [{type:"exploration",title:"你的心理适应画像",tag:"恢复力与适应方式",desc:"面对变化和压力，每个人都有自己的恢复节奏。你的结果从恢复行动、灵活适应和支持资源三个方面呈现当前的应对方式，也能帮助你找到更适合自己的调整路径。"}];
 
 
   // 16维探索题目：每个维度3道行为/体验陈述，避免把自评题误称为能力测验。
@@ -499,5 +494,4 @@ export function validateQuizCatalogue() {
   else console.info('[聆心测评数据完整性检查] 通过：唯一ID、题目结构、评分映射、结果区间与维度数量');
   return errors;
 }
-validateQuizCatalogue();
 

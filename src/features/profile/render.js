@@ -1,7 +1,7 @@
 // Profile view composition is isolated from the application bootstrap.
 export function createProfileRenderer(dependencies) {
   const {
-    state, setState, render, saveProfile, updateProfile, localStorage,
+    state, setState, render, saveProfile, localStorage,
     h, card, btn, iconEl, uiIcon, C, G_BROWN,
     BADGES, TREE_STAGES, loadAchievements, getBadgeProgress, getTreeStage,
     buildGrowthStageIllustration
@@ -134,7 +134,7 @@ function renderProfile() {
     emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.7'}},'完善个人信息后，AI将为你提供更个性化的陪伴和建议。你可以随时修改或删除档案。'));
     emptyCard.appendChild(btn('开始填写',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
       const initProfile = {nickname:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[],createdAt:new Date().toISOString()};
-      setState({userProfile:initProfile});
+      setState({userProfile:initProfile,profileDraftNew:true});
       render();
     }));
     wrap.appendChild(emptyCard);
@@ -175,7 +175,7 @@ function renderProfile() {
     } else {
       // 普通输入框
       inp = h('input',{style:{width:'100%',padding:'10px 14px',borderRadius:'10px',border:'1.5px solid '+C.border,fontSize:'14px',outline:'none',background:C.bg,color:C.txt},placeholder:f.placeholder||'',type:f.type||'text',value:p[f.key]||''});
-      inp.onchange = e=>{ draft[f.key]=e.target.value.trim(); };
+      inp.oninput = e=>{ draft[f.key]=e.target.value.trim(); };
     }
     row.appendChild(inp);
     formCard.appendChild(row);
@@ -218,16 +218,19 @@ function renderProfile() {
   formCard.appendChild(saveBtn);
 
   const cancelSaveBtn = btn('取消保存',{width:'100%',padding:'12px',background:'none',color:C.sub,border:'1px solid '+C.border,borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px'},()=>{
-    if (!p) {
-      setState({userProfile:null});
+    // 新建档案尚未保存时，取消应退出表单并回到创建入口。
+    if (state.profileDraftNew) {
+      setState({userProfile:null,profileDraftNew:false});
+      return;
     }
+    // 编辑已有档案时，重新渲染即可丢弃表单中的局部草稿。
     render();
   });
   formCard.appendChild(cancelSaveBtn);
 
   const deleteProfileBtn = btn('删除档案',{width:'100%',padding:'12px',background:'none',color:'#B87979',border:'1.5px solid #D9BABA',borderRadius:'14px',fontSize:'14px',fontWeight:'600',marginTop:'8px',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px'},()=>{
     if(confirm('确定删除个人档案吗？测试记录将一并清除。')){
-      setState({userProfile:null});
+      setState({userProfile:null,profileDraftNew:false});
       try{localStorage.removeItem('lx_profile');}catch{}
       render();
     }

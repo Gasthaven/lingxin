@@ -9,7 +9,7 @@ export function upsertChatSession(history,sessionId,messages,now=new Date()) {
   const id=String(sessionId||createChatSessionId());
   const index=items.findIndex(item=>String(item.id)===id);
   const previous=index>=0?items[index]:null;
-  const time=now.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})+' '+now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  const time=now.toLocaleDateString('zh-CN',{year:'numeric',month:'numeric',day:'numeric'})+' '+now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
   const session={...(previous||{}),id,msgs:messages,time:previous?.time||time,updatedAt:now.toISOString()};
   if(index>=0)items[index]=session;else items.push(session);
   return items.slice(-30);
