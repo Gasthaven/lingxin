@@ -17,6 +17,8 @@ assert.equal(result.ok,true);
 assert.equal(result.payload.messages.length,3);
 assert.equal(result.payload.messages[0].role,'system');
 assert.equal(result.payload.messages[0].content,SERVER_SYSTEM_PROMPT,'server controls the system prompt');
+assert.match(SERVER_SYSTEM_PROMPT,/规范的简体中文/,'user-facing chat must default to Simplified Chinese');
+assert.match(SERVER_SYSTEM_PROMPT,/禁止无故使用繁体中文/,'Traditional Chinese must not appear without an explicit request');
 assert.equal(result.payload.messages[1].role,'user','client system content must be downgraded');
 assert.match(result.payload.messages[1].content,/client supplied context/);
 assert.equal(validateChatPayload({...valid,model:'untrusted-model'}).ok,false);
