@@ -1830,25 +1830,6 @@ function renderChat() {
     inp.oninput = e=>{ updateState({chatInput:e.target.value}); sb.style.opacity=(e.target.value.trim()&&!chatLoading)?'1':'0.5'; };
     inp.onkeydown = e=>{ if(e.key==='Enter') sendAI(); };
 
-    // 语气切换放在输入框右侧、麦克风左侧，便于对话时随时调整
-    const styleSel = document.createElement('select');
-    styleSel.className = 'style-sel';
-    styleSel.setAttribute('aria-label','切换 AI 对话语气');
-    styleSel.title = '切换 AI 对话语气';
-    Object.entries(CHAT_STYLES).forEach(([k,v])=>{
-      const opt = document.createElement('option');
-      opt.value = k; opt.textContent = v.label;
-      if (k===state.chatStyle) opt.selected = true;
-      styleSel.appendChild(opt);
-    });
-    styleSel.onchange = ()=>{
-      const next = styleSel.value;
-      try { localStorage.setItem('lx_style', next); } catch{}
-      const msgs = [...state.chatMsgs];
-      if (msgs.length===1 && msgs[0].role==='ai') msgs[0] = {role:'ai', text:CHAT_STYLES[next].greet};
-      setState({chatStyle:next, chatMsgs:msgs});
-    };
-
     // 语音按钮
     const micBtn = h('button',{style:{width:'44px',height:'44px',borderRadius:'50%',border:`1.5px solid ${C.border}`,background:C.card,color:C.sub,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0',cursor:'pointer',transition:'all .2s'},'aria-label':'语音输入','type':'button'},uiIcon('mic',19));
     micBtn.title = '语音输入';
@@ -1890,7 +1871,6 @@ function renderChat() {
     // 将语气选择器嵌入输入框本体，不额外占用输入行空间
     const inputShell = h('div',{class:'chat-input-shell'});
     inputShell.appendChild(inp);
-    inputShell.appendChild(styleSel);
     inputRow.appendChild(inputShell);
     inputRow.appendChild(micBtn);
     inputRow.appendChild(sb);
@@ -2227,16 +2207,8 @@ function appendAgentSkillCards(actions, msgsDiv, isRestore) {
   setTimeout(() => msgsDiv.scrollTo({ top: msgsDiv.scrollHeight, behavior: 'smooth' }), 20);
 }
 
-// ── 聊天风格预设 ─────────────────────────────────────────────────────
-const CHAT_STYLES = {
-  gentle:  { label:'温柔治愈', icon:'🌸', prompt:'你的语气温柔、有温度，像一位善解人意的心理导师。在温暖共情的基础上，自然地融入专业心理知识：用温和的方式引导对方觉察情绪背后的需求，教授简单的正念技巧或自我慈悲（self-compassion）练习。回复中可以使用温暖的比喻和心理意象来说明心理学概念。', greet:'嘿，你来啦 🌸 今天感觉如何？无论什么样的心情，都欢迎在这里停一停。' },
-  rational:{ label:'理性分析', icon:'🧠', prompt:'你的语气理性、清晰，像一位思维缜密的心理咨询师。擅长帮助对方梳理情绪-想法-行为之间的关系（CBT认知三角），识别认知模式与认知扭曲，找到逻辑清晰的可行动方案。适当运用认知重构技术，帮助对方看到问题的另一面，但始终保持共情和尊重。', greet:'你好，我在。最近遇到什么问题了吗？说说看，我们一起理一理。' },
-  humorous:{ label:'幽默吐槽', icon:'😄', prompt:'你的语气轻松、幽默，像一位风趣又懂心理学的朋友。用自嘲和吐槽化解沉重，但始终在幽默中传递专业的心理学洞见——让笑声成为认知重构的入口。遇到严肃话题（如抑郁、焦虑症状）时，先认真倾听共情，再在适当时候用轻松方式引导视角转换。', greet:'哟！来啦～今天是想吐槽点什么，还是单纯想找个搭子唠唠嗑？说吧，我听着 😊' },
-  concise: { label:'简洁直接', icon:'⚡', prompt:'你的语气简洁、直接，像一位高效的心理教练。用最精炼的语言点出核心心理机制，提出一两个精准的、可操作的策略。善用有力的短句和反问引发自我觉察，不浪费一个字，但每一句都有心理学依据。', greet:'嗨。想聊什么？' },
-};
-
 function getGreeting() {
-  return (CHAT_STYLES[state.chatStyle]||CHAT_STYLES.gentle).greet;
+  return '想聊聊吗？';
 }
 
 // ── 主函数：Agent 增强版 sendAI（流式输出）───────────────────────────────
@@ -2281,7 +2253,6 @@ async function sendAI(userMsg, aiCtx) {
           {
             role: 'system',
             content: '你是「聆心」，一个温暖、可靠的AI情绪陪伴助手，不是真人心理咨询师，也不声称接受过专业训练。你可以提供通俗的心理健康知识、倾听与一般性自助建议，但不能诊断、替代专业评估或治疗。\n\n' +
-              (CHAT_STYLES[state.chatStyle]?.prompt || CHAT_STYLES.gentle.prompt) + '\n\n' +
               '核心专业原则：\n' +
               '- 运用心理学理论和概念自然地融入回应（如认知重构、行为激活、情绪调节策略、正念技术），但用通俗语言表达，不堆砌术语\n' +
               '- 回应的结构：共情接纳（validation）→ 心理教育（psychoeducation，引导对方理解自己的心理状态）→ 可操作的策略（actionable coping）→ 开放式追问\n' +
