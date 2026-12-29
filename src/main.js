@@ -3299,7 +3299,12 @@ function render() {
   }
   content._prevSceneKey = sceneKey;
 
-  content.innerHTML = '';
+  // 在同一场景内更新状态时，先记录滚动位置；避免重建内容区导致页面跳回顶部。
+  const previousScrollTop = content.scrollTop;
+  const previousChatMsgs = content.querySelector('.chat-msgs');
+  const previousChatScrollTop = previousChatMsgs ? previousChatMsgs.scrollTop : 0;
+  const chatMessagesChanged = content._renderedChatMsgs !== state.chatMsgs;
+
   const pages = {quiz:renderQuiz, chat:renderChat, knowledge:renderKnowledge, mood:renderMood, about:renderAbout, profile:renderProfile};
   const pageEl = pages[state.page]();
   // For chat, render directly into content without extra padding
@@ -3327,7 +3332,9 @@ function render() {
   }
   // 只在场景切换时播放入场动画，同场景内的状态更新不播放，避免闪烁
   if(sceneChanged) pageEl.classList.add('page-enter');
-  content.appendChild(pageEl);
+  // 一次性替换节点，避免先清空再插入产生的空白帧。
+  content.replaceChildren(pageEl);
+  content._renderedChatMsgs = state.chatMsgs;
 
   // 进入任何子页面都从顶部开始，避免继承父页面（例如心情馆）的滚动位置。
   // 父页面位置已保存在 _returnScroll，返回时会在下方恢复。
@@ -3343,12 +3350,20 @@ function render() {
     _returnScroll = null;
   }
 
-  // 聊天页面自动滚动到底部
+  // 只有进入聊天页或消息列表确实发生变化时才自动滚到底部；
+  // 其他控件交互仅恢复原滚动位置，不打断用户正在查看的历史消息。
   if(state.page === 'chat') {
-    setTimeout(() => {
-      const msgsEl = document.querySelector('.chat-msgs');
-      if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
-    }, 100);
+    if(sceneChanged || chatMessagesChanged) {
+      setTimeout(() => {
+        const msgsEl = document.querySelector('.chat-msgs');
+        if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+      }, 100);
+    } else {
+      const msgsEl = content.querySelector('.chat-msgs');
+      if (msgsEl) msgsEl.scrollTop = previousChatScrollTop;
+    }
+  } else if (!sceneChanged && !(prevHasSub && !nowHasSub)) {
+    content.scrollTop = previousScrollTop;
   }
   // MBTI modal removed – click goes directly to full version
 }
