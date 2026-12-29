@@ -61,7 +61,7 @@ try {
     const rect = card?.getBoundingClientRect();
     return {
       cardWidth:rect?.width || 0,
-      contentWidth:content?.getBoundingClientRect().width || 0,
+      contentWidth:document.querySelector('.profile-memory-card')?.getBoundingClientRect().width || 0,
       paddingTop:card ? parseFloat(getComputedStyle(card).paddingTop) : -1,
       memoryEnabled:memory?.checked === true,
       memoryLabel:document.querySelector('.profile-memory-card label span')?.textContent || ''
