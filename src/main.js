@@ -1606,7 +1606,7 @@ function renderQuiz() {
     body.appendChild(btn('🚪 暂时离开',{width:'100%',padding:'12px',background:'none',color:C.sub,border:`1.5px solid ${C.border}`,borderRadius:'14px',fontSize:'13px',fontWeight:'600',marginTop:'8px'},()=>{
       saveQuizDraft();
       const dest = state.returnTo || 'quiz';
-      setState({page:dest, quizActive:null, quizStep:0, quizAns:{}});
+      setState({page:dest, quizActive:null, quizStep:0, quizAns:{}, quizResult:null, returnTo:null});
     }));
     wrap.appendChild(body);
     return wrap;
@@ -3139,6 +3139,77 @@ function renderAbout() {
   return wrap;
 }
 
+// ── DOM reconciliation: keep existing nodes during same-scene state updates ──
+function syncRenderedNode(current, next) {
+  if (!current || !next || current.nodeType !== next.nodeType ||
+      (current.nodeType === 1 && current.tagName !== next.tagName) ||
+      (current.nodeType === 3 && current.nodeValue !== next.nodeValue)) {
+    return next.cloneNode(true);
+  }
+  if (current.nodeType === 3) {
+    if (current.nodeValue !== next.nodeValue) current.nodeValue = next.nodeValue;
+    return current;
+  }
+  if (current.nodeType !== 1) return current;
+
+  const active = document.activeElement === current;
+  const preserveValue = active && ('value' in current);
+  const oldValue = preserveValue ? current.value : undefined;
+  const oldSelection = preserveValue && typeof current.selectionStart === 'number'
+    ? [current.selectionStart, current.selectionEnd, current.selectionDirection] : null;
+
+  for (const attr of Array.from(current.attributes)) {
+    if (!next.hasAttribute(attr.name)) current.removeAttribute(attr.name);
+  }
+  for (const attr of Array.from(next.attributes)) {
+    if (current.getAttribute(attr.name) !== attr.value) current.setAttribute(attr.name, attr.value);
+  }
+
+  // DOM properties assigned by the view builders are not reflected as attributes.
+  for (const name of ['onclick','oninput','onchange','onkeydown','onkeyup','onfocus','onblur','onsubmit','onpointerdown','ontouchstart']) {
+    if (current[name] !== next[name]) current[name] = next[name];
+  }
+
+  const nextChildren = Array.from(next.childNodes);
+  const currentChildren = Array.from(current.childNodes);
+  const common = Math.min(currentChildren.length, nextChildren.length);
+  for (let i = 0; i < common; i++) {
+    const oldChild = current.childNodes[i];
+    const newChild = nextChildren[i];
+    const patched = syncRenderedNode(oldChild, newChild);
+    if (patched !== oldChild) current.replaceChild(patched, oldChild);
+  }
+  for (let i = common; i < nextChildren.length; i++) {
+    current.appendChild(nextChildren[i].cloneNode(true));
+  }
+  while (current.childNodes.length > nextChildren.length) {
+    current.removeChild(current.lastChild);
+  }
+
+  if ('value' in current && 'value' in next && !preserveValue && current.value !== next.value) {
+    current.value = next.value;
+  }
+  if ('checked' in current && 'checked' in next && current.checked !== next.checked) {
+    current.checked = next.checked;
+  }
+  if (preserveValue && current.value !== oldValue) {
+    current.value = oldValue;
+    if (oldSelection && typeof current.setSelectionRange === 'function') {
+      try { current.setSelectionRange(...oldSelection); } catch {}
+    }
+  }
+  return current;
+}
+
+function reconcilePage(content, pageEl, sceneChanged) {
+  const currentPage = content.firstElementChild;
+  if (sceneChanged || !currentPage || currentPage.tagName !== pageEl.tagName) {
+    content.replaceChildren(pageEl);
+    return;
+  }
+  syncRenderedNode(currentPage, pageEl);
+}
+
 // ─── MAIN RENDER ─────────────────────────────────────────────────────────────
 const PAGE_META = {
   quiz:     {title:'趣测馆',     sub:'探索真实的你'},
@@ -3332,8 +3403,9 @@ function render() {
   }
   // 只在场景切换时播放入场动画，同场景内的状态更新不播放，避免闪烁
   if(sceneChanged) pageEl.classList.add('page-enter');
-  // 一次性替换节点，避免先清空再插入产生的空白帧。
-  content.replaceChildren(pageEl);
+  // 同一场景只协调更新变化的节点，保留现有 DOM、焦点和滚动容器。
+  // 只有真正切换场景时才替换页面根节点并播放入场动画。
+  reconcilePage(content, pageEl, sceneChanged);
   content._renderedChatMsgs = state.chatMsgs;
 
   // 进入任何子页面都从顶部开始，避免继承父页面（例如心情馆）的滚动位置。
