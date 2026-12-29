@@ -147,12 +147,12 @@ function renderProfile() {
     setTimeout(()=>render(),220);
   };
   memoryCard.appendChild(memorySwitchLabel);
-  memoryCard.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.6',color:C.light,marginTop:'8px'}},'默认关闭 · 关闭后后续请求不再发送跨会话记忆 · 已发送的请求无法撤回。'));
+  memoryCard.appendChild(h('div',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,marginTop:'9px'}},'默认关闭 · 关闭后后续请求不再发送跨会话记忆 · 已发送的请求无法撤回。'));
 
   let categoryPrefs={};
   try{categoryPrefs=JSON.parse(localStorage.getItem('lx_memory_categories')||'{}')||{};}catch{}
   const categories=[
-    {id:'profile',name:'昵称与生活阶段',desc:'你主动填写的称呼和生活阶段',count:()=>[p?.nickname,p?.lifeStage].filter(Boolean).length},
+    {id:'profile',name:'个人信息',desc:'你主动填写的称呼和兴趣爱好或特长',count:()=>[p?.nickname,p?.interests].filter(Boolean).length},
     {id:'tests',name:'心理测评历史',desc:'测评名称、结果、描述及必要的安全提醒',count:()=>p?.testHistory?.length||0},
     {id:'mood',name:'心情日记',desc:'心情评分、日期及你写下的日记内容',count:()=>state.moodDiaries?.length||0},
     {id:'gratitude',name:'感恩日记',desc:'你记录的日常感恩事项',count:()=>state.gratSaved?.length||0},
@@ -162,10 +162,10 @@ function renderProfile() {
   memoryCard.appendChild(h('div',{style:{fontSize:'13px',fontWeight:'700',color:C.txt,margin:'16px 0 8px'}},'记忆类别授权'));
 
   function deleteMemoryCategory(id){
-    const labels={profile:'昵称与生活阶段',tests:'心理测评历史',mood:'心情日记',gratitude:'感恩日记',chats:'历史对话',growth:'成长记录'};
+    const labels={profile:'个人信息',tests:'心理测评历史',mood:'心情日记',gratitude:'感恩日记',chats:'历史对话',growth:'成长记录'};
     if(!confirm('确定删除「'+labels[id]+'」的本地记录吗？删除后无法恢复。'))return;
     if(id==='profile'){
-      if(p)saveProfile({...p,nickname:'',lifeStage:''});
+      if(p)saveProfile({...p,nickname:'',interests:''});
     }else if(id==='tests'){
       if(p)saveProfile({...p,testHistory:[]});
       try{const ach=JSON.parse(localStorage.getItem('lx_ach')||'{}');ach.events=Array.isArray(ach.events)?ach.events.filter(e=>e.type!=='quiz'):[];localStorage.setItem('lx_ach',JSON.stringify(ach));}catch{}
@@ -187,7 +187,7 @@ function renderProfile() {
     const textWrap=h('div',{style:{flex:'1',minWidth:'0'}});
     textWrap.appendChild(h('div',{style:{fontSize:'12px',fontWeight:'600',color:C.txt}},item.name));
     const itemCount=item.count();
-    textWrap.appendChild(h('div',{style:{fontSize:'10px',lineHeight:'1.5',color:C.light,marginTop:'2px'}},item.desc+' · '+(typeof itemCount==='number'?itemCount+' 项':itemCount)));
+    textWrap.appendChild(h('div',{style:{fontSize:'11px',lineHeight:'1.6',color:C.sub,marginTop:'3px'}},item.desc+' · '+(typeof itemCount==='number'?itemCount+' 项':itemCount)));
     row.appendChild(textWrap);
     const toggle=h('input',{type:'checkbox',checked:categoryPrefs[item.id]!==false,disabled:!memoryEnabled});
     toggle.setAttribute('aria-label','允许 AI 使用'+item.name);
@@ -212,8 +212,8 @@ function renderProfile() {
     }
     if(item.id==='profile'){
       if(p?.nickname)addMemoryEntry('昵称：'+p.nickname,()=>{if(confirm('删除保存的昵称？')){saveProfile({...p,nickname:''});render();}});
-      if(p?.lifeStage)addMemoryEntry('生活阶段：'+p.lifeStage,()=>{if(confirm('删除保存的生活阶段？')){saveProfile({...p,lifeStage:''});render();}});
-      if(!p?.nickname&&!p?.lifeStage)addMemoryEntry('目前没有保存的个人资料。',null);
+      if(p?.interests)addMemoryEntry('兴趣爱好或特长：'+p.interests,()=>{if(confirm('删除保存的兴趣爱好或特长？')){saveProfile({...p,interests:''});render();}});
+      if(!p?.nickname&&!p?.interests)addMemoryEntry('目前没有保存的个人资料。',null);
     }else if(item.id==='tests'){
       (p?.testHistory||[]).forEach((t,index)=>addMemoryEntry((t.date||'')+' · '+(t.testName||'测评')+'：'+(t.resultTitle||'无结果'),()=>{
         if(!confirm('删除这条测评记录？'))return;
@@ -268,8 +268,6 @@ function renderProfile() {
     setState({userProfile:retainedPrefs?{aiPreferences:retainedPrefs,testHistory:[]}:null,moodDiaries:[],gratSaved:[],chatHistory:[],chatMsgs:[{role:'ai',text:'想聊聊吗？'}],showHistory:false,chatLoading:false,quizDraft:null});
     render();
   }));
-  wrap.appendChild(memoryCard);
-
   const growthSection = h('section',{class:'profile-growth-section'});
   const growthHeading = h('div',{class:'profile-section-heading'});
   growthHeading.appendChild(h('div',{class:'profile-eyebrow'},'YOUR GROWTH JOURNEY'));
@@ -285,26 +283,29 @@ function renderProfile() {
   if (!p) {
     const emptyCard = card({padding:'24px',textAlign:'center'});
     emptyCard.classList.add('profile-empty-card');
-    emptyCard.appendChild(iconEl('👤',42,{margin:'0 auto 12px'}));
+    const emptyProfileIcon=uiIcon('user',42);
+    emptyProfileIcon.style.margin='0 auto 12px';
+    emptyCard.appendChild(emptyProfileIcon);
     emptyCard.appendChild(h('h2',{style:{fontWeight:'700',fontSize:'18px',color:C.txt,marginBottom:'8px'}},'保持轻松，也可以从零开始'));
     emptyCard.appendChild(h('p',{style:{fontSize:'13px',color:C.sub,marginBottom:'20px',lineHeight:'1.8'}},'你无需提供真实姓名、学校、性别或年龄。不创建档案也能使用聆心的对话、测评和放松功能。若希望 AI 更贴合你的习惯，可以自愿设置昵称和交流偏好。'));
     emptyCard.appendChild(btn('设置可选偏好',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700'},()=>{
-      const initProfile = {nickname:'',lifeStage:'',aiPreferences:{tone:'gentle',support:'listen_first'},testHistory:[],createdAt:new Date().toISOString()};
+      const initProfile = {nickname:'',interests:'',aiPreferences:{tone:'gentle',support:'listen_first'},testHistory:[],createdAt:new Date().toISOString()};
       setState({userProfile:initProfile,profileDraftNew:true});
     }));
     wrap.appendChild(emptyCard);
+    wrap.appendChild(memoryCard);
     return wrap;
   }
 
   const formCard = card({padding:'20px',marginBottom:'12px'});
   formCard.classList.add('profile-form-card');
   const profileHeading = h('div',{style:{fontWeight:'700',fontSize:'16px',color:C.txt,marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}});
-  profileHeading.append(uiIcon('user',18),document.createTextNode('自愿提供的信息'));
+  profileHeading.append(uiIcon('user',18),document.createTextNode('个人信息'));
   formCard.appendChild(profileHeading);
 
   const fields = [
     {key:'nickname',label:'希望聆心如何称呼你',placeholder:'昵称即可，不必填写真实姓名',type:'text'},
-    {key:'lifeStage',label:'当前生活阶段（可选）',type:'select',options:['高中阶段','大学阶段','研究生阶段','工作阶段','其他']},
+    {key:'interests',label:'我的兴趣爱好或特长（可选）',placeholder:'例如：阅读、音乐、编程、运动……',type:'text'},
   ];
 
   fields.forEach(f=>{
@@ -358,7 +359,7 @@ function renderProfile() {
   const saveBtn = btn('保存档案',{width:'100%',padding:'14px',background:G_BROWN,color:'#fff',border:'none',borderRadius:'14px',fontSize:'15px',fontWeight:'700',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'8px'},()=>{
     // 统一提交草稿，避免填写过程中的自动保存。
     // 旧版身份字段不再采集，也不再进入 AI 上下文。
-    const safeDraft={...draft,age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[...(draft.testHistory||[])]};
+    const safeDraft={...draft,lifeStage:'',age:'',gender:'',grade:'',major:'',concerns:[],bio:'',testHistory:[...(draft.testHistory||[])]};
     saveProfile(safeDraft);
     saveBtn.replaceChildren(uiIcon('check',18),document.createTextNode('已保存'));
     saveBtn.style.opacity = '0.85';
@@ -442,6 +443,7 @@ function renderProfile() {
     wrap.appendChild(historyCard);
   }
 
+  wrap.appendChild(memoryCard);
   return wrap;
 }
 
