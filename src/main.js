@@ -61,10 +61,18 @@ function clearQuizDraft() {
   try { localStorage.removeItem('lx_quiz_draft'); } catch{}
 }
 
+function findQuizById(id) {
+  // Featured quizzes and the full catalogue are separate collections.
+  // A draft may originate from either entry point, so both must be searchable.
+  return QUIZZES.find(quiz => quiz.id === id) ||
+    ALL_QUIZZES.find(quiz => quiz.id === id) ||
+    null;
+}
+
 function resumeQuizDraft() {
   const draft = state.quizDraft;
   if (!draft) return;
-  const quiz = ALL_QUIZZES.find(q => q.id === draft.quizId);
+  const quiz = findQuizById(draft.quizId);
   if (!quiz) { clearQuizDraft(); return; }
   setState({
     quizActive: quiz,
@@ -1620,7 +1628,7 @@ function renderQuiz() {
   // ── 继续上次测试（有未完成的草稿时显示）──
   if (state.quizDraft) {
     const draft = state.quizDraft;
-    const quiz = ALL_QUIZZES.find(q => q.id === draft.quizId);
+    const quiz = findQuizById(draft.quizId);
     if (quiz) {
       const totalQ = quiz.questions ? quiz.questions.length : 0;
       const answered = Object.keys(draft.quizAns || {}).length;
