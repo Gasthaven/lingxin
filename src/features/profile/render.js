@@ -118,7 +118,7 @@ function renderProfile() {
   const memoryCard = card({padding:'18px',marginBottom:'16px'});
   memoryCard.classList.add('profile-memory-card');
   const memoryTitle = h('div',{style:{display:'flex',alignItems:'center',gap:'8px',fontWeight:'700',fontSize:'15px',color:C.txt,marginBottom:'8px'}});
-  memoryTitle.appendChild(uiIcon('brain',18));
+  memoryTitle.appendChild(iconEl('ai-memory-center',26));
   memoryTitle.appendChild(document.createTextNode('AI 记忆管理中心'));
   memoryCard.appendChild(memoryTitle);
   memoryCard.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.75',color:C.sub,marginBottom:'12px'}},'你可以决定哪些内容允许聆心在后续对话中参考。关闭某一类别只会停止向 AI 提供该类内容，不会删除原始记录；如需删除，请使用对应的“删除本地记录”。'));
