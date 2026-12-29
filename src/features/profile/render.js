@@ -123,7 +123,7 @@ function renderProfile() {
   memoryCard.appendChild(memoryTitle);
   memoryCard.appendChild(h('p',{style:{fontSize:'12px',lineHeight:'1.75',color:C.sub,marginBottom:'12px'}},'你可以决定哪些内容允许聆心在后续对话中参考。关闭某一类别只会停止向 AI 提供该类内容，不会删除原始记录；如需删除，请使用对应的“删除本地记录”。'));
 
-  const memoryEnabled=localStorage.getItem('lx_memory_enabled')==='1';
+  const memoryEnabled=localStorage.getItem('lx_memory_enabled')!=='0';
   const memorySwitchLabel=h('label',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',width:'100%',padding:'11px 13px',borderRadius:'14px',border:'1px solid '+C.border,background:C.bg,cursor:'pointer',boxSizing:'border-box'}});
   const memorySwitchText=h('span',{style:{fontSize:'13px',fontWeight:'700',color:C.txt}},memoryEnabled?'长期记忆已开启':'长期记忆已关闭');
   const memorySwitchInput=h('input',{type:'checkbox',checked:memoryEnabled,'aria-label':'开启或关闭 AI 长期记忆'});
@@ -147,7 +147,7 @@ function renderProfile() {
     setTimeout(()=>render(),220);
   };
   memoryCard.appendChild(memorySwitchLabel);
-  memoryCard.appendChild(h('div',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,marginTop:'9px'}},'默认关闭 · 关闭后后续请求不再发送跨会话记忆 · 已发送的请求无法撤回。'));
+  memoryCard.appendChild(h('div',{style:{fontSize:'11px',lineHeight:'1.7',color:C.sub,marginTop:'9px'}},'默认开启 · 关闭后后续请求不再发送跨会话记忆 · 已发送的请求无法撤回。'));
 
   let categoryPrefs={};
   try{categoryPrefs=JSON.parse(localStorage.getItem('lx_memory_categories')||'{}')||{};}catch{}
@@ -259,10 +259,10 @@ function renderProfile() {
   });
 
   memoryCard.appendChild(btn('清空全部记忆数据',{width:'100%',padding:'11px',marginTop:'12px',borderRadius:'10px',border:'1px solid #D9BABA',background:'none',color:'#B87979',fontSize:'12px',fontWeight:'700'},()=>{
-    if(!confirm('这会删除本设备上的个人档案信息、测评历史、心情日记、感恩日记、历史对话和成长记录，并关闭 AI 长期记忆。AI 交流偏好会保留。此操作无法撤销，确定继续吗？'))return;
+    if(!confirm('这会删除本设备上的个人档案信息、测评历史、心情日记、感恩日记、历史对话和成长记录，并清除记忆类别授权设置。AI 长期记忆保持开启，交流偏好会保留。此操作无法撤销，确定继续吗？'))return;
     if(cancelActiveChat)cancelActiveChat();
     localStorage.removeItem('lx_d');localStorage.removeItem('lx_grat');localStorage.removeItem('lx_chat_history');localStorage.removeItem('lx_ach');localStorage.removeItem('lx_quiz_draft');
-    localStorage.setItem('lx_memory_enabled','0');localStorage.removeItem('lx_memory_categories');
+    localStorage.setItem('lx_memory_enabled','1');localStorage.removeItem('lx_memory_categories');
     const retainedPrefs=p?.aiPreferences;
     if(retainedPrefs)saveProfile({aiPreferences:retainedPrefs,testHistory:[]});else{localStorage.removeItem('lx_profile');}
     setState({userProfile:retainedPrefs?{aiPreferences:retainedPrefs,testHistory:[]}:null,moodDiaries:[],gratSaved:[],chatHistory:[],chatMsgs:[{role:'ai',text:'想聊聊吗？'}],showHistory:false,chatLoading:false,quizDraft:null});
