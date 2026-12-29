@@ -195,12 +195,13 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 }
 .card-enter{animation:cardIn .3s cubic-bezier(.25,.46,.45,.94) both}
 
-/* 按钮点击弹性 */
+/* 交互反馈不再通过缩放整块按钮触发合成层重绘，避免移动端 WebView 点击闪屏 */
 button:active,
 .nav-item:active,
-.mood-tag:active{
-  transform:scale(.96);
-  transition:transform .1s cubic-bezier(.25,.46,.45,.94)
+.mood-tag:active,
+.mobile-nav button:active {
+  transform:none !important;
+  transition:none !important;
 }
 
 
