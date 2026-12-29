@@ -3,7 +3,7 @@ import { MBTI_TYPES, MBTI_DIM_MAP, QUIZZES, ALL_QUIZZES } from './features/quiz/
 import { TIPS, ARTS, MOODS, MED_STEPS } from './data/content-library.js';
 import { safeStorage as localStorage } from './services/storage.js';
 import { createChatSessionId, upsertChatSession, getHistoricalChatSessions } from './features/chat/history.js';
-import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange } from './features/quiz/scoring.js';
+import { calculateDimensionScores, calculateTotalScore, getQuizScoreBounds, findScoreRange, calculateMbtiScores, getMbtiType } from './features/quiz/scoring.js';
 import { createInitialState, createAppStore } from './state/store.js';
 import { iconEl, uiIcon } from './ui/icons.js';
 import { createThemeColors, THEME_GRADIENTS } from './ui/theme.js';
@@ -22,6 +22,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://lingxin-server.onrender
 // DeepSeek 官方 API 模型名（deepseek-chat / deepseek-reasoner）
 // 若后端切换为 SiliconFlow，请改为 deepseek-ai/DeepSeek-V3
 const MODEL   = "deepseek-chat";
+const CRISIS_SAFETY_TEXT = '如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人陪在身边。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。';
 
 const C = createThemeColors(() => state.darkMode);
 const { G_BROWN, G_GREEN, G_ROSE, G_PURPLE } = THEME_GRADIENTS;
@@ -431,10 +432,20 @@ function getDailyContent() {
 
 // 每个场景：{ keys:匹配词[], weight:权重, replies:回复[] }
 // 多个关键词同时出现时，取权重最高的场景
+const CRISIS_KEYWORDS = [
+  '不想活','活不下去','消失','死了算了','轻生','结束自己','跳楼','割腕',
+  '想自杀','要自杀','自杀念头','想死','结束生命','结束自己的生命',
+  '自残','自伤','伤害自己','寻死','suicide','suicidal','self-harm','self harm'
+];
+function hasCrisisSignal(value='') {
+  const text=String(value||'').toLowerCase();
+  return CRISIS_KEYWORDS.some(keyword=>text.includes(keyword.toLowerCase()));
+}
+
 const SCENARIOS = [
 
   // ── 危机信号（最高优先级）──────────────────────────────────────────
-  { keys:['不想活','活不下去','消失','死了算了','轻生','结束自己','跳楼','割腕'],
+  { keys:CRISIS_KEYWORDS,
     weight:100,
     replies:[
       '我听到你了，你现在说的这些话让我很担心你。你现在安全吗？🌿',
@@ -1540,15 +1551,8 @@ function renderQuiz() {
           // Centralized, explicit scoring. Keep the result in this outer scope for history persistence.
           let r = null;
           if (quizActive.id === 'mbti') {
-            const scores = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
-            quizActive.questions.forEach((q, idx) => {
-              const ans = quizAns[idx], dim = MBTI_DIM_MAP[idx];
-              if (ans === undefined || !dim) return;
-              const [pole1,pole2] = dim;
-              if (ans < 2) scores[pole1] += (ans === 0 ? 2 : 1);
-              else scores[pole2] += (ans === 3 ? 2 : 1);
-            });
-            const type = (scores.E>=scores.I?'E':'I')+(scores.S>=scores.N?'S':'N')+(scores.T>=scores.F?'T':'F')+(scores.J>=scores.P?'J':'P');
+            const scores = calculateMbtiScores(quizActive.questions,quizAns,MBTI_DIM_MAP);
+            const type = getMbtiType(scores);
             const ti = MBTI_TYPES[type] || MBTI_TYPES.INFP;
             r = {type:'mbti',mbtiType:type,title:type+' '+ti.name+' '+ti.emoji,tag:type+' · 探索结果',desc:ti.desc,dimScores:scores};
           } else if (quizActive.questions.some(q=>q.dim)) {
@@ -2259,10 +2263,10 @@ async function sendAI(userMsg, aiCtx) {
   const t = (userMsg||state.chatInput).trim();
   if(!t||state.chatLoading) return;
   const requestSessionId = state.chatSessionId;
-  // 取消上一次未完成的请求
-  if (_chatAbortController) { _chatAbortController.abort(); }
-  _chatAbortController = new AbortController();
-  const signal = _chatAbortController.signal;
+  // 同一会话只允许一个请求；切换会话时由导航逻辑主动取消。
+  const requestController = new AbortController();
+  _chatAbortController = requestController;
+  const signal = requestController.signal;
   trackAction('chat');
   const userTimestamp = Date.now();
   const assistantTimestamp = userTimestamp;
@@ -2271,8 +2275,7 @@ async function sendAI(userMsg, aiCtx) {
   setState({chatMsgs:newMsgs, chatInput:'', chatLoading:true});
 
   const presetReply = localReply(t);
-  const crisisPattern = /(想自杀|要自杀|自杀念头|不想活了|不想活|想死|轻生|结束生命|结束自己的生命|自残|自伤|伤害自己|割腕|寻死|suicid(?:e|al)|self[- ]?harm)/i;
-  const crisisSignal = crisisPattern.test(t) || crisisPattern.test(aiCtx || '') || /PHQ-9第9题.*(死亡|自伤)|安全提醒.*自伤/.test(aiCtx || '');
+  const crisisSignal = hasCrisisSignal(t) || hasCrisisSignal(aiCtx) || /PHQ-9第9题.*(死亡|自伤)|安全提醒.*自伤/.test(aiCtx || '');
 
   // 当前消息单独传入调度器，历史中只保留此前消息，避免重复计算。
   const dispatchPromise = crisisSignal ? Promise.resolve({intent:'危机',severity:5,actions:['chat']}) : agentDispatch(t,newMsgs.slice(0,-1).slice(-4),signal);
@@ -2419,7 +2422,7 @@ async function sendAI(userMsg, aiCtx) {
     const shown = dispatch && Array.isArray(dispatch.actions) ? [...new Set(dispatch.actions)].filter(a=>a!=='chat'&&registry[a]&&!_agentShownSkills.has(a)).slice(0,2) : [];
     agentMemoryRecord(dispatch,registry,shown);
     if (crisisSignal || dispatch?.severity>=5) {
-      const safetyText='如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人陪在身边。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。';
+      const safetyText=CRISIS_SAFETY_TEXT;
       if(!finalReply.includes('12356')){finalReply+='\n\n'+safetyText;finalMsgs=[...newMsgs,{role:'ai',text:finalReply,timestamp:assistantTimestamp}];setState({chatMsgs:finalMsgs,chatLoading:false});saveCurrentChat(finalMsgs);}
     }
     if(shown.length)setTimeout(()=>{if(state.chatSessionId!==requestSessionId)return;const msgsDiv=document.querySelector('.chat-msgs');if(msgsDiv)appendAgentSkillCards(dispatch.actions,msgsDiv);},80);
@@ -2441,11 +2444,13 @@ async function sendAI(userMsg, aiCtx) {
     const fallbackDispatch=await dispatchPromise;
     if(state.chatSessionId!==requestSessionId)return;
     agentMemoryRecord(fallbackDispatch,SKILL_REGISTRY,[]);
-    const safetyText=(crisisSignal||fallbackDispatch?.severity>=5)?'\n\n如果你现在可能会伤害自己，请先远离可能用于伤害自己的物品，尽量不要独处，并立即联系一位可信任的人。在中国大陆可拨打全国统一心理援助热线 12356；如果危险迫在眉睫，请联系当地急救或警方。':'';
+    const safetyText=(crisisSignal||fallbackDispatch?.severity>=5)?'\n\n'+CRISIS_SAFETY_TEXT:'';
     const reply=(isNetwork||isHttpErr?presetReply+'\n\n'+errHint:presetReply)+safetyText;
     const finalMsgs=[...newMsgs,{role:'ai',text:reply,timestamp:assistantTimestamp}];
     setState({chatMsgs:finalMsgs, chatLoading:false});
     saveCurrentChat(finalMsgs);
+  } finally {
+    if (_chatAbortController === requestController) _chatAbortController = null;
   }
 }
 
