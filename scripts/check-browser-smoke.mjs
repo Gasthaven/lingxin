@@ -224,6 +224,8 @@ try {
     await resumeButton.waitFor({timeout:5000});
     await page.getByRole('button',{name:'放弃'}).waitFor({timeout:5000});
     assert((await page.locator('#content').innerText()).includes('热门测试'),'Quiz landing content missing after temporarily leaving featured quiz #' + (index + 1));
+    assert(await page.locator('.quiz-session-panel button').filter({hasText:'上一题'}).count() === 0,'Previous button must be hidden on the first quiz question');
+
     await resumeButton.click();
     await page.locator('.quiz-session-panel').waitFor({timeout:5000});
     await page.locator('.quiz-session-panel button').filter({hasText:'暂时离开'}).click();
